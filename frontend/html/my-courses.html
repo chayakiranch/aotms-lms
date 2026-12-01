@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="../assets/logo-icon.png">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>My courses | AOTMS</title>
+  <script src="../js/theme-init.js?v=system-theme-1"></script>
+  <link rel="stylesheet" href="../css/common.css?v=transparent-brand-1">
+  <link rel="stylesheet" href="../css/dashboard.css?v=dark-contrast-1">
+  <script src="../js/navigation.js?v=motion-scope-1" defer></script>
+  <script src="../js/theme-toggle.js?v=system-theme-1" defer></script>
+  <script src="../js/dashboard.js?v=settings-page-1" defer></script>
+  <script src="../js/dashboard-search.js?v=planner-links-1" defer></script>
+  <link rel="stylesheet" href="../css/my-courses.css?v=course-cards-2">
+  <script src="../js/my-courses.js?v=course-cards-2" defer></script>
+</head>
+<body class="dashboard-body">
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div class="student-shell" id="studentShell">
+    <aside class="student-sidebar" id="studentSidebar" aria-label="Student navigation">
+      <div class="student-sidebar-head">
+        <a class="student-brand" href="dashboard.html" aria-label="AOTMS dashboard">
+          <img class="brand-icon" src="../assets/logo-icon.png" alt=""><span class="student-brand-copy"><span class="nav-brand-logo"><img class="brand-wordmark" src="../assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd."><span class="nav-brand-emblem" aria-hidden="true"></span></span></span>
+        </a>
+        <button class="sidebar-pin icon-btn" id="sidebarPin" type="button" aria-label="Pin sidebar open" aria-pressed="false" title="Pin sidebar open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l-1 5 4 4v2H5v-2l4-4-1-5Z"/><path d="M12 15v6"/></svg></button>
+      </div>
+
+      <div class="student-profile">
+        <span class="student-avatar" id="sidebarAvatar" aria-hidden="true">S</span>
+        <span class="student-profile-copy"><b id="sidebarName">Student</b><small>Student account</small></span>
+        <span class="online-dot" aria-label="Online"></span>
+      </div>
+
+      <nav class="student-nav" aria-label="Dashboard">
+        <span class="student-nav-label">LEARNING</span>
+        <a class="student-nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label-copy">Overview</span></a>
+        <a class="student-nav-link active" href="my-courses.html" aria-current="page"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label-copy">My courses</span><span class="nav-count">3</span></a>
+        <a class="student-nav-link" href="courses.html" aria-label="Browse courses"><span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-label-copy">Browse courses</span></a>
+        <a class="student-nav-link" href="study-planner.html"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label-copy">Study planner</span></a>
+        <a class="student-nav-link" href="certificates.html"><span class="nav-icon" aria-hidden="true">✧</span><span class="nav-label-copy">Certificates</span></a>
+
+      </nav>
+
+      <div class="sidebar-help">
+        <span class="help-spark" aria-hidden="true">✦</span>
+        <span class="streak-rail-track" aria-label="Weekly learning streak"><i></i></span>
+        <div class="sidebar-help-copy"><b>Keep your streak going</b><span class="streak-track" aria-label="Weekly learning streak"><i></i></span><a href="study-planner.html" aria-label="View your study plan">View your plan <span aria-hidden="true">→</span></a></div>
+      </div>
+      <a class="student-signout" id="signOutLink" href="login.html"><span class="signout-icon" aria-hidden="true">↪</span><span class="signout-label">Sign out</span></a>
+    </aside>
+
+    <div class="student-main">
+      <header class="student-topbar">
+        <div class="topbar-leading">
+          <button class="sidebar-toggle icon-btn" id="sidebarToggle" type="button" aria-label="Open dashboard menu" aria-controls="studentSidebar" aria-expanded="false">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div><span class="topbar-overline">YOUR LEARNING SPACE</span><h1>My courses</h1></div>
+        </div>
+        <div class="topbar-trailing">
+          <div class="site-search-wrap" id="siteSearchWrap">
+            <button class="site-search-button icon-btn" id="siteSearchButton" type="button" aria-label="Search the website" aria-controls="siteSearchPanel" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            </button>
+            <section class="site-search-panel" id="siteSearchPanel" aria-label="Search the website" hidden>
+              <label class="site-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="siteSearchInput" type="search" placeholder="Search courses, pages, and tools" autocomplete="off"><kbd>ESC</kbd></label>
+              <p class="site-search-caption" id="siteSearchCaption">QUICK LINKS</p>
+              <div class="site-search-results" id="siteSearchResults" role="list" aria-label="Search results"></div>
+              <p class="site-search-empty" id="siteSearchEmpty" hidden>No matches yet. Try a course or page name.</p>
+              <span class="sr-only" id="siteSearchStatus" role="status" aria-live="polite"></span>
+            </section>
+          </div>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.3 15.3A8.5 8.5 0 0 1 8.7 3.7 8.7 8.7 0 1 0 20.3 15.3Z"/></svg></button>
+          <div class="notification-wrap">
+            <button class="notification-button icon-btn" id="notificationButton" type="button" aria-label="Open notifications" aria-controls="notificationPanel" aria-expanded="false">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+              <span class="notification-dot" aria-hidden="true"></span>
+            </button>
+            <section class="notification-panel" id="notificationPanel" aria-labelledby="notificationTitle" hidden>
+              <div class="notification-panel-heading">
+                <div><span class="section-kicker">STAY IN THE LOOP</span><h2 id="notificationTitle">Notifications</h2></div>
+                <button class="notification-close icon-btn" id="notificationClose" type="button" aria-label="Close notifications">×</button>
+              </div>
+              <div class="notification-empty" role="status" aria-live="polite">
+                <span class="notification-empty-icon" aria-hidden="true">✓</span>
+                <b>No new notifications</b>
+                <p>You’re all caught up.</p>
+              </div>
+            </section>
+          </div>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <div class="profile-wrap">
+            <button class="topbar-user" id="profileButton" type="button" aria-label="Open account menu" aria-controls="profilePanel" aria-expanded="false">
+              <span class="student-avatar small" id="topbarAvatar" aria-hidden="true">S</span>
+              <span class="topbar-user-meta"><b id="topbarName">Student</b><small>Keep it up!</small></span>
+              <span class="profile-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <section class="profile-panel" id="profilePanel" aria-labelledby="profilePanelTitle" hidden>
+              <div class="profile-panel-head">
+                <span class="student-avatar profile-panel-avatar" id="panelAvatar" aria-hidden="true">S</span>
+                <div class="profile-panel-identity"><h2 id="profilePanelTitle">Student</h2><span><i></i> Student account</span></div>
+                <button class="notification-close icon-btn" id="profileClose" type="button" aria-label="Close account menu">×</button>
+              </div>
+              <div class="profile-stats" aria-label="Learning summary">
+                <div><b>3</b><span>Courses</span></div><div><b>28</b><span>Lessons</span></div><div><b>3</b><span>Certificates</span></div>
+              </div>
+              <div class="profile-course-progress">
+                <div class="profile-section-title"><b>Your course progress</b><span>3 active</span></div>
+                <div class="profile-course-row"><span>Web Development Foundations</span><b>68%</b><div class="profile-progress-track"><i style="width:68%"></i></div></div>
+                <div class="profile-course-row python-progress"><span>Python Programming</span><b>32%</b><div class="profile-progress-track"><i style="width:32%"></i></div></div>
+                <div class="profile-course-row sql-progress"><span>SQL Essentials</span><b>15%</b><div class="profile-progress-track"><i style="width:15%"></i></div></div>
+              </div>
+              <nav class="profile-quick-links" aria-label="Account shortcuts">
+                <a href="dashboard.html">Dashboard <span aria-hidden="true">→</span></a>
+                <a href="my-courses.html">My courses <span aria-hidden="true">→</span></a>
+                <a href="certificates.html">Certificates <span aria-hidden="true">→</span></a>
+              </nav>
+              <a class="profile-settings" href="settings.html"><span aria-hidden="true">⚙</span> Settings</a>
+              <a class="profile-signout" id="profileSignout" href="login.html"><span aria-hidden="true">↪</span> Sign out</a>
+            </section>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content my-courses-content" id="view" tabindex="-1">
+        <section class="panel my-course-panel" aria-labelledby="enrolled-title">
+          <div class="my-course-heading">
+            <div>
+              <h2 id="enrolled-title">Enrolled courses</h2>
+              <p>Track your progress across your courses.</p>
+            </div>
+            <a class="btn btn-primary btn-sm" href="courses.html">Browse courses <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="my-course-toolbar">
+            <div class="my-course-filters" role="group" aria-label="Filter enrolled courses" hidden>
+              <button type="button" class="btn btn-sm" data-course-filter="all" aria-pressed="true">All courses</button>
+              <button type="button" class="btn btn-sm" data-course-filter="in-progress" aria-pressed="false">In progress</button>
+              <button type="button" class="btn btn-sm" data-course-filter="completed" aria-pressed="false">Completed</button>
+            </div>
+            <p id="myCoursesCount" role="status">3 courses</p>
+          </div>
+          <div class="learning-list">
+              <article class="learning-item" id="web-development-foundations" data-course-status="in-progress">
+                <div class="course-art web-art" aria-hidden="true"><span>&lt;/&gt;</span><i class="art-sun"></i></div>
+                <div class="learning-info"><div class="learning-meta"><span class="course-tag">WEB DEVELOPMENT</span><span>8 lessons</span></div><h3>Web Development Foundations</h3><div class="progress-row"><div class="progress-track" role="progressbar" aria-label="Web Development Foundations progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><span style="width:68%"></span></div><b>68%</b></div></div>
+                <a class="btn btn-outline btn-sm my-course-link" href="course.html?course=web-development-foundations" aria-label="Continue Web Development Foundations">Continue</a>
+              </article>
+              <article class="learning-item" id="python-programming" data-course-status="in-progress">
+                <div class="course-art python-art" aria-hidden="true"><span>Py</span><i></i><b></b></div>
+                <div class="learning-info"><div class="learning-meta"><span class="course-tag lilac-tag">PROGRAMMING</span><span>14 lessons</span></div><h3>Python Programming</h3><div class="progress-row"><div class="progress-track" role="progressbar" aria-label="Python Programming progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="32"><span style="width:32%"></span></div><b>32%</b></div></div>
+                <a class="btn btn-outline btn-sm my-course-link" href="course.html?course=python-programming" aria-label="Continue Python Programming">Continue</a>
+              </article>
+              <article class="learning-item" id="sql-essentials" data-course-status="in-progress">
+                <div class="course-art data-art" aria-hidden="true"><span>SQL</span><i></i></div>
+                <div class="learning-info"><div class="learning-meta"><span class="course-tag green-tag">DATABASES</span><span>6 lessons</span></div><h3>SQL Essentials</h3><div class="progress-row"><div class="progress-track" role="progressbar" aria-label="SQL Essentials progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15"><span style="width:15%"></span></div><b>15%</b></div></div>
+                <a class="btn btn-outline btn-sm my-course-link" href="course.html?course=sql-essentials" aria-label="Continue SQL Essentials">Continue</a>
+              </article>
+          </div>
+          <p class="my-courses-empty" id="myCoursesEmpty" hidden>No completed courses yet.</p>
+        </section>
+        <footer class="dashboard-footer"><span>© 2026 AOTMS · <a href="index.html#about">Learn without limits</a></span></footer>
+      </main>
+    </div>
+  </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+</body>
+</html>

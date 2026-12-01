@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="../assets/logo-icon.png">
+  <title>Course | AOTMS</title>
+  <script src="../js/theme-init.js?v=system-theme-1"></script>
+  <link rel="stylesheet" href="../css/common.css?v=transparent-brand-1">
+  <link rel="stylesheet" href="../css/dashboard.css?v=dark-contrast-1">
+  <link rel="stylesheet" href="../css/course.css?v=portal-shell-1">
+  <script src="../js/catalogue-portal.js?v=planner-links-1" defer></script>
+  <script src="../js/dashboard.js?v=portal-catalogue-1" defer></script>
+  <script src="../js/dashboard-search.js?v=planner-links-1" defer></script>
+  <script src="../js/navigation.js?v=motion-scope-1" defer></script>
+  <script src="../js/theme-toggle.js?v=system-theme-1" defer></script>
+</head>
+<body class="dashboard-body">
+  <main class="dashboard-content" id="courseFallback">
+    <section class="panel" aria-labelledby="courseTitle">
+      <a class="text-link" href="my-courses.html">← Back to My Courses</a>
+      <h1 id="courseTitle">Course unavailable</h1>
+      <p id="courseStatus">Choose a course from My Courses.</p>
+    </section>
+  </main>
+  <template id="sqlCourse">
+    <div class="course-page">
+      <a class="skip-link" href="#view">Skip to content</a>
+      <header class="site-header"><div class="site-header-inner">
+        <a class="brand" href="index.html" aria-label="AOTMS home"><span class="nav-brand-logo"><img class="brand-wordmark" src="../assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd."><span class="nav-brand-emblem" aria-hidden="true"></span></span></a>
+        <nav class="public-nav" aria-label="Main"><a href="index.html">Home</a><a href="courses.html" aria-current="page">Courses</a><a href="verify.html">Verify certificate</a><a href="index.html#about">About</a></nav>
+        <div class="header-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.3 15.3A8.5 8.5 0 0 1 8.7 3.7 8.7 8.7 0 1 0 20.3 15.3Z"/></svg></button><a class="btn btn-ghost btn-sm" href="login.html">Log in</a><a class="btn btn-primary btn-sm" href="signup.html">Get started</a></div>
+        <details class="mobile-menu">
+          <summary class="icon-btn" aria-label="Navigation menu">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </summary>
+          <nav aria-label="Mobile navigation">
+            <a href="index.html">Home</a>
+            <a href="courses.html" aria-current="page">Courses</a>
+            <a href="verify.html">Verify certificate</a>
+            <a href="index.html#about">About</a>
+            <a href="login.html">Log in</a>
+            <a href="signup.html">Get started</a>
+          </nav>
+        </details>
+      </div></header>
+      <main class="course-main" id="view">
+        <div class="course-hero-band">
+          <div class="course-shell">
+        <nav class="course-breadcrumb" aria-label="Breadcrumb">
+          <a href="courses.html">Browse Courses</a><span aria-hidden="true">/</span><span aria-current="page">SQL Essentials</span>
+        </nav>
+          <section class="course-hero" aria-labelledby="sqlTitle">
+            <div class="course-title-block">
+            <p class="course-category">Databases</p>
+            <h1 id="sqlTitle">SQL Essentials</h1>
+            <p class="course-intro">Practice writing SQL queries to explore, combine, and summarize data in relational databases.</p>
+            <ul class="course-facts">
+              <li>Intermediate</li><li>Coding exercises</li><li>6 lessons</li>
+            </ul>
+            <p class="course-prep"><strong>Recommended background</strong> · Familiarity with rows, columns, and tables.</p>
+            </div>
+            <figure class="course-query">
+              <figcaption>Example query</figcaption>
+              <pre><code><span>SELECT</span> category, <span>COUNT</span>(*)
+<span>FROM</span> products
+<span>GROUP BY</span> category;</code></pre>
+            </figure>
+          </section>
+          </div>
+        </div>
+        <div class="course-shell course-layout">
+          <aside class="course-offer" aria-labelledby="courseAccess">
+            <div class="course-offer-body">
+              <h2 id="courseAccess">Course access</h2>
+              <p class="course-price"><strong>599</strong> <span>Catalog amount</span></p>
+              <p>Currency and purchase terms are pending confirmation.</p>
+              <button class="course-unavailable" type="button" disabled>Enrollment unavailable</button>
+            </div>
+          </aside>
+          <div class="course-content">
+            <nav class="course-jumps" aria-label="On this page">
+              <a href="#outcomes">Outcomes</a><a href="#requirements">Requirements</a><a href="#curriculum">Curriculum</a>
+            </nav>
+            <section class="course-section" id="outcomes">
+              <h2>What you’ll learn</h2>
+              <p>Suggested outcomes for the proposed course outline.</p>
+              <ul>
+                <li>Select, filter, and sort rows to answer a specific question.</li>
+                <li>Calculate totals and counts for groups of records.</li>
+                <li>Join related tables and check which rows your query returns.</li>
+              </ul>
+            </section>
+            <section class="course-section" id="requirements">
+              <h2>Who it’s for and what you’ll need</h2>
+              <p>This intermediate course is suited to learners who know how tabular data is organized and want hands-on practice querying it. For the suggested exercises, use any SQL environment where you can run queries against sample tables.</p>
+            </section>
+            <section class="course-section course-curriculum" id="curriculum">
+              <h2>Curriculum</h2>
+              <p>Proposed outline. Lesson titles and study time are pending confirmation.</p>
+              <details open>
+                <summary>Reading and filtering data</summary>
+                <p>Select columns, filter with <code>WHERE</code>, and sort your results.</p>
+              </details>
+              <details>
+                <summary>Summarizing data</summary>
+                <p>Use aggregate functions and <code>GROUP BY</code> to answer questions about sets of rows.</p>
+              </details>
+              <details>
+                <summary>Combining related tables</summary>
+                <p>Practice inner and left joins and inspect how each affects the result.</p>
+              </details>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </template>
+  <script>
+    const courses = new Map([
+      ['web-development-foundations', 'Web Development Foundations'],
+      ['python-programming', 'Python Programming'],
+      ['sql-essentials', 'SQL Essentials']
+    ]);
+    const slug = new URLSearchParams(location.search).get('course');
+    const title = courses.get(slug);
+    if (slug === 'sql-essentials') {
+      document.title = title + ' | AOTMS';
+      document.body.classList.remove('dashboard-body');
+      document.querySelector('#courseFallback').replaceWith(document.querySelector('#sqlCourse').content.cloneNode(true));
+    } else if (title) {
+      document.title = title + ' | AOTMS';
+      document.querySelector('#courseTitle').textContent = title;
+      document.querySelector('#courseStatus').textContent = 'Course content is coming soon.';
+    }
+  </script>
+</body>
+</html>

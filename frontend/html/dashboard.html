@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="../assets/logo-icon.png">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>Student dashboard | AOTMS</title>
+  <script src="../js/theme-init.js?v=system-theme-1"></script>
+  <link rel="stylesheet" href="../css/common.css?v=transparent-brand-1">
+  <link rel="stylesheet" href="../css/dashboard.css?v=dark-contrast-1">
+  <script src="../js/navigation.js?v=motion-scope-1" defer></script>
+  <script src="../js/theme-toggle.js?v=system-theme-1" defer></script>
+  <script src="../js/dashboard.js?v=settings-page-1" defer></script>
+  <script src="../js/dashboard-search.js?v=planner-links-1" defer></script>
+  <script src="../js/study-planner.js?v=compact-dashboard-1" defer></script>
+</head>
+<body class="dashboard-body">
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div class="student-shell" id="studentShell">
+    <aside class="student-sidebar" id="studentSidebar" aria-label="Student navigation">
+      <div class="student-sidebar-head">
+        <a class="student-brand" href="dashboard.html" aria-label="AOTMS dashboard">
+          <img class="brand-icon" src="../assets/logo-icon.png" alt=""><span class="student-brand-copy"><span class="nav-brand-logo"><img class="brand-wordmark" src="../assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd."><span class="nav-brand-emblem" aria-hidden="true"></span></span></span>
+        </a>
+        <button class="sidebar-pin icon-btn" id="sidebarPin" type="button" aria-label="Pin sidebar open" aria-pressed="false" title="Pin sidebar open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l-1 5 4 4v2H5v-2l4-4-1-5Z"/><path d="M12 15v6"/></svg></button>
+      </div>
+
+      <div class="student-profile">
+        <span class="student-avatar" id="sidebarAvatar" aria-hidden="true">S</span>
+        <span class="student-profile-copy"><b id="sidebarName">Student</b><small>Student account</small></span>
+        <span class="online-dot" aria-label="Online"></span>
+      </div>
+
+      <nav class="student-nav" aria-label="Dashboard">
+        <span class="student-nav-label">LEARNING</span>
+        <a class="student-nav-link active" href="dashboard.html" aria-current="page"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label-copy">Overview</span></a>
+        <a class="student-nav-link" href="my-courses.html"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label-copy">My courses</span><span class="nav-count">3</span></a>
+        <a class="student-nav-link" href="courses.html" aria-label="Browse courses"><span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-label-copy">Browse courses</span></a>
+        <a class="student-nav-link" href="study-planner.html"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label-copy">Study planner</span></a>
+        <a class="student-nav-link" href="certificates.html"><span class="nav-icon" aria-hidden="true">✧</span><span class="nav-label-copy">Certificates</span></a>
+
+      </nav>
+
+      <div class="sidebar-help">
+        <span class="help-spark" aria-hidden="true">✦</span>
+        <span class="streak-rail-track" aria-label="Weekly learning streak"><i></i></span>
+        <div class="sidebar-help-copy"><b>Keep your streak going</b><span class="streak-track" aria-label="Weekly learning streak"><i></i></span><a href="study-planner.html" aria-label="View your study plan">View your plan <span aria-hidden="true">→</span></a></div>
+      </div>
+      <a class="student-signout" id="signOutLink" href="login.html"><span class="signout-icon" aria-hidden="true">↪</span><span class="signout-label">Sign out</span></a>
+    </aside>
+
+    <div class="student-main">
+      <header class="student-topbar">
+        <div class="topbar-leading">
+          <button class="sidebar-toggle icon-btn" id="sidebarToggle" type="button" aria-label="Open dashboard menu" aria-controls="studentSidebar" aria-expanded="false">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div><span class="topbar-overline">YOUR LEARNING SPACE</span><h1>Dashboard</h1></div>
+        </div>
+        <div class="topbar-trailing">
+          <div class="site-search-wrap" id="siteSearchWrap">
+            <button class="site-search-button icon-btn" id="siteSearchButton" type="button" aria-label="Search the website" aria-controls="siteSearchPanel" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            </button>
+            <section class="site-search-panel" id="siteSearchPanel" aria-label="Search the website" hidden>
+              <label class="site-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="siteSearchInput" type="search" placeholder="Search courses, pages, and tools" autocomplete="off"><kbd>ESC</kbd></label>
+              <p class="site-search-caption" id="siteSearchCaption">QUICK LINKS</p>
+              <div class="site-search-results" id="siteSearchResults" role="list" aria-label="Search results"></div>
+              <p class="site-search-empty" id="siteSearchEmpty" hidden>No matches yet. Try a course or page name.</p>
+              <span class="sr-only" id="siteSearchStatus" role="status" aria-live="polite"></span>
+            </section>
+          </div>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.3 15.3A8.5 8.5 0 0 1 8.7 3.7 8.7 8.7 0 1 0 20.3 15.3Z"/></svg></button>
+          <div class="notification-wrap">
+            <button class="notification-button icon-btn" id="notificationButton" type="button" aria-label="Open notifications" aria-controls="notificationPanel" aria-expanded="false">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+              <span class="notification-dot" aria-hidden="true"></span>
+            </button>
+            <section class="notification-panel" id="notificationPanel" aria-labelledby="notificationTitle" hidden>
+              <div class="notification-panel-heading">
+                <div><span class="section-kicker">STAY IN THE LOOP</span><h2 id="notificationTitle">Notifications</h2></div>
+                <button class="notification-close icon-btn" id="notificationClose" type="button" aria-label="Close notifications">×</button>
+              </div>
+              <div class="notification-empty" role="status" aria-live="polite">
+                <span class="notification-empty-icon" aria-hidden="true">✓</span>
+                <b>No new notifications</b>
+                <p>You’re all caught up.</p>
+              </div>
+            </section>
+          </div>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <div class="profile-wrap">
+            <button class="topbar-user" id="profileButton" type="button" aria-label="Open account menu" aria-controls="profilePanel" aria-expanded="false">
+              <span class="student-avatar small" id="topbarAvatar" aria-hidden="true">S</span>
+              <span class="topbar-user-meta"><b id="topbarName">Student</b><small>Keep it up!</small></span>
+              <span class="profile-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <section class="profile-panel" id="profilePanel" aria-labelledby="profilePanelTitle" hidden>
+              <div class="profile-panel-head">
+                <span class="student-avatar profile-panel-avatar" id="panelAvatar" aria-hidden="true">S</span>
+                <div class="profile-panel-identity"><h2 id="profilePanelTitle">Student</h2><span><i></i> Student account</span></div>
+                <button class="notification-close icon-btn" id="profileClose" type="button" aria-label="Close account menu">×</button>
+              </div>
+              <div class="profile-stats" aria-label="Learning summary">
+                <div><b>3</b><span>Courses</span></div><div><b>28</b><span>Lessons</span></div><div><b>3</b><span>Certificates</span></div>
+              </div>
+              <div class="profile-course-progress">
+                <div class="profile-section-title"><b>Your course progress</b><span>3 active</span></div>
+                <div class="profile-course-row"><span>Web Development Foundations</span><b>68%</b><div class="profile-progress-track"><i style="width:68%"></i></div></div>
+                <div class="profile-course-row python-progress"><span>Python Programming</span><b>32%</b><div class="profile-progress-track"><i style="width:32%"></i></div></div>
+                <div class="profile-course-row sql-progress"><span>SQL Essentials</span><b>15%</b><div class="profile-progress-track"><i style="width:15%"></i></div></div>
+              </div>
+              <nav class="profile-quick-links" aria-label="Account shortcuts">
+                <a href="dashboard.html">Dashboard <span aria-hidden="true">→</span></a>
+                <a href="my-courses.html">My courses <span aria-hidden="true">→</span></a>
+                <a href="certificates.html">Certificates <span aria-hidden="true">→</span></a>
+              </nav>
+              <a class="profile-settings" href="settings.html"><span aria-hidden="true">⚙</span> Settings</a>
+              <a class="profile-signout" id="profileSignout" href="login.html"><span aria-hidden="true">↪</span> Sign out</a>
+            </section>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content" id="view">
+        <section class="welcome-panel" aria-labelledby="welcomeTitle">
+          <div class="welcome-copy">
+            <span class="eyebrow">A NEW DAY TO LEARN</span>
+            <h2 id="welcomeTitle">Welcome back, <span id="welcomeName">Student</span> <span class="wave" aria-hidden="true">✦</span></h2>
+            <p>You’re building great momentum. Pick up where you left off and keep moving toward your goals.</p>
+            <a class="btn btn-primary welcome-cta" href="#my-courses">Continue learning <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="welcome-progress-card" aria-label="Web Development Foundations course progress, 68 percent">
+            <div class="welcome-progress-heading"><span>YOUR COURSE PROGRESS</span><span class="progress-spark" aria-hidden="true">✦</span></div>
+            <strong class="welcome-progress-value">68<span>%</span></strong>
+            <h3>Web Development Foundations</h3>
+            <div class="welcome-progress-track" role="progressbar" aria-label="Web Development Foundations progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><i></i></div>
+            <p>Continue where you left off</p>
+          </div>
+        </section>
+
+        <section class="stat-grid" aria-label="Learning summary">
+          <article class="stat-card"><span class="stat-icon amber-icon" aria-hidden="true">▤</span><span class="stat-label">Enrolled courses</span><strong>3</strong><span class="stat-foot"><i class="trend-up">↗</i> 3 in progress</span></article>
+          <article class="stat-card"><span class="stat-icon lilac-icon" aria-hidden="true">◷</span><span class="stat-label">Study time this week</span><strong>8.5 <small>hrs</small></strong><span class="stat-foot"><i class="trend-up">↗</i> 1.5 hrs more than last week</span></article>
+          <article class="stat-card"><span class="stat-icon green-icon" aria-hidden="true">✓</span><span class="stat-label">Lessons completed</span><strong>28</strong><span class="stat-foot">Across all your courses</span></article>
+          <article class="stat-card"><span class="stat-icon peach-icon" aria-hidden="true">✧</span><span class="stat-label">Certificates earned</span><strong>3</strong><span class="stat-foot">Across 3 course types</span></article>
+        </section>
+
+        <section class="dashboard-grid" id="my-courses" aria-label="Your courses and activity">
+          <div class="panel courses-panel">
+            <div class="panel-heading"><div><span class="section-kicker">PICK UP WHERE YOU LEFT OFF</span><h2>Continue learning</h2></div><a class="text-link" href="my-courses.html">View my courses <span aria-hidden="true">→</span></a></div>
+            <div class="learning-list">
+              <article class="learning-item">
+                <div class="course-art web-art" aria-hidden="true"><span>&lt;/&gt;</span><i class="art-sun"></i></div>
+                <div class="learning-info"><div class="learning-meta"><span class="course-tag">WEB DEVELOPMENT</span><span>8 lessons</span></div><h3>Web Development Foundations</h3><div class="progress-row"><div class="progress-track" role="progressbar" aria-label="Web Development Foundations progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><span style="width:68%"></span></div><b>68%</b></div></div>
+                <a class="round-arrow" href="courses.html" aria-label="Continue Web Development Foundations">→</a>
+              </article>
+              <article class="learning-item">
+                <div class="course-art python-art" aria-hidden="true"><span>Py</span><i></i><b></b></div>
+                <div class="learning-info"><div class="learning-meta"><span class="course-tag lilac-tag">PROGRAMMING</span><span>14 lessons</span></div><h3>Python Programming</h3><div class="progress-row"><div class="progress-track" role="progressbar" aria-label="Python Programming progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="32"><span style="width:32%"></span></div><b>32%</b></div></div>
+                <a class="round-arrow" href="courses.html" aria-label="Continue Python Programming">→</a>
+              </article>
+              <article class="learning-item">
+                <div class="course-art data-art" aria-hidden="true"><span>SQL</span><i></i></div>
+                <div class="learning-info"><div class="learning-meta"><span class="course-tag green-tag">DATABASES</span><span>6 lessons</span></div><h3>SQL Essentials</h3><div class="progress-row"><div class="progress-track" role="progressbar" aria-label="SQL Essentials progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15"><span style="width:15%"></span></div><b>15%</b></div></div>
+                <a class="round-arrow" href="courses.html" aria-label="Continue SQL Essentials">→</a>
+              </article>
+            </div>
+          </div>
+
+          <div class="panel activity-panel" id="study-planner">
+            <div class="panel-heading"><div><span class="section-kicker">YOUR WEEK AT A GLANCE</span><h2>Study activity</h2></div><span class="chart-period">This week <span aria-hidden="true">⌄</span></span></div>
+            <div class="activity-total"><strong>8.5 <small>hrs</small></strong><span><i class="trend-up">↗</i> Great consistency!</span></div>
+            <div class="activity-chart" role="img" aria-label="Study time this week: Monday 1 hour, Tuesday 1.5 hours, Wednesday 0.5 hours, Thursday 2 hours, Friday 1 hour, Saturday 1.5 hours, Sunday 1 hour">
+              <div class="chart-y-labels" aria-hidden="true"><span>3h</span><span>2h</span><span>1h</span><span>0</span></div>
+              <div class="chart-bars" aria-hidden="true">
+                <div class="chart-day"><span class="bar" style="--bar-height:38%"></span><small>Mon</small></div><div class="chart-day"><span class="bar active-bar" style="--bar-height:58%"></span><small>Tue</small></div><div class="chart-day"><span class="bar" style="--bar-height:22%"></span><small>Wed</small></div><div class="chart-day"><span class="bar active-bar" style="--bar-height:78%"></span><small>Thu</small></div><div class="chart-day"><span class="bar" style="--bar-height:42%"></span><small>Fri</small></div><div class="chart-day"><span class="bar active-bar" style="--bar-height:62%"></span><small>Sat</small></div><div class="chart-day"><span class="bar" style="--bar-height:38%"></span><small>Sun</small></div>
+              </div>
+            </div>
+            <div class="chart-legend"><span><i></i> Study time</span><span class="chart-goal"><i></i> Weekly goal: 10 hrs</span></div>
+          </div>
+        </section>
+
+        <section class="dashboard-grid lower-grid" aria-label="Goals and achievements">
+          <div class="panel planner-panel">
+            <div class="panel-heading"><div><span class="section-kicker">SMALL STEPS, BIG PROGRESS</span><h2>This week’s goals</h2></div><span class="goal-badge">2 of 3 done</span></div>
+            <p id="plannerSummary">No open deadlines.</p>
+            <a class="text-link" href="study-planner.html">Open Study Planner <span aria-hidden="true">→</span></a>
+            <div class="goal-list">
+              <label class="goal-row complete"><input type="checkbox" checked><span class="goal-check" aria-hidden="true">✓</span><span><b>Finish HTML fundamentals</b><small>Web Development · 4 lessons</small></span><span class="goal-status">DONE</span></label>
+              <label class="goal-row complete"><input type="checkbox" checked><span class="goal-check" aria-hidden="true">✓</span><span><b>Practise Python loops</b><small>Programming · 1 hour</small></span><span class="goal-status">DONE</span></label>
+              <label class="goal-row"><input type="checkbox"><span class="goal-check" aria-hidden="true"></span><span><b>Take your weekly quiz</b><small>Database · 10 questions</small></span><span class="goal-status upcoming-status">UP NEXT</span></label>
+            </div>
+          </div>
+          <div class="panel achievement-panel" id="achievements">
+            <div class="panel-heading"><div><span class="section-kicker">MILESTONES THAT MATTER</span><h2>Recent achievement</h2></div><span class="achievement-spark" aria-hidden="true">✦</span></div>
+            <div class="achievement-content"><div class="achievement-medal" aria-hidden="true"><span>★</span></div><div><span class="course-tag">CERTIFICATE EARNED</span><h3>HTML &amp; CSS Starter</h3><p>Completed on your learning journey</p><a class="text-link" href="certificates.html#AOTMS-2026-0001">View certificate <span aria-hidden="true">→</span></a></div></div>
+          </div>
+        </section>
+
+        <footer class="dashboard-footer"><span>Keep showing up. You’re doing great.</span><span>© 2026 AOTMS · <a href="index.html#about">Learn without limits</a></span></footer>
+      </main>
+    </div>
+  </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+</body>
+</html>

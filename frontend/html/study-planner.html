@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../assets/logo-icon.png">
+  <title>Study Planner | AOTMS</title>
+  <script src="../js/theme-init.js?v=system-theme-1"></script>
+  <link rel="stylesheet" href="../css/common.css?v=transparent-brand-1">
+  <link rel="stylesheet" href="../css/dashboard.css?v=dark-contrast-1">
+  <link rel="stylesheet" href="../css/study-planner.css?v=month-dialog-1">
+  <script src="../js/catalogue-portal.js?v=planner-links-1" defer></script>
+  <script src="../js/dashboard.js?v=portal-catalogue-1" defer></script>
+  <script src="../js/dashboard-search.js?v=planner-links-1" defer></script>
+  <script src="../js/theme-toggle.js?v=system-theme-1" defer></script>
+  <script src="../js/study-planner.js?v=month-dialog-1" defer></script>
+</head>
+<body class="dashboard-body">
+  <a class="skip-link" href="#view">Skip to content</a>
+  <header class="site-header"><a href="dashboard.html">Back to Dashboard</a></header>
+  <main class="dashboard-content planner" id="view">
+    <header class="planner-heading">
+      <div><h1>Study Planner</h1><p>Organize deadlines and make time for focused study.</p></div>
+      <div class="planner-actions">
+        <button class="btn btn-outline" id="addSession" type="button">Add study block</button>
+        <button class="btn btn-primary" id="addTask" type="button">Add task</button>
+      </div>
+    </header>
+    <p class="planner-feedback" id="plannerFeedback" role="status"></p>
+    <section class="planner-stats" aria-label="Planner summary">
+      <div class="panel"><span>Open tasks</span><strong id="openTasks">0</strong></div>
+      <div class="panel"><span>Overdue tasks</span><strong id="overdueTasks">0</strong></div>
+      <div class="panel"><span>Study time this week</span><strong id="weekProgress">0 / 0 min</strong><span>Completed / planned</span></div>
+    </section>
+    <section class="panel planner-calendar" aria-labelledby="scheduleTitle">
+      <header class="planner-section-heading">
+        <div><h2 id="scheduleTitle">Weekly schedule</h2><p id="weekLabel" aria-live="polite"></p></div>
+        <div class="planner-actions">
+          <button class="btn btn-outline btn-sm" id="plannerMonth" type="button" aria-haspopup="dialog" aria-label="Choose month and year"><span>Month and year</span></button>
+          <label class="planner-picker">Week <select id="plannerWeekSelect"></select></label>
+          <button class="btn btn-outline btn-sm" id="previousWeek" aria-label="Previous week" type="button">←</button>
+          <button class="btn btn-outline btn-sm" id="currentWeek" type="button">This week</button>
+          <button class="btn btn-outline btn-sm" id="nextWeek" aria-label="Next week" type="button">→</button>
+        </div>
+      </header>
+      <div class="planner-week" id="plannerWeek"></div>
+    </section>
+    <section class="panel planner-tasks" aria-labelledby="deadlinesTitle">
+      <header class="planner-section-heading"><div><h2 id="deadlinesTitle">Upcoming deadlines</h2><p>Overdue and upcoming tasks appear first.</p></div></header>
+      <div id="plannerTasks"></div>
+    </section>
+  </main>
+  <dialog class="planner-dialog" id="taskDialog" aria-labelledby="taskDialogTitle">
+    <form id="taskForm">
+      <h2 id="taskDialogTitle">Add task</h2>
+      <div class="form-field"><label for="taskTitle">Task name</label><input id="taskTitle" name="title" maxlength="100" required autofocus></div>
+      <div class="form-field"><label for="taskCourse">Course or subject (optional)</label><input id="taskCourse" name="course" maxlength="80"></div>
+      <div class="planner-form-grid">
+        <div class="form-field"><label for="taskType">Type</label><select id="taskType" name="type"><option>Assignment</option><option>Exam</option><option>Revision</option><option>Personal</option></select></div>
+        <div class="form-field"><label for="taskDue">Due date</label><input id="taskDue" name="due" type="date" required></div>
+        <div class="form-field"><label for="taskPriority">Priority</label><select id="taskPriority" name="priority"><option>Normal</option><option>High</option><option>Low</option></select></div>
+        <div class="form-field"><label for="taskEstimate">Estimated minutes</label><input id="taskEstimate" name="estimate" type="number" min="5" max="14400" required></div>
+      </div>
+      <p class="planner-feedback" role="status"></p>
+      <div class="planner-actions planner-dialog-actions"><button class="btn btn-outline" type="button" data-cancel>Cancel</button><button class="btn btn-primary">Save task</button></div>
+    </form>
+  </dialog>
+  <dialog class="planner-dialog" id="sessionDialog" aria-labelledby="sessionDialogTitle">
+    <form id="sessionForm">
+      <h2 id="sessionDialogTitle">Add study block</h2>
+      <div class="form-field"><label for="sessionTitle">Block name</label><input id="sessionTitle" name="title" maxlength="100" required autofocus></div>
+      <div class="form-field"><label for="sessionTask">Linked task (optional)</label><select id="sessionTask" name="taskId"></select></div>
+      <div class="planner-form-grid">
+        <div class="form-field"><label for="sessionDate">Date</label><input id="sessionDate" name="date" type="date" required></div>
+        <div class="form-field"><label for="sessionTime">Start time</label><input id="sessionTime" name="time" type="time" required></div>
+        <div class="form-field"><label for="sessionDuration">Duration in minutes</label><input id="sessionDuration" name="duration" type="number" min="5" max="720" required></div>
+        <div class="form-field"><label for="sessionType">Block type</label><select id="sessionType" name="type"><option>Study</option><option>Revision</option><option>Break</option><option>Buffer</option><option>Class</option></select></div>
+      </div>
+      <p class="planner-feedback" role="status"></p>
+      <div class="planner-actions planner-dialog-actions"><button class="btn btn-outline" type="button" data-cancel>Cancel</button><button class="btn btn-primary">Save block</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
