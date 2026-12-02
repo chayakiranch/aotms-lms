@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>Admin dashboard | AOTMS</title>
+  <script src="../js/theme-init.js"></script>
+  <link rel="icon" type="image/png" href="../assets/logo-icon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="../js/theme-toggle.js" defer></script>
+  <script src="../js/admin.js" defer></script>
+</head>
+<body class="dashboard-body admin-body">
+  <a class="skip-link" href="#adminContent">Skip to admin content</a>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Administrator navigation">
+      <a class="admin-brand" href="admin.html" aria-label="AOTMS admin overview">
+        <img src="../assets/aotms-logo.png" alt="AOTMS Global Pvt. Ltd." width="180" height="46">
+      </a>
+      <div class="admin-role"><span class="admin-avatar" aria-hidden="true">A</span><span><b>Administrator</b><small>Admin preview</small></span><i aria-hidden="true"></i></div>
+      <nav class="admin-nav" aria-label="Admin sections">
+        <span class="student-nav-label">CONTROL CENTER</span>
+        <button class="admin-nav-link is-active" type="button" data-view="overview" aria-current="page"><span aria-hidden="true">◫</span> Overview</button>
+        <button class="admin-nav-link" type="button" data-view="students"><span aria-hidden="true">♙</span> Students</button>
+        <button class="admin-nav-link" type="button" data-view="courses"><span aria-hidden="true">▤</span> Courses</button>
+        <button class="admin-nav-link" type="button" data-view="certificates"><span aria-hidden="true">✧</span> Certificates</button>
+        <button class="admin-nav-link" type="button" data-view="activity"><span aria-hidden="true">◷</span> Activity reports</button>
+        <button class="admin-nav-link" type="button" data-view="settings"><span aria-hidden="true">⚙</span> Settings</button>
+      </nav>
+      <a class="student-signout" href="index.html"><span class="signout-icon" aria-hidden="true">↪</span><span>Exit admin preview</span></a>
+    </aside>
+
+    <div class="admin-main">
+      <header class="student-topbar admin-topbar">
+        <div class="topbar-leading">
+          <div><span class="topbar-overline">AOTMS ADMINISTRATION</span><h1 id="pageTitle">Overview</h1></div>
+        </div>
+        <div class="topbar-trailing">
+          <div class="site-search-wrap admin-search-wrap" id="adminSearchWrap">
+            <button class="site-search-button icon-btn" id="adminSearchButton" type="button" aria-label="Search admin records and pages" aria-controls="adminSearchPanel" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            </button>
+            <section class="site-search-panel" id="adminSearchPanel" aria-label="Search admin records and pages" hidden>
+              <label class="site-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="adminSearchInput" type="search" placeholder="Search students, courses, certificates" autocomplete="off"><kbd>ESC</kbd></label>
+              <p class="site-search-caption">ADMIN SECTIONS</p>
+              <div class="site-search-results" id="adminSearchResults" role="group" aria-label="Admin search results"></div>
+              <p class="site-search-empty" id="adminSearchEmpty" hidden>No matches yet. Try a name, course, or certificate ID.</p>
+              <span class="sr-only" id="adminSearchStatus" role="status" aria-live="polite"></span>
+            </section>
+          </div>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.3 15.3A8.5 8.5 0 0 1 8.7 3.7 8.7 8.7 0 1 0 20.3 15.3Z"/></svg>
+          </button>
+          <div class="notification-wrap">
+            <button class="notification-button icon-btn" id="adminNotificationButton" type="button" aria-label="Open notifications" aria-controls="adminNotificationPanel" aria-expanded="false">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+              <span class="notification-dot" aria-hidden="true"></span>
+            </button>
+            <section class="notification-panel" id="adminNotificationPanel" aria-labelledby="adminNotificationTitle" hidden>
+              <div class="notification-panel-heading"><div><span class="section-kicker">PLATFORM UPDATES</span><h2 id="adminNotificationTitle">Notifications</h2></div><button class="notification-close icon-btn" id="adminNotificationClose" type="button" aria-label="Close notifications">×</button></div>
+              <div class="admin-notifications" id="adminNotifications"></div>
+            </section>
+          </div>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <div class="profile-wrap">
+            <button class="topbar-user" id="adminProfileButton" type="button" aria-label="Open administrator menu" aria-controls="adminProfilePanel" aria-expanded="false">
+              <span class="student-avatar small" id="adminTopbarAvatar" aria-hidden="true">A</span>
+              <span class="topbar-user-meta"><b id="adminTopbarName">AOTMS Admin</b><small>Administrator</small></span>
+              <span class="profile-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <section class="profile-panel" id="adminProfilePanel" aria-labelledby="adminProfilePanelTitle" hidden>
+              <div class="profile-panel-head"><span class="student-avatar profile-panel-avatar" id="adminPanelAvatar" aria-hidden="true">A</span><div class="profile-panel-identity"><h2 id="adminProfilePanelTitle">AOTMS Admin</h2><span><i></i> Administrator</span></div><button class="notification-close icon-btn" id="adminProfileClose" type="button" aria-label="Close account menu">×</button></div>
+              <div class="profile-stats" aria-label="Platform summary"><div><b id="profileStudentCount">0</b><span>Students</span></div><div><b id="profileCourseCount">0</b><span>Courses</span></div><div><b id="profileCertificateCount">0</b><span>Certificates</span></div></div>
+              <nav class="profile-quick-links" aria-label="Admin shortcuts"><a href="#" data-open-view="students">Students <span aria-hidden="true">→</span></a><a href="#" data-open-view="courses">Courses <span aria-hidden="true">→</span></a><a href="#" data-open-view="certificates">Certificates <span aria-hidden="true">→</span></a></nav>
+              <button class="profile-settings" type="button" data-open-view="settings"><span aria-hidden="true">⚙</span> Settings</button>
+              <a class="profile-signout" href="index.html"><span aria-hidden="true">↪</span> Exit admin area</a>
+            </section>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-content" id="adminContent" tabindex="-1">
+
+        <section class="admin-view is-visible" id="view-overview" data-panel="overview" aria-labelledby="overviewHeading">
+          <div class="admin-page-heading"><div><span class="section-kicker">PLATFORM SNAPSHOT</span><h2 id="overviewHeading">Platform overview</h2><p>See learning activity and manage the AOTMS demo workspace.</p></div></div>
+          <div class="admin-stat-grid" id="adminStats" aria-label="Platform statistics"></div>
+          <div class="admin-overview-grid">
+            <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">RECENT EVENTS</span><h2>Recent sign-ins</h2></div><button class="btn-link" type="button" data-open-view="activity">View activity →</button></div><div class="admin-activity-list" id="recentSignins"></div></section>
+            <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">COURSE HEALTH</span><h2>Enrollment at a glance</h2></div></div><div class="enrollment-list" id="enrollmentSummary"></div></section>
+          </div>
+        </section>
+
+        <section class="admin-view" id="view-students" data-panel="students" aria-labelledby="studentsHeading" hidden>
+          <div class="admin-page-heading"><div><span class="section-kicker">ACCOUNT DIRECTORY</span><h2 id="studentsHeading">Students</h2><p>Review demo student details, learning progress, and account status.</p></div><button class="btn btn-primary" type="button" data-add="students">＋ Add student</button></div>
+          <div class="panel admin-panel">
+            <div class="admin-toolbar"><label class="admin-search"><span aria-hidden="true">⌕</span><input type="search" data-search="students" placeholder="Search name or email" aria-label="Search students"></label><label class="filter-label">Status <select data-filter="students"><option value="">All statuses</option><option>Active</option><option>Suspended</option></select></label><span class="table-count" data-count="students"></span></div>
+            <div class="table-scroll"><table><caption class="sr-only">Student accounts and course progress</caption><thead><tr><th scope="col">Student</th><th scope="col">Course / current video</th><th scope="col">Progress</th><th scope="col">Last active</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="studentsRows"></tbody></table></div><p class="admin-empty" data-empty="students" hidden>No students match these filters.</p>
+          </div>
+        </section>
+
+        <section class="admin-view" id="view-courses" data-panel="courses" aria-labelledby="coursesHeading" hidden>
+          <div class="admin-page-heading"><div><span class="section-kicker">LEARNING CATALOGUE</span><h2 id="coursesHeading">Courses</h2><p>Manage course details, enrollment, and publication status.</p></div><button class="btn btn-primary" type="button" data-add="courses">＋ Add course</button></div>
+          <div class="panel admin-panel">
+            <div class="admin-toolbar"><label class="admin-search"><span aria-hidden="true">⌕</span><input type="search" data-search="courses" placeholder="Search course title or category" aria-label="Search courses"></label><label class="filter-label">Visibility <select data-filter="courses"><option value="">All courses</option><option>Published</option><option>Draft</option></select></label><span class="table-count" data-count="courses"></span></div>
+            <div class="table-scroll"><table><caption class="sr-only">Courses and enrollment</caption><thead><tr><th scope="col">Course</th><th scope="col">Category</th><th scope="col">Students</th><th scope="col">Price</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="coursesRows"></tbody></table></div><p class="admin-empty" data-empty="courses" hidden>No courses match these filters.</p>
+          </div>
+        </section>
+
+        <section class="admin-view" id="view-certificates" data-panel="certificates" aria-labelledby="certificatesHeading" hidden>
+          <div class="admin-page-heading"><div><span class="section-kicker">CREDENTIAL REVIEW</span><h2 id="certificatesHeading">Certificates</h2><p>Search issued demo credentials and review their current status.</p></div><button class="btn btn-primary" type="button" data-add="certificates">＋ Add certificate</button></div>
+          <div class="panel admin-panel">
+            <div class="admin-toolbar"><label class="admin-search"><span aria-hidden="true">⌕</span><input type="search" data-search="certificates" placeholder="Search student, course, or certificate ID" aria-label="Search certificates"></label><label class="filter-label">Status <select data-filter="certificates"><option value="">All statuses</option><option>Issued</option><option>Revoked</option></select></label><span class="table-count" data-count="certificates"></span></div>
+            <div class="table-scroll"><table><caption class="sr-only">Issued certificates</caption><thead><tr><th scope="col">Certificate ID</th><th scope="col">Student</th><th scope="col">Course</th><th scope="col">Issued</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="certificatesRows"></tbody></table></div><p class="admin-empty" data-empty="certificates" hidden>No certificates match these filters.</p>
+          </div>
+        </section>
+
+        <section class="admin-view" id="view-activity" data-panel="activity" aria-labelledby="activityHeading" hidden>
+          <div class="admin-page-heading"><div><span class="section-kicker">LEARNING ACTIVITY</span><h2 id="activityHeading">Activity reports</h2><p>Sample sign-ins and study sessions across the demo student accounts.</p></div></div>
+          <div class="panel admin-panel">
+            <div class="admin-toolbar"><label class="admin-search"><span aria-hidden="true">⌕</span><input type="search" data-search="activity" placeholder="Search student, course, or event" aria-label="Search activity"></label><label class="filter-label">Event <select data-filter="activity"><option value="">All activity</option><option>Studying</option><option>Signed in</option><option>Completed</option><option>Access reset</option><option>Account created</option></select></label><span class="table-count" data-count="activity"></span></div>
+            <div class="table-scroll"><table><caption class="sr-only">Student sign-ins and study activity</caption><thead><tr><th scope="col">Student</th><th scope="col">Course</th><th scope="col">Event</th><th scope="col">Duration</th><th scope="col">Time</th></tr></thead><tbody id="activityRows"></tbody></table></div><p class="admin-empty" data-empty="activity" hidden>No activity matches these filters.</p>
+          </div>
+        </section>
+        <section class="admin-view" id="view-settings" data-panel="settings" aria-labelledby="settingsHeading" hidden>
+          <div class="admin-page-heading"><div><span class="section-kicker">ADMIN PREFERENCES</span><h2 id="settingsHeading">Settings</h2><p>Update your administrator profile and manage admin access entries.</p></div></div>
+          <div class="admin-settings-grid">
+            <section class="panel admin-panel">
+              <div class="panel-heading"><div><span class="section-kicker">YOUR ACCOUNT</span><h2>Profile details</h2></div></div>
+              <form class="admin-profile-form" id="adminProfileForm">
+                <label>Administrator name<input name="name" id="adminSettingName" autocomplete="name" required></label>
+                <label>Email address<input name="email" id="adminSettingEmail" type="email" autocomplete="email" required></label>
+                <label>New password<input name="password" id="adminSettingPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Leave blank to keep current"></label>
+                <label>Confirm new password<input name="confirmPassword" id="adminSettingConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat new password"></label>
+                <p class="admin-password-note">Password changes need a connected account service. This preview will not store or change passwords.</p>
+                <div class="admin-profile-actions"><button class="btn btn-primary" type="submit">Save profile</button><span class="admin-form-status" id="profileSaveStatus" role="status" aria-live="polite"></span></div>
+              </form>
+            </section>
+            <section class="panel admin-panel admin-admins-panel">
+              <div class="panel-heading"><div><span class="section-kicker">ACCESS MANAGEMENT</span><h2>Administrator accounts</h2></div><button class="btn btn-primary btn-sm" type="button" id="addAdminButton">＋ Add admin</button></div>
+              <p class="admin-settings-intro">Create a demo admin entry and choose its access level. No invitation is sent and these entries do not grant real sign-in access.</p>
+              <div class="admin-account-list" id="adminAccounts"></div>
+            </section>
+          </div>
+        </section>
+        <p class="admin-status sr-only" id="adminStatus" role="status" aria-live="polite"></p>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="admin-dialog" id="adminDialog" aria-labelledby="adminDialogTitle">
+    <form id="adminAccountForm">
+      <div class="admin-dialog-head"><div><span class="section-kicker">ACCESS MANAGEMENT</span><h2 id="adminDialogTitle">Add administrator</h2></div><button class="icon-btn" type="button" data-close-admin-dialog aria-label="Close dialog">×</button></div>
+      <div class="admin-form-fields">
+        <label>Administrator name<input name="name" autocomplete="name" required></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+        <label>Access level<select name="role" required><option>Admin</option><option>Course manager</option><option>Certificate manager</option></select></label>
+        <label>Temporary password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Confirm temporary password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+      </div>
+      <p class="admin-password-note">The password is checked for this demo, then discarded. It is never saved or sent.</p>
+      <div class="admin-dialog-actions"><button class="btn btn-outline" type="button" data-close-admin-dialog>Cancel</button><button class="btn btn-primary" type="submit">Add demo admin</button></div>
+    </form>
+  </dialog>
+  <dialog class="admin-dialog" id="recordDialog" aria-labelledby="recordDialogTitle">
+    <form id="recordForm" method="dialog">
+      <div class="admin-dialog-head"><div><span class="section-kicker">DEMO RECORD</span><h2 id="recordDialogTitle">Add record</h2></div><button class="icon-btn" type="button" data-close-dialog aria-label="Close dialog">×</button></div>
+      <div class="admin-form-fields" id="recordFields"></div>
+      <div class="admin-dialog-actions"><button class="btn btn-outline" type="button" data-close-dialog>Cancel</button><button class="btn btn-primary" type="submit">Save demo record</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
