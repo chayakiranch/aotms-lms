@@ -3,14 +3,7 @@ const grid = document.querySelector('#courseGrid');
 const cards = [...grid.children];
 const empty = document.querySelector('.catalogue-empty');
 
-for (const card of cards) {
-  const amount = Number(card.dataset.price);
-  if (!Number.isFinite(amount) || amount <= 0) continue;
-  const price = document.createElement('span');
-  price.className = 'course-price-label';
-  price.textContent = `Price: ${amount.toLocaleString()}`;
-  card.querySelector('.course-type').after(price);
-}
+cards.forEach(decorateCourseCard);
 
 function updateCatalogue() {
   const fields = filters.elements;
@@ -23,14 +16,23 @@ function updateCatalogue() {
   const ordered = [...cards];
 
   if (sort === 'name') ordered.sort((a, b) => a.querySelector('h2').textContent.localeCompare(b.querySelector('h2').textContent));
-  if (price) ordered.sort((a, b) => (Number(a.dataset.price) - Number(b.dataset.price)) * (price === 'low' ? 1 : -1));
+  if (price) {
+    ordered.sort((a, b) => {
+      const first = Number(a.dataset.price);
+      const second = Number(b.dataset.price);
+      if (!Number.isFinite(first) || !Number.isFinite(second)) {
+        return Number(!Number.isFinite(first)) - Number(!Number.isFinite(second));
+      }
+      return (first - second) * (price === 'low' ? 1 : -1);
+    });
+  }
 
   let count = 0;
   for (const card of ordered) {
     const matches = card.textContent.toLowerCase().includes(search)
       && (!category || card.dataset.category === category)
       && (!level || card.dataset.level === level)
-      && (!access || access === (Number(card.dataset.price) ? 'paid' : 'free'));
+      && (!access || access === (card.dataset.access || (Number(card.dataset.price) ? 'paid' : 'free')));
     card.hidden = !matches;
     if (matches) count++;
   }

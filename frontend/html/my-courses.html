@@ -36,7 +36,7 @@
       <nav class="student-nav" aria-label="Dashboard">
         <span class="student-nav-label">LEARNING</span>
         <a class="student-nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label-copy">Overview</span></a>
-        <a class="student-nav-link active" href="my-courses.html" aria-current="page"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label-copy">My courses</span><span class="nav-count">3</span></a>
+        <a class="student-nav-link active" href="my-courses.html" aria-current="page"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label-copy">My courses</span><span class="nav-count">4</span></a>
         <a class="student-nav-link" href="courses.html" aria-label="Browse courses"><span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-label-copy">Browse courses</span></a>
         <a class="student-nav-link" href="study-planner.html"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label-copy">Study planner</span></a>
         <a class="student-nav-link" href="certificates.html"><span class="nav-icon" aria-hidden="true">✧</span><span class="nav-label-copy">Certificates</span></a>
@@ -139,23 +139,28 @@
               <button type="button" class="btn btn-sm" data-course-filter="in-progress" aria-pressed="false">In progress</button>
               <button type="button" class="btn btn-sm" data-course-filter="completed" aria-pressed="false">Completed</button>
             </div>
-            <p id="myCoursesCount" role="status">3 courses</p>
+            <p id="myCoursesCount" role="status">4 courses</p>
           </div>
           <div class="learning-list">
               <article class="learning-item" id="web-development-foundations" data-course-status="in-progress">
                 <div class="course-art web-art" aria-hidden="true"><span>&lt;/&gt;</span><i class="art-sun"></i></div>
                 <div class="learning-info"><div class="learning-meta"><span class="course-tag">WEB DEVELOPMENT</span><span>8 lessons</span></div><h3>Web Development Foundations</h3><div class="progress-row"><div class="progress-track" role="progressbar" aria-label="Web Development Foundations progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><span style="width:68%"></span></div><b>68%</b></div></div>
-                <a class="btn btn-outline btn-sm my-course-link" href="course.html?course=web-development-foundations" aria-label="Continue Web Development Foundations">Continue</a>
+                <a class="btn btn-outline btn-sm my-course-link" href="learning.html?course=web-development-foundations" aria-label="Continue Web Development Foundations">Continue</a>
+              </article>
+              <article class="learning-item" id="python-for-beginners" data-course-status="not-started">
+                <div class="course-art python-art" aria-hidden="true"><span>Py</span><i></i><b></b></div>
+                <div class="learning-info"><div class="learning-meta"><span class="course-tag lilac-tag">PROGRAMMING</span><span>Not started</span></div><h3>Python for Beginners</h3><div class="progress-row"><div class="progress-track" role="progressbar" aria-label="Python for Beginners progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><b>0%</b></div></div>
+                <a class="btn btn-outline btn-sm my-course-link" href="learning.html?course=python-for-beginners" aria-label="Start Python for Beginners">Start course</a>
               </article>
               <article class="learning-item" id="python-programming" data-course-status="in-progress">
                 <div class="course-art python-art" aria-hidden="true"><span>Py</span><i></i><b></b></div>
                 <div class="learning-info"><div class="learning-meta"><span class="course-tag lilac-tag">PROGRAMMING</span><span>14 lessons</span></div><h3>Python Programming</h3><div class="progress-row"><div class="progress-track" role="progressbar" aria-label="Python Programming progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="32"><span style="width:32%"></span></div><b>32%</b></div></div>
-                <a class="btn btn-outline btn-sm my-course-link" href="course.html?course=python-programming" aria-label="Continue Python Programming">Continue</a>
+                <a class="btn btn-outline btn-sm my-course-link" href="learning.html?course=python-programming" aria-label="Continue Python Programming">Continue</a>
               </article>
               <article class="learning-item" id="sql-essentials" data-course-status="in-progress">
                 <div class="course-art data-art" aria-hidden="true"><span>SQL</span><i></i></div>
                 <div class="learning-info"><div class="learning-meta"><span class="course-tag green-tag">DATABASES</span><span>6 lessons</span></div><h3>SQL Essentials</h3><div class="progress-row"><div class="progress-track" role="progressbar" aria-label="SQL Essentials progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15"><span style="width:15%"></span></div><b>15%</b></div></div>
-                <a class="btn btn-outline btn-sm my-course-link" href="course.html?course=sql-essentials" aria-label="Continue SQL Essentials">Continue</a>
+                <a class="btn btn-outline btn-sm my-course-link" href="learning.html?course=sql-essentials" aria-label="Continue SQL Essentials">Continue</a>
               </article>
           </div>
           <p class="my-courses-empty" id="myCoursesEmpty" hidden>No completed courses yet.</p>

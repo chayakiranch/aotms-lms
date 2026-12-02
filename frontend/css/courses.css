@@ -16,6 +16,17 @@
 .catalogue .course-preview::after { content: none; }
 .catalogue .course-preview h2 { font-size: 16px; line-height: 1.4; }
 .catalogue .course-preview:hover { border-color: #d8a844; box-shadow: var(--shadow); }
+.course-list-card { min-width: 0; padding: 20px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card); }
+.course-list-card .course-preview-panel { height: 120px; margin-bottom: 12px; border-radius: 8px; background: #dce4f0; }
+:root[data-theme="dark"] .course-list-card .course-preview-panel { background: #26354c; }
+.course-list-card :is(h2, h3) { font-size: 16px; line-height: 1.4; }
+.course-list-card p { color: var(--muted); font-size: 14px; }
+.course-list-card:hover { border-color: #d8a844; box-shadow: var(--shadow); }
+.course-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 7px; }
+.course-card-meta .course-type, .course-card-meta .course-price-label { margin: 0; }
+.course-card-rating { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+.course-card-rating > span { color: #ad6800; font-size: 1rem; line-height: 1; }
+:root[data-theme="dark"] .course-card-rating > span { color: #ffc550; }
 .course-type {
   display: inline-block;
   margin-top: 7px;

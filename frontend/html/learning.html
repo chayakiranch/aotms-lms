@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning | AOTMS</title>
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get('course') === 'python-for-beginners') {
+      location.replace('learning-page-2.html' + (params.get('preview') === '1' ? '?preview=1' : ''));
+    }
+  </script>
+  <script src="../js/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/learning.css">
+  <script src="../js/catalogue-portal.js?v=lesson-player-2" defer></script>
+  <script src="../js/dashboard.js" defer></script>
+  <script src="../js/dashboard-search.js" defer></script>
+  <script src="../js/theme-toggle.js" defer></script>
+  <script src="../js/course-details.js" defer></script>
+  <script src="../js/python-curriculum.js" defer></script>
+  <script src="../js/learning.js?v=shared-player-1" defer></script>
+</head>
+<body class="dashboard-body">
+  <a class="skip-link" href="#view">Skip to content</a>
+  <header class="site-header"><div class="site-header-inner"><a class="brand" href="courses.html">AOTMS · Browse Courses</a></div></header>
+  <main id="view" class="dashboard-content learning-page" tabindex="-1">
+    <nav class="learning-links" aria-label="Course navigation"><a href="my-courses.html">← My Courses</a><a id="learningDetails" href="courses.html">Course information</a></nav>
+    <header class="learning-heading"><h1 id="learningTitle">Course unavailable</h1>
+      <div class="learning-progress" id="learningProgress" hidden><label for="learningMeter" id="learningProgressLabel">Course progress</label><progress id="learningMeter" value="0" max="1"></progress></div>
+    </header>
+    <p id="learningUnavailable">Choose a course from Browse Courses or My Courses.</p>
+    <div class="learning-layout" id="learningLayout" hidden>
+      <div class="learning-main">
+        <article class="panel learning-lesson" aria-labelledby="lessonTitle">
+          <p id="lessonMeta"></p><h2 id="lessonTitle" tabindex="-1"></h2>
+          <div id="lessonContent"></div>
+          <div class="learning-actions">
+            <button class="btn btn-outline" id="lessonPrevious" type="button">Previous</button>
+            <button class="btn btn-primary" id="lessonComplete" type="button">Mark complete</button>
+            <button class="btn btn-outline" id="lessonNext" type="button">Next</button>
+          </div>
+        </article>
+        <details class="panel learning-notes">
+          <summary>Lesson notes</summary>
+          <form id="lessonNotesForm">
+            <div class="form-field"><label for="lessonNotes">Your notes for this lesson</label><textarea id="lessonNotes" rows="4" maxlength="6000"></textarea></div>
+            <button class="btn btn-outline btn-sm">Save notes</button>
+          </form>
+        </details>
+        <p id="learningStatus" role="status"></p>
+      </div>
+      <details class="panel learning-curriculum" id="learningCurriculum">
+        <summary>Course content</summary>
+        <nav id="learningModules" aria-label="Course lessons"></nav>
+      </details>
+    </div>
+  </main>
+</body>
+</html>
