@@ -1,10 +1,11 @@
 (() => {
   const content = document.querySelector('#view');
   const planner = content?.classList.contains('planner');
+  const learning = content?.classList.contains('learning-page');
   try {
-    if (!planner && !sessionStorage.getItem('aotmsStudentName')) return;
+    if (!planner && !learning && !sessionStorage.getItem('aotmsStudentName')) return;
   } catch {
-    if (!planner) return;
+    if (!planner && !learning) return;
   }
 
   const publicHeader = document.querySelector('.site-header');
@@ -30,7 +31,7 @@
       <nav class="student-nav" aria-label="Dashboard">
         <span class="student-nav-label">LEARNING</span>
         <a class="student-nav-link" href="dashboard.html"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label-copy">Overview</span></a>
-        <a class="student-nav-link" href="my-courses.html"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label-copy">My courses</span><span class="nav-count">3</span></a>
+        <a class="student-nav-link" href="my-courses.html"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label-copy">My courses</span><span class="nav-count">4</span></a>
         <a class="student-nav-link" href="courses.html" aria-label="Browse courses" aria-current="page"><span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-label-copy">Browse courses</span></a>
         <a class="student-nav-link" href="study-planner.html" aria-label="Study planner"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label-copy">Study planner</span></a>
         <a class="student-nav-link" href="certificates.html"><span class="nav-icon" aria-hidden="true">✧</span><span class="nav-label-copy">Certificates</span></a>
@@ -130,11 +131,12 @@
     const heading = portal.querySelector('.student-topbar h1');
     const label = document.createElement('p');
     label.className = 'course-topbar-label';
-    label.textContent = planner ? 'Study Planner' : 'Course details';
+    label.textContent = planner ? 'Study Planner' : learning ? 'Course learning' : 'Course details';
     heading.replaceWith(label);
-    if (planner) {
+    if (planner || learning) {
       portal.querySelector('.student-nav-link[aria-current="page"]').removeAttribute('aria-current');
-      portal.querySelector('.student-nav-link[href="study-planner.html"]').setAttribute('aria-current', 'page');
+      const activePage = planner ? 'study-planner.html' : 'my-courses.html';
+      portal.querySelector(`.student-nav-link[href="${activePage}"]`).setAttribute('aria-current', 'page');
     }
   }
   content.tabIndex = -1;

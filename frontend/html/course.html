@@ -9,7 +9,9 @@
   <link rel="stylesheet" href="../css/common.css?v=transparent-brand-1">
   <link rel="stylesheet" href="../css/dashboard.css?v=dark-contrast-1">
   <link rel="stylesheet" href="../css/course.css?v=portal-shell-1">
-  <script src="../js/catalogue-portal.js?v=planner-links-1" defer></script>
+  <link rel="stylesheet" href="../css/courses.css?v=course-cards-2">
+  <link rel="stylesheet" href="../css/python-course.css?v=preview-access-1">
+  <script src="../js/catalogue-portal.js?v=enrollment-count-1" defer></script>
   <script src="../js/dashboard.js?v=portal-catalogue-1" defer></script>
   <script src="../js/dashboard-search.js?v=planner-links-1" defer></script>
   <script src="../js/navigation.js?v=motion-scope-1" defer></script>
@@ -23,7 +25,7 @@
       <p id="courseStatus">Choose a course from My Courses.</p>
     </section>
   </main>
-  <template id="sqlCourse">
+  <template id="courseShell">
     <div class="course-page">
       <a class="skip-link" href="#view">Skip to content</a>
       <header class="site-header"><div class="site-header-inner">
@@ -44,94 +46,275 @@
           </nav>
         </details>
       </div></header>
-      <main class="course-main" id="view">
-        <div class="course-hero-band">
-          <div class="course-shell">
-        <nav class="course-breadcrumb" aria-label="Breadcrumb">
-          <a href="courses.html">Browse Courses</a><span aria-hidden="true">/</span><span aria-current="page">SQL Essentials</span>
-        </nav>
-          <section class="course-hero" aria-labelledby="sqlTitle">
-            <div class="course-title-block">
-            <p class="course-category">Databases</p>
-            <h1 id="sqlTitle">SQL Essentials</h1>
-            <p class="course-intro">Practice writing SQL queries to explore, combine, and summarize data in relational databases.</p>
-            <ul class="course-facts">
-              <li>Intermediate</li><li>Coding exercises</li><li>6 lessons</li>
-            </ul>
-            <p class="course-prep"><strong>Recommended background</strong> · Familiarity with rows, columns, and tables.</p>
-            </div>
-            <figure class="course-query">
-              <figcaption>Example query</figcaption>
-              <pre><code><span>SELECT</span> category, <span>COUNT</span>(*)
-<span>FROM</span> products
-<span>GROUP BY</span> category;</code></pre>
-            </figure>
-          </section>
-          </div>
-        </div>
-        <div class="course-shell course-layout">
-          <aside class="course-offer" aria-labelledby="courseAccess">
-            <div class="course-offer-body">
-              <h2 id="courseAccess">Course access</h2>
-              <p class="course-price"><strong>599</strong> <span>Catalog amount</span></p>
-              <p>Currency and purchase terms are pending confirmation.</p>
-              <button class="course-unavailable" type="button" disabled>Enrollment unavailable</button>
-            </div>
-          </aside>
-          <div class="course-content">
-            <nav class="course-jumps" aria-label="On this page">
-              <a href="#outcomes">Outcomes</a><a href="#requirements">Requirements</a><a href="#curriculum">Curriculum</a>
-            </nav>
-            <section class="course-section" id="outcomes">
-              <h2>What you’ll learn</h2>
-              <p>Suggested outcomes for the proposed course outline.</p>
-              <ul>
-                <li>Select, filter, and sort rows to answer a specific question.</li>
-                <li>Calculate totals and counts for groups of records.</li>
-                <li>Join related tables and check which rows your query returns.</li>
-              </ul>
-            </section>
-            <section class="course-section" id="requirements">
-              <h2>Who it’s for and what you’ll need</h2>
-              <p>This intermediate course is suited to learners who know how tabular data is organized and want hands-on practice querying it. For the suggested exercises, use any SQL environment where you can run queries against sample tables.</p>
-            </section>
-            <section class="course-section course-curriculum" id="curriculum">
-              <h2>Curriculum</h2>
-              <p>Proposed outline. Lesson titles and study time are pending confirmation.</p>
-              <details open>
-                <summary>Reading and filtering data</summary>
-                <p>Select columns, filter with <code>WHERE</code>, and sort your results.</p>
-              </details>
-              <details>
-                <summary>Summarizing data</summary>
-                <p>Use aggregate functions and <code>GROUP BY</code> to answer questions about sets of rows.</p>
-              </details>
-              <details>
-                <summary>Combining related tables</summary>
-                <p>Practice inner and left joins and inspect how each affects the result.</p>
-              </details>
-            </section>
-          </div>
-        </div>
-      </main>
+      <div data-course-slot></div>
     </div>
   </template>
+  <template id="pythonCourse">
+    <main class="python-course" id="view">
+      <div class="python-grid">
+        <header class="python-intro">
+          <nav aria-label="Breadcrumb"><a href="courses.html">Browse Courses</a><span aria-hidden="true"> / </span><span aria-current="page">Python for Beginners</span></nav>
+          <h1>Python for Beginners</h1>
+          <p>Write your first Python program, practice with small exercises, and build a number-guessing game.</p>
+          <ul class="python-facts"><li>Beginner</li><li>Self-paced outline</li><li>Coding exercises</li></ul>
+          <p class="python-byline" data-python-only>Created by <a href="#pythonInstructors">Instructor to be announced</a></p>
+        </header>
+        <aside class="python-access" aria-labelledby="pythonAccess">
+          <div class="python-cover">
+            <span>Python example</span>
+            <pre><code><b>for</b> step <b>in</b> range(1, 4):
+    print(f"Step {step}")</code></pre>
+            <button class="python-video-trigger" type="button" data-python-video data-python-only aria-haspopup="dialog"><span class="python-play" aria-hidden="true">▶</span><span>Preview this course</span></button>
+          </div>
+          <div class="python-access-body">
+            <h2 id="pythonAccess">Paid course</h2>
+            <p id="courseAccessPrice" aria-label="Catalog price"><strong></strong></p>
+            <a class="btn btn-primary" id="courseStart" href="#pythonCurriculum" hidden>Go to course</a>
+            <button class="btn btn-primary" id="courseBuy" type="button" aria-haspopup="dialog" hidden>Buy now</button>
+            <a href="#pythonCurriculum" data-shared-curriculum-link>View curriculum <span aria-hidden="true">↓</span></a>
+            <section class="python-includes" data-python-only aria-labelledby="pythonAsideIncludes">
+              <h3 id="pythonAsideIncludes">This course includes</h3>
+              <ul data-python-includes></ul>
+            </section>
+            <p class="course-lifetime-access" id="courseLifetimeAccess" hidden><span aria-hidden="true">∞</span> Full lifetime access</p>
+            <div class="course-share-row">
+              <p id="courseShareStatus" role="status"></p>
+              <button class="icon-btn" id="courseShare" type="button" aria-label="Share course" title="Share course">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m8.6 10.4 6.8-3.8m-6.8 7 6.8 3.8"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </aside>
+        <div class="python-content">
+          <div class="python-stats" data-python-only>
+            <a href="#pythonRatings"><strong>Course rating</strong><span>No ratings available</span></a>
+            <div><strong>Learners</strong><span>Count unavailable</span></div>
+          </div>
+          <nav class="python-jumps" aria-label="On this page"><a href="#pythonOutcomes">Outcomes</a><a href="#pythonCurriculum">Curriculum</a><a href="#pythonRequirements">Requirements</a><a href="#pythonResources" data-python-only>Resources</a></nav>
+          <section class="python-outcomes" id="pythonOutcomes">
+            <h2>What you’ll learn</h2>
+            <ul>
+              <li>Use variables to store numbers and text.</li>
+              <li>Make decisions with conditions and repeat work with loops.</li>
+              <li>Organize items in lists and look up values in dictionaries.</li>
+              <li>Write reusable functions and combine them in a small game.</li>
+            </ul>
+            <div class="python-more" data-python-only>
+              <div id="pythonMoreOutcomes" hidden><ul><li>Use input validation to handle unexpected guesses.</li><li>Read simple error messages and test edge cases.</li></ul></div>
+              <button type="button" id="pythonToggleOutcomes" aria-expanded="false" aria-controls="pythonMoreOutcomes">Show more</button>
+            </div>
+          </section>
+          <section data-python-only>
+            <h2>Explore related topics</h2>
+            <div class="python-topic-links"><a href="#pythonCurriculum">Python fundamentals</a><a href="#pythonPractice">Coding exercises</a><a href="course.html?course=data-structures">Data structures</a></div>
+          </section>
+          <section class="python-includes" data-python-only>
+            <h2>This course includes</h2>
+            <ul data-python-includes></ul>
+          </section>
+          <section class="python-practice" id="pythonPractice" data-python-only>
+            <div>
+              <h2>Coding exercise</h2>
+              <p>This course includes our updated coding exercises so you can practice your skills as you learn.</p>
+              <button class="btn btn-outline btn-sm" type="button" data-python-preview>Try the coding exercise</button>
+            </div>
+            <figure class="python-editor" role="img" aria-label="Illustration of a Python code editor showing print(points + 2) and the output 5">
+              <figcaption aria-hidden="true"><span>● ● ●</span> exercise.py</figcaption>
+              <pre aria-hidden="true"><code><b>points</b> = 3
+<b>print</b>(points + 2)</code></pre>
+              <div class="python-editor-output" aria-hidden="true">Output <code>5</code></div>
+            </figure>
+          </section>
+          <section id="pythonCurriculum">
+            <div class="python-section-heading">
+              <div><h2>Course content</h2><p></p></div>
+              <button class="btn btn-outline btn-sm" type="button" id="pythonToggleModules">Expand all</button>
+            </div>
+            <div class="python-modules"></div>
+          </section>
+          <section id="pythonRequirements">
+            <h2>Requirements</h2>
+            <p data-python-only>Access to a computer with an internet connection.</p>
+            <p>No prior programming experience is needed. Use Python 3 on your computer or a browser-based Python editor for the exercises.</p>
+          </section>
+          <section>
+            <h2 data-shared-description-heading>About the course</h2>
+            <p data-course-description>Start with short programs you can read in one sitting. Each module builds toward a game that accepts input, responds to guesses, and keeps running until the player wins.</p>
+          </section>
+          <section id="pythonAudience" data-python-only>
+            <h2>Who this course is for</h2>
+            <ul class="python-resource-links"><li>Beginners writing their first Python program.</li><li>Learners who want structured practice with loops, functions, and basic data structures.</li><li>Anyone who wants to build and test a small command-line game.</li></ul>
+          </section>
+          <section id="pythonResources" data-python-only>
+            <h2>Learning resources</h2>
+            <ul class="python-resource-links">
+              <li><a href="https://cs50.harvard.edu/python/notes/0/">Harvard CS50 notes on functions and variables</a></li>
+              <li><a href="https://docs.python.org/3/tutorial/">Official Python tutorial</a></li>
+              <li><a href="https://www.python.org/downloads/">Download Python 3</a></li>
+              <li><a href="../assets/python/guessing-game-starter.py" download>Download the guessing-game starter file (.py)</a></li>
+              <li><a href="../assets/python/python-notebook-resources.ipynb" download>Download Notebook Resources (.ipynb)</a></li>
+            </ul>
+          </section>
+          <p><a data-course-compare href="course.html?course=sql-essentials">Compare with the SQL Essentials page <span aria-hidden="true">→</span></a></p>
+          <section data-python-only>
+            <h2>Courses to take next</h2>
+            <div class="python-next">
+              <article data-price="799"><div class="course-preview-panel" aria-hidden="true"></div><h3>Data Structures Basics</h3><p>Intermediate – recorded video</p><span class="course-type">Paid</span><a class="catalogue-detail-link" href="course.html?course=data-structures" aria-label="View course details for Data Structures Basics">View course details →</a></article>
+              <article data-price="599"><div class="course-preview-panel" aria-hidden="true"></div><h3>SQL Essentials</h3><p>Intermediate – coding exercises</p><span class="course-type">Paid</span><a class="catalogue-detail-link" href="course.html?course=sql-essentials" aria-label="View course details for SQL Essentials">View course details →</a></article>
+            </div>
+          </section>
+          <section id="pythonInstructors" data-python-only>
+            <h2>Instructors</h2>
+            <p>The AOTMS instructor for this course has yet to be announced.</p>
+            <p>The supplementary preview is taught by David J. Malan of Harvard CS50.</p>
+          </section>
+          <section id="pythonRatings" data-python-only>
+            <h2>Course rating</h2>
+            <p>No course ratings or learner reviews are available yet.</p>
+          </section>
+        </div>
+      </div>
+      <dialog class="python-dialog" id="courseShareDialog" aria-labelledby="courseShareTitle">
+        <form method="dialog" class="python-section-heading">
+          <h2 id="courseShareTitle">Share course</h2>
+          <button class="btn btn-outline btn-sm">Close</button>
+        </form>
+        <div class="form-field"><label for="courseShareLink">Copy this course link</label><input id="courseShareLink" type="url" readonly autofocus></div>
+      </dialog>
+      <dialog class="python-dialog" id="courseCheckout" aria-labelledby="courseCheckoutTitle">
+        <form method="dialog" class="python-section-heading">
+          <h2 id="courseCheckoutTitle">Checkout unavailable</h2>
+          <button class="btn btn-outline btn-sm" autofocus>Close</button>
+        </form>
+        <p>Online purchases are currently unavailable for this course.</p>
+      </dialog>
+      <dialog class="python-dialog" id="pythonPreview" aria-labelledby="pythonPreviewTitle">
+        <form method="dialog" class="python-section-heading">
+          <h2 id="pythonPreviewTitle">Your first Python program</h2>
+          <button class="btn btn-outline btn-sm" aria-label="Close lesson preview" autofocus>×</button>
+        </form>
+        <p data-preview-intro>Assign a number to a variable and use <code>print()</code> to display a result.</p>
+        <pre><code>points = 3
+print(points + 2)</code></pre>
+        <p data-preview-question>What will this program print?</p>
+        <details><summary>Reveal the answer</summary><p data-preview-answer>It prints <code>5</code>. Python adds <code>2</code> to the value stored in <code>points</code>.</p></details>
+      </dialog>
+      <dialog class="python-dialog python-video-dialog" id="pythonVideo" aria-labelledby="pythonVideoTitle" data-python-only>
+        <form method="dialog" class="python-section-heading">
+          <h2 id="pythonVideoTitle">Introduction to the Course</h2>
+          <button class="btn btn-outline btn-sm" aria-label="Close video preview" autofocus>×</button>
+        </form>
+        <p>This preview uses Harvard CS50’s supplementary lesson on Python functions and variables.</p>
+        <div class="python-player"></div>
+        <a href="https://video.cs50.io/JP7ITIXGpHk" target="_blank" rel="noopener noreferrer">Open in the CS50 video player ↗</a>
+        <section class="python-preview-curriculum" aria-labelledby="pythonPreviewCurriculumTitle">
+          <h3 id="pythonPreviewCurriculumTitle">Course content</h3>
+          <p data-preview-access></p>
+          <div class="python-modules" data-preview-modules></div>
+        </section>
+      </dialog>
+    </main>
+  </template>
+  <script src="../js/course-details.js?v=preview-access-1"></script>
+  <script src="../js/course-cards.js?v=rupee-prices-1"></script>
+  <script src="../js/python-curriculum.js?v=preview-access-1"></script>
   <script>
-    const courses = new Map([
-      ['web-development-foundations', 'Web Development Foundations'],
-      ['python-programming', 'Python Programming'],
-      ['sql-essentials', 'SQL Essentials']
-    ]);
     const slug = new URLSearchParams(location.search).get('course');
-    const title = courses.get(slug);
-    if (slug === 'sql-essentials') {
-      document.title = title + ' | AOTMS';
+    if (slug === 'python-for-beginners' || courseDetails.has(slug)) {
+      const details = courseDetails.get(slug);
+      document.title = (details?.title || 'Python for Beginners') + ' | AOTMS';
       document.body.classList.remove('dashboard-body');
-      document.querySelector('#courseFallback').replaceWith(document.querySelector('#sqlCourse').content.cloneNode(true));
-    } else if (title) {
-      document.title = title + ' | AOTMS';
-      document.querySelector('#courseTitle').textContent = title;
-      document.querySelector('#courseStatus').textContent = 'Course content is coming soon.';
+      const shell = document.querySelector('#courseShell').content.cloneNode(true);
+      const page = document.querySelector('#pythonCourse').content.cloneNode(true);
+      page.querySelector('main').classList.add('python-video-course');
+      page.querySelector('[data-shared-curriculum-link]').remove();
+      page.querySelector('[data-course-compare]').parentElement.remove();
+      page.querySelector('[data-shared-description-heading]').textContent = 'Description';
+      if (details) {
+        populateCourseDetails(page, details, slug);
+      } else {
+        populatePythonCurriculum(page);
+        const more = page.querySelector('#pythonMoreOutcomes');
+        const toggleOutcomes = page.querySelector('#pythonToggleOutcomes');
+        toggleOutcomes.addEventListener('click', () => {
+          more.hidden = !more.hidden;
+          toggleOutcomes.setAttribute('aria-expanded', String(!more.hidden));
+          toggleOutcomes.textContent = more.hidden ? 'Show more' : 'Show less';
+        });
+      }
+      page.querySelectorAll('.python-next article').forEach(decorateCourseCard);
+      const enrolled = configureCourseAccess(page, slug, details ? details.price : 599);
+      configureCourseShare(page, slug);
+      shell.querySelector('[data-course-slot]').replaceWith(page);
+      document.querySelector('#courseFallback').replaceWith(shell);
+
+      if (!details) {
+        const video = document.querySelector('#pythonVideo');
+        const player = video.querySelector('.python-player');
+        const openPreview = () => {
+          const frame = document.createElement('iframe');
+          frame.title = 'Harvard CS50 Python lecture on functions and variables';
+          frame.src = pythonPreviewVideo.embed + '?autoplay=1';
+          frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+          frame.allowFullscreen = true;
+          player.replaceChildren(frame);
+          video.showModal();
+        };
+        const previewModules = video.querySelector('[data-preview-modules]');
+        video.querySelector('[data-preview-access]').textContent = enrolled
+          ? 'Choose a lesson to open it in the course player.'
+          : 'The introduction is free to preview. Purchase the course to unlock the remaining lessons.';
+        video.querySelector(':scope > a').href = pythonPreviewVideo.link;
+        pythonLearningSections.forEach(([name, lessons], sectionIndex) => {
+          const module = document.createElement('details');
+          module.open = sectionIndex === 0;
+          const summary = document.createElement('summary');
+          summary.textContent = name;
+          const list = document.createElement('ul');
+          list.className = 'python-lesson-list';
+          lessons.forEach(([title, , minutes], lessonIndex) => {
+            const item = document.createElement('li');
+            const lessonId = `${sectionIndex}-${lessonIndex}`;
+            const duration = document.createElement('small');
+            duration.textContent = `${minutes} min`;
+            if (lessonId === pythonPreviewVideo.lessonId) {
+              item.textContent = title + ' · Free preview ';
+            } else if (enrolled) {
+              const link = document.createElement('a');
+              link.href = 'learning-page-2.html?lesson=' + encodeURIComponent(lessonId);
+              link.textContent = title;
+              item.append(link);
+            } else {
+              item.textContent = title + ' · 🔒 Locked ';
+            }
+            item.append(duration);
+            list.append(item);
+          });
+          module.append(summary, list);
+          previewModules.append(module);
+        });
+        for (const button of document.querySelectorAll('[data-python-video]')) {
+          button.addEventListener('click', openPreview);
+        }
+        video.addEventListener('close', () => player.replaceChildren());
+        if (location.hash === '#intro-preview') openPreview();
+      }
+
+      const preview = document.querySelector('#pythonPreview');
+      for (const button of document.querySelectorAll('[data-python-preview]')) {
+        button.addEventListener('click', () => preview.showModal());
+      }
+      const modules = [...document.querySelectorAll('.python-modules details')];
+      const toggle = document.querySelector('#pythonToggleModules');
+      const syncToggle = () => {
+        toggle.textContent = modules.every((module) => module.open) ? 'Collapse all' : 'Expand all';
+      };
+      toggle.addEventListener('click', () => {
+        const expand = modules.some((module) => !module.open);
+        modules.forEach((module) => { module.open = expand; });
+        syncToggle();
+      });
+      modules.forEach((module) => module.addEventListener('toggle', syncToggle));
     }
   </script>
 </body>
