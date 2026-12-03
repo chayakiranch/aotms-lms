@@ -171,7 +171,6 @@
     const paid = data.payments.filter((payment) => payment.status === 'Paid').reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
     const pending = data.payments.filter((payment) => payment.status === 'Pending').length;
     document.querySelector('#paymentOverview').innerHTML = `<div class="payment-summary"><div><span>Paid in demo records</span><b>₹${paid.toLocaleString('en-IN')}</b></div><div><span>Pending</span><b>${pending}</b></div></div><div class="overview-payment-list">${data.payments.slice(0,3).map((payment) => `<div class="overview-payment"><span><b>${escapeHTML(payment.student)}</b><small>${escapeHTML(payment.course)}</small></span><span class="overview-payment-value"><b>₹${Number(payment.amount || 0).toLocaleString('en-IN')}</b>${pill(payment.status)}</span></div>`).join('') || '<p class="admin-empty">No payment records.</p>'}</div>`;
-    document.querySelector('#paymentsDialogRows').innerHTML = data.payments.map((payment) => `<tr><td><b>${escapeHTML(payment.id)}</b></td><td><div class="course-cell"><b>${escapeHTML(payment.student)}</b><small>${escapeHTML(payment.course)}</small></div></td><td>₹${Number(payment.amount || 0).toLocaleString('en-IN')}</td><td>${escapeHTML(payment.method)}</td><td>${pill(payment.status)}</td><td>${escapeHTML(payment.date)}</td></tr>`).join('');
 
     document.querySelector('#auditPreview').innerHTML = data.audit.slice(0,4).map((entry) => `<div class="audit-preview-row"><span class="audit-dot" aria-hidden="true"></span><span><b>${escapeHTML(entry.action)}</b><small>${escapeHTML(entry.actor)} · ${escapeHTML(entry.target)}</small></span><time>${escapeHTML(entry.time)}</time></div>`).join('') || '<div class="overview-empty"><b>No admin actions yet</b><span>Admin changes will appear here.</span></div>';
   }
@@ -212,6 +211,9 @@
   function auditRow(entry) {
     return `<tr><td><b>${escapeHTML(entry.actor)}</b></td><td>${escapeHTML(entry.action)}</td><td>${escapeHTML(entry.target)}</td><td>${escapeHTML(entry.time)}</td></tr>`;
   }
+  function paymentRow(payment) {
+    return `<tr><td><b>${escapeHTML(payment.id)}</b></td><td><b>${escapeHTML(payment.student)}</b></td><td>${escapeHTML(payment.course)}</td><td>₹${Number(payment.amount || 0).toLocaleString('en-IN')}</td><td>${escapeHTML(payment.method)}</td><td>${pill(payment.status)}</td><td>${escapeHTML(payment.date)}</td></tr>`;
+  }
 
   function renderTable(type, rowBuilder) {
     const rows = visibleRecords(type);
@@ -228,6 +230,7 @@
     renderTable('certificates', certificateRow);
     renderTable('activity', activityRow);
     renderTable('audit', auditRow);
+    renderTable('payments', paymentRow);
     renderAdminAccounts();
     renderNotifications();
     document.querySelector('#profileStudentCount').textContent = data.students.length;
@@ -237,7 +240,7 @@
   syncCompletedCourseCertificates();
   render();
 
-  const titles = { overview: 'Overview', students: 'Students', courses: 'Courses', certificates: 'Certificates', activity: 'Activity reports', audit: 'Admin activity log', settings: 'Settings' };
+  const titles = { overview: 'Overview', students: 'Students', courses: 'Courses', certificates: 'Certificates', activity: 'Activity reports', audit: 'Admin activity log', payments: 'Payments', settings: 'Settings' };
   function showView(name) {
     document.querySelectorAll('[data-panel]').forEach((panel) => {
       const active = panel.dataset.panel === name;
@@ -438,7 +441,7 @@
 
   const sectionLinks = [
     ['Overview', 'overview'], ['Students', 'students'], ['Courses', 'courses'],
-    ['Certificates', 'certificates'], ['Activity reports', 'activity'], ['Admin activity log', 'audit'], ['Settings', 'settings']
+    ['Certificates', 'certificates'], ['Activity reports', 'activity'], ['Admin activity log', 'audit'], ['Payments', 'payments'], ['Settings', 'settings']
   ];
   function renderAdminSearch(query = '') {
     const normalized = query.trim().toLowerCase();
@@ -543,11 +546,6 @@
     dialog.close();
     editing = null;
   });
-
-  const paymentsDialog = document.querySelector('#paymentsDialog');
-  document.querySelectorAll('[data-open-payments]').forEach((button) => button.addEventListener('click', () => paymentsDialog.showModal()));
-  document.querySelectorAll('[data-close-payments]').forEach((button) => button.addEventListener('click', () => paymentsDialog.close()));
-  paymentsDialog.addEventListener('click', (event) => { if (event.target === paymentsDialog) paymentsDialog.close(); });
 
   document.querySelectorAll('[data-search], [data-filter]').forEach((control) => {
     control.addEventListener('input', render);

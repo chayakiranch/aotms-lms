@@ -26,6 +26,7 @@
         <button class="admin-nav-link" type="button" data-view="courses"><span aria-hidden="true">▤</span><span class="nav-label-copy">Courses</span></button>
         <button class="admin-nav-link" type="button" data-view="certificates"><span aria-hidden="true">✧</span><span class="nav-label-copy">Certificates</span></button>
         <button class="admin-nav-link" type="button" data-view="activity"><span aria-hidden="true">◷</span><span class="nav-label-copy">Activity reports</span></button>
+        <button class="admin-nav-link" type="button" data-view="payments"><span aria-hidden="true">₹</span><span class="nav-label-copy">Payments</span></button>
         <button class="admin-nav-link" type="button" data-view="audit"><span aria-hidden="true">≡</span><span class="nav-label-copy">Admin activity log</span></button>
         <button class="admin-nav-link" type="button" data-view="settings"><span aria-hidden="true">⚙</span><span class="nav-label-copy">Settings</span></button>
       </nav>
@@ -96,7 +97,7 @@
             <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">AUTOMATIC ISSUANCE</span><h2>Recently issued certificates</h2></div><button class="btn-link" type="button" data-open-view="certificates">View certificates →</button></div><p class="auto-issue-note">Certificates are issued automatically when a student completes a course.</p><div class="review-list" id="certificateReviewList"></div></section>
           </div>
           <div class="admin-overview-grid admin-insight-grid">
-            <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">PAYMENT ACTIVITY</span><h2>Payments</h2></div><button class="btn-link" type="button" data-open-payments>View all →</button></div><div id="paymentOverview"></div></section>
+            <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">PAYMENT ACTIVITY</span><h2>Payments</h2></div><button class="btn-link" type="button" data-open-view="payments">View all →</button></div><div id="paymentOverview"></div></section>
             <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">ADMIN ACTIONS</span><h2>Admin activity log</h2></div><button class="btn-link" type="button" data-open-view="audit">View full log →</button></div><div class="audit-preview-list" id="auditPreview"></div></section>
           </div>
         </section>
@@ -140,6 +141,14 @@
           </div>
         </section>
 
+        <section class="admin-view" id="view-payments" data-panel="payments" aria-labelledby="paymentsHeading" hidden>
+          <div class="admin-page-heading"><div><span class="section-kicker">PAYMENT ACTIVITY</span><h2 id="paymentsHeading">Course payments</h2><p>Review payment records, amounts, methods, and statuses.</p></div></div>
+          <div class="panel admin-panel">
+            <div class="admin-toolbar"><label class="admin-search"><span aria-hidden="true">⌕</span><input type="search" data-search="payments" placeholder="Search student, course, or payment ID" aria-label="Search payments"></label><label class="filter-label">Status <select data-filter="payments"><option value="">All payments</option><option>Paid</option><option>Pending</option><option>Refunded</option><option>Failed</option></select></label><span class="table-count" data-count="payments"></span></div>
+            <div class="table-scroll"><table><caption class="sr-only">Course payments</caption><thead><tr><th scope="col">Payment</th><th scope="col">Student</th><th scope="col">Course</th><th scope="col">Amount</th><th scope="col">Method</th><th scope="col">Status</th><th scope="col">Date</th></tr></thead><tbody id="paymentsRows"></tbody></table></div><p class="admin-empty" data-empty="payments" hidden>No payments match these filters.</p>
+          </div>
+        </section>
+
         <section class="admin-view" id="view-settings" data-panel="settings" aria-labelledby="settingsHeading" hidden>
           <div class="admin-page-heading"><div><span class="section-kicker">ADMIN PREFERENCES</span><h2 id="settingsHeading">Settings</h2><p>Update your administrator profile and manage admin access entries.</p></div></div>
           <div class="admin-settings-grid">
@@ -166,10 +175,6 @@
     </div>
   </div>
 
-  <dialog class="admin-dialog admin-wide-dialog" id="paymentsDialog" aria-labelledby="paymentsDialogTitle">
-    <div class="admin-dialog-head"><div><span class="section-kicker">PAYMENT ACTIVITY</span><h2 id="paymentsDialogTitle">Course payments</h2></div><button class="icon-btn" type="button" data-close-payments aria-label="Close payments">×</button></div>
-    <div class="table-scroll"><table><caption class="sr-only">Recent demo course payments</caption><thead><tr><th scope="col">Payment</th><th scope="col">Student and course</th><th scope="col">Amount</th><th scope="col">Method</th><th scope="col">Status</th><th scope="col">Date</th></tr></thead><tbody id="paymentsDialogRows"></tbody></table></div>
-  </dialog>
   <dialog class="admin-dialog" id="adminDialog" aria-labelledby="adminDialogTitle">
     <form id="adminAccountForm">
       <div class="admin-dialog-head"><div><span class="section-kicker">ACCESS MANAGEMENT</span><h2 id="adminDialogTitle">Add administrator</h2></div><button class="icon-btn" type="button" data-close-admin-dialog aria-label="Close dialog">×</button></div>
