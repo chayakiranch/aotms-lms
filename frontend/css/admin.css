@@ -268,3 +268,63 @@
   .audit-preview-row time { max-width: 68px; text-align: right; }
   .admin-wide-dialog { padding: 16px; }
 }
+
+/* Sidebar collapse, hover expansion, and pinning match the student portal. */
+.admin-sidebar-head { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 8px; }
+.admin-brand { min-width: 0; gap: 10px; padding: 0; }
+.admin-brand-icon { display: none; width: 38px; height: 38px; object-fit: contain; }
+.admin-brand-wordmark { width: 142px; height: auto; object-fit: contain; }
+.admin-sidebar-pin { display: none; width: 30px; height: 30px; flex: none; border-radius: 9px; }
+.admin-sidebar-pin svg { width: 17px; height: 17px; }
+.admin-sidebar-pin[aria-pressed="true"] { background: #fff4d4; color: #8b5e0b; }
+.auto-issue-note { margin: -7px 0 8px; color: var(--muted-2); font-size: 10px; line-height: 1.5; }
+.certificate-auto-pill, .ticket-status { display: inline-flex; flex: 0 0 auto; align-items: center; padding: 4px 8px; border-radius: 999px; background: #e8f7ef; color: #188259; font-size: 9px; font-weight: 750; }
+.support-ticket-section { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+.support-ticket-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.support-ticket-heading > span:last-child { color: var(--muted-2); font-size: 9px; font-weight: 700; }
+.support-ticket-row { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 9px 0; border-top: 1px solid var(--line); }
+.support-ticket-row:first-child { border-top: 0; }
+.ticket-icon { display: grid; width: 25px; height: 25px; flex: 0 0 25px; place-items: center; border-radius: 8px; background: #fff2da; color: #a16207; font-size: 12px; font-weight: 800; }
+.support-ticket-row .overview-row-copy { gap: 3px; }
+.support-ticket-row .overview-row-copy b { overflow: hidden; color: var(--ink); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.support-ticket-row .overview-row-copy small { overflow: hidden; color: var(--muted-2); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.support-ticket-row .row-action { flex: 0 0 auto; }
+:root[data-theme="dark"] .admin-sidebar-pin[aria-pressed="true"] { background: #302714; color: #ffdc87; }
+:root[data-theme="dark"] .support-ticket-section, :root[data-theme="dark"] .support-ticket-row { border-color: #29374e; }
+:root[data-theme="dark"] .ticket-icon { background: #342917; color: #f3c66a; }
+:root[data-theme="dark"] .certificate-auto-pill, :root[data-theme="dark"] .ticket-status { background: #153629; color: #75d4a4; }
+@media (min-width: 1001px) {
+  .admin-shell { grid-template-columns: 78px minmax(0,1fr); transition: grid-template-columns .26s cubic-bezier(.22,.61,.36,1); }
+  .admin-sidebar { box-sizing: border-box; width: 78px; padding: 22px 10px 16px; overflow: visible; transition: width .26s cubic-bezier(.22,.61,.36,1), box-shadow .26s ease; }
+  .admin-sidebar:hover, .admin-sidebar:focus-within, .admin-shell.sidebar-pinned .admin-sidebar { width: 252px; justify-self: start; z-index: 80; box-shadow: 12px 0 28px rgba(15,23,42,.12); }
+  .admin-shell.sidebar-pinned { grid-template-columns: 252px minmax(0,1fr); }
+  .admin-shell.sidebar-pinned .admin-sidebar { justify-self: stretch; box-shadow: 6px 0 18px rgba(15,23,42,.06); }
+  .admin-sidebar-head { justify-content: center; }
+  .admin-sidebar:hover .admin-sidebar-head, .admin-sidebar:focus-within .admin-sidebar-head, .admin-shell.sidebar-pinned .admin-sidebar-head { justify-content: space-between; }
+  .admin-brand { justify-content: center; }
+  .admin-nav-link > .nav-label-copy { display: none; }
+  .admin-brand-icon { display: block; }
+  .admin-brand-wordmark, .admin-role > span:not(.admin-avatar), .admin-role > i, .admin-nav .student-nav-label, .admin-nav-link > .nav-label-copy, .admin-sidebar .student-signout > span:not(.signout-icon) { display: none; }
+  .admin-sidebar:hover .admin-brand-icon, .admin-sidebar:focus-within .admin-brand-icon, .admin-shell.sidebar-pinned .admin-brand-icon { display: none; }
+  .admin-sidebar:hover .admin-brand-wordmark, .admin-sidebar:focus-within .admin-brand-wordmark, .admin-shell.sidebar-pinned .admin-brand-wordmark { display: block; }
+  .admin-sidebar-pin { display: none; }
+  .admin-sidebar:hover .admin-sidebar-pin, .admin-sidebar:focus-within .admin-sidebar-pin, .admin-shell.sidebar-pinned .admin-sidebar-pin { display: inline-grid; }
+  .admin-role { justify-content: center; margin: 25px 0 23px; padding: 8px; }
+  .admin-sidebar:hover .admin-role, .admin-sidebar:focus-within .admin-role, .admin-shell.sidebar-pinned .admin-role { justify-content: flex-start; margin: 25px 0 23px; padding: 12px; }
+  .admin-sidebar:hover .admin-role > span:not(.admin-avatar), .admin-sidebar:focus-within .admin-role > span:not(.admin-avatar), .admin-shell.sidebar-pinned .admin-role > span:not(.admin-avatar), .admin-sidebar:hover .admin-role > i, .admin-sidebar:focus-within .admin-role > i, .admin-shell.sidebar-pinned .admin-role > i { display: block; }
+  .admin-sidebar:hover .admin-nav .student-nav-label, .admin-sidebar:focus-within .admin-nav .student-nav-label, .admin-shell.sidebar-pinned .admin-nav .student-nav-label { display: block; }
+  .admin-nav-link { justify-content: center; gap: 11px; padding: 0; white-space: nowrap; }
+  .admin-sidebar:hover .admin-nav-link, .admin-sidebar:focus-within .admin-nav-link, .admin-shell.sidebar-pinned .admin-nav-link { justify-content: flex-start; padding: 0 12px; }
+  .admin-sidebar:hover .admin-nav-link > .nav-label-copy, .admin-sidebar:focus-within .admin-nav-link > .nav-label-copy, .admin-shell.sidebar-pinned .admin-nav-link > .nav-label-copy { display: initial; }
+  .admin-nav-link > .nav-label-copy { width: auto; place-items: initial; font-size: inherit; }
+  .admin-sidebar .student-signout { justify-content: center; padding: 0; }
+  .admin-sidebar:hover .student-signout, .admin-sidebar:focus-within .student-signout, .admin-shell.sidebar-pinned .student-signout { justify-content: flex-start; padding: 0 12px; }
+  .admin-sidebar:hover .student-signout > span:not(.signout-icon), .admin-sidebar:focus-within .student-signout > span:not(.signout-icon), .admin-shell.sidebar-pinned .student-signout > span:not(.signout-icon) { display: initial; }
+}
+@media (max-width: 760px) {
+  .admin-sidebar-head { justify-content: space-between; }
+  .admin-brand-icon { display: none; }
+  .admin-brand-wordmark { display: block; }
+  .admin-nav-link > .nav-label-copy { display: initial; width: auto; place-items: initial; font-size: inherit; }
+  .admin-sidebar-pin { display: none; }
+}
