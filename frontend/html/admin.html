@@ -92,6 +92,14 @@
             <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">RECENT EVENTS</span><h2>Recent sign-ins</h2></div><button class="btn-link" type="button" data-open-view="activity">View activity →</button></div><div class="admin-activity-list" id="recentSignins"></div></section>
             <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">COURSE HEALTH</span><h2>Enrollment at a glance</h2></div></div><div class="enrollment-list" id="enrollmentSummary"></div></section>
           </div>
+          <div class="admin-overview-grid admin-insight-grid">
+            <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">LEARNER SUPPORT</span><h2>Learners needing attention</h2></div><button class="btn-link" type="button" data-open-view="students">View students →</button></div><div class="attention-list" id="attentionList"></div></section>
+            <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">CREDENTIAL REVIEW</span><h2>Certificates to review</h2></div><button class="btn-link" type="button" data-review-certificates>Review queue →</button></div><div class="review-list" id="certificateReviewList"></div></section>
+          </div>
+          <div class="admin-overview-grid admin-insight-grid">
+            <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">PAYMENT ACTIVITY</span><h2>Payments</h2></div><button class="btn-link" type="button" data-open-payments>View all →</button></div><div id="paymentOverview"></div></section>
+            <section class="panel admin-panel"><div class="panel-heading"><div><span class="section-kicker">ADMIN ACTIONS</span><h2>Admin activity log</h2></div><button class="btn-link" type="button" data-open-audit>View full log →</button></div><div class="audit-preview-list" id="auditPreview"></div></section>
+          </div>
         </section>
 
         <section class="admin-view" id="view-students" data-panel="students" aria-labelledby="studentsHeading" hidden>
@@ -113,7 +121,7 @@
         <section class="admin-view" id="view-certificates" data-panel="certificates" aria-labelledby="certificatesHeading" hidden>
           <div class="admin-page-heading"><div><span class="section-kicker">CREDENTIAL REVIEW</span><h2 id="certificatesHeading">Certificates</h2><p>Search issued demo credentials and review their current status.</p></div><button class="btn btn-primary" type="button" data-add="certificates">＋ Add certificate</button></div>
           <div class="panel admin-panel">
-            <div class="admin-toolbar"><label class="admin-search"><span aria-hidden="true">⌕</span><input type="search" data-search="certificates" placeholder="Search student, course, or certificate ID" aria-label="Search certificates"></label><label class="filter-label">Status <select data-filter="certificates"><option value="">All statuses</option><option>Issued</option><option>Revoked</option></select></label><span class="table-count" data-count="certificates"></span></div>
+            <div class="admin-toolbar"><label class="admin-search"><span aria-hidden="true">⌕</span><input type="search" data-search="certificates" placeholder="Search student, course, or certificate ID" aria-label="Search certificates"></label><label class="filter-label">Status <select data-filter="certificates"><option value="">All statuses</option><option>Issued</option><option>Revoked</option><option>Review</option></select></label><span class="table-count" data-count="certificates"></span></div>
             <div class="table-scroll"><table><caption class="sr-only">Issued certificates</caption><thead><tr><th scope="col">Certificate ID</th><th scope="col">Student</th><th scope="col">Course</th><th scope="col">Issued</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="certificatesRows"></tbody></table></div><p class="admin-empty" data-empty="certificates" hidden>No certificates match these filters.</p>
           </div>
         </section>
@@ -151,6 +159,14 @@
     </div>
   </div>
 
+  <dialog class="admin-dialog admin-wide-dialog" id="paymentsDialog" aria-labelledby="paymentsDialogTitle">
+    <div class="admin-dialog-head"><div><span class="section-kicker">PAYMENT ACTIVITY</span><h2 id="paymentsDialogTitle">Course payments</h2></div><button class="icon-btn" type="button" data-close-payments aria-label="Close payments">×</button></div>
+    <div class="table-scroll"><table><caption class="sr-only">Recent demo course payments</caption><thead><tr><th scope="col">Payment</th><th scope="col">Student and course</th><th scope="col">Amount</th><th scope="col">Method</th><th scope="col">Status</th><th scope="col">Date</th></tr></thead><tbody id="paymentsDialogRows"></tbody></table></div>
+  </dialog>
+  <dialog class="admin-dialog" id="auditDialog" aria-labelledby="auditDialogTitle">
+    <div class="admin-dialog-head"><div><span class="section-kicker">ADMINISTRATION HISTORY</span><h2 id="auditDialogTitle">Admin activity log</h2></div><button class="icon-btn" type="button" data-close-audit aria-label="Close admin activity log">×</button></div>
+    <div class="audit-dialog-list" id="auditDialogRows"></div>
+  </dialog>
   <dialog class="admin-dialog" id="adminDialog" aria-labelledby="adminDialogTitle">
     <form id="adminAccountForm">
       <div class="admin-dialog-head"><div><span class="section-kicker">ACCESS MANAGEMENT</span><h2 id="adminDialogTitle">Add administrator</h2></div><button class="icon-btn" type="button" data-close-admin-dialog aria-label="Close dialog">×</button></div>

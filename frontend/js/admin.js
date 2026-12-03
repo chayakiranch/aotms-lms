@@ -6,7 +6,8 @@
       { id: 'ST-1031', name: 'Arjun Rao', email: 'arjun.rao@example.test', courses: 3, currentCourse: 'Python Programming', currentVideo: 'Functions and parameters', progress: 54, lastActive: 'Today, 9:18 AM', status: 'Active' },
       { id: 'ST-0987', name: 'Nina Shah', email: 'nina.shah@example.test', courses: 1, currentCourse: 'Web Development Foundations', currentVideo: 'Responsive images', progress: 100, lastActive: 'Yesterday', status: 'Active' },
       { id: 'ST-0964', name: 'Ishaan Mehta', email: 'ishaan.mehta@example.test', courses: 2, currentCourse: 'SQL Essentials', currentVideo: 'Filtering rows with WHERE', progress: 28, lastActive: 'Nov 30', status: 'Suspended' },
-      { id: 'ST-0912', name: 'Sara Thomas', email: 'sara.thomas@example.test', courses: 2, currentCourse: 'SQL Essentials', currentVideo: 'Working with joins', progress: 41, lastActive: 'Today, 8:07 AM', status: 'Active' }
+      { id: 'ST-0912', name: 'Sara Thomas', email: 'sara.thomas@example.test', courses: 2, currentCourse: 'SQL Essentials', currentVideo: 'Working with joins', progress: 41, lastActive: 'Today, 8:07 AM', status: 'Active' },
+      { id: 'ST-0881', name: 'Ravi Kumar', email: 'ravi.kumar@example.test', courses: 1, currentCourse: 'Python Programming', currentVideo: 'Working with dictionaries', progress: 22, lastActive: '12 days ago', status: 'Active' }
     ],
     courses: [
       { id: 'CR-001', name: 'Web Development Foundations', category: 'Web development', students: 248, price: '₹1,499', status: 'Published' },
@@ -17,7 +18,8 @@
     certificates: [
       { id: 'AOTMS-2026-0117', student: 'Nina Shah', course: 'Web Development Foundations', date: 'Nov 28, 2026', status: 'Issued' },
       { id: 'AOTMS-2026-0098', student: 'Maya Patel', course: 'Python Programming', date: 'Nov 21, 2026', status: 'Issued' },
-      { id: 'AOTMS-2026-0001', student: 'Ishaan Mehta', course: 'SQL Essentials', date: 'Oct 14, 2026', status: 'Revoked' }
+      { id: 'AOTMS-2026-0001', student: 'Ishaan Mehta', course: 'SQL Essentials', date: 'Oct 14, 2026', status: 'Revoked' },
+      { id: 'AOTMS-2026-0142', student: 'Sara Thomas', course: 'SQL Essentials', date: 'Dec 2, 2026', status: 'Review', reason: 'Name correction request' }
     ],
     activity: [
       { id: 'EV-101', student: 'Maya Patel', course: 'Web Development Foundations', event: 'Studying', duration: '18 min', time: 'Today, 10:42 AM' },
@@ -28,13 +30,28 @@
     ],
     admins: [
       { id: 'AD-001', name: 'AOTMS Admin', email: 'admin@aotms.example.test', role: 'Owner', status: 'Active' }
+    ],
+    payments: [
+      { id: 'PM-0042', student: 'Maya Patel', course: 'Web Development Foundations', amount: 1499, method: 'UPI', status: 'Paid', date: 'Dec 2, 2026' },
+      { id: 'PM-0041', student: 'Arjun Rao', course: 'Python Programming', amount: 1799, method: 'Card', status: 'Paid', date: 'Dec 2, 2026' },
+      { id: 'PM-0040', student: 'Sara Thomas', course: 'SQL Essentials', amount: 999, method: 'UPI', status: 'Pending', date: 'Dec 1, 2026' },
+      { id: 'PM-0038', student: 'Nina Shah', course: 'Web Development Foundations', amount: 1499, method: 'Card', status: 'Refunded', date: 'Nov 28, 2026' },
+      { id: 'PM-0036', student: 'Ishaan Mehta', course: 'SQL Essentials', amount: 999, method: 'UPI', status: 'Failed', date: 'Nov 26, 2026' }
+    ],
+    audit: [
+      { id: 'AU-004', actor: 'AOTMS Admin', action: 'Reviewed course catalogue', target: '4 courses', time: 'Today, 9:35 AM' },
+      { id: 'AU-003', actor: 'AOTMS Admin', action: 'Checked student activity', target: 'Activity reports', time: 'Today, 9:12 AM' },
+      { id: 'AU-002', actor: 'AOTMS Admin', action: 'Updated course visibility', target: 'JavaScript Projects', time: 'Yesterday, 4:20 PM' },
+      { id: 'AU-001', actor: 'AOTMS Admin', action: 'Signed in', target: 'Admin workspace', time: 'Yesterday, 9:10 AM' }
     ]
   };
 
   const clone = (value) => JSON.parse(JSON.stringify(value));
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   let data = clone(initialData);
+  let shouldSeedInsightRecords = true;
   try {
+    shouldSeedInsightRecords = localStorage.getItem('aotmsAdminInsightSamplesSeeded') !== '1';
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
@@ -42,8 +59,20 @@
       if (Array.isArray(parsed.students)) {
         const defaults = new Map(initialData.students.map((student) => [student.id, student]));
         data.students = parsed.students.map((student) => ({ ...defaults.get(student.id), ...student }));
+        if (shouldSeedInsightRecords) {
+          const sample = initialData.students.find((student) => student.id === 'ST-0881');
+          if (sample && !data.students.some((student) => student.id === sample.id)) data.students.push(sample);
+        }
+      }
+      if (Array.isArray(parsed.certificates)) {
+        data.certificates = parsed.certificates;
+        if (shouldSeedInsightRecords) {
+          const sample = initialData.certificates.find((certificate) => certificate.status === 'Review');
+          if (sample && !data.certificates.some((certificate) => certificate.id === sample.id)) data.certificates.push(sample);
+        }
       }
     }
+    localStorage.setItem('aotmsAdminInsightSamplesSeeded', '1');
   } catch {
     // A browser with storage disabled can still use this demo for the current page.
   }
@@ -63,6 +92,10 @@
       announce('This browser blocked local storage. The change is temporary and will reset when you leave.');
     }
   }
+  function addAudit(action, target) {
+    data.audit.unshift({ id: `AU-${Date.now()}`, actor: document.querySelector('#adminTopbarName')?.textContent || 'AOTMS Admin', action, target, time: 'Just now' });
+    data.audit = data.audit.slice(0, 60);
+  }
   function addEvent(student, course, event, duration = '—') {
     const entry = {
       id: `EV-${Date.now()}`,
@@ -76,8 +109,8 @@
     data.activity = data.activity.slice(0, 30);
   }
   function pill(value) {
-    const cls = value === 'Active' || value === 'Published' || value === 'Issued' || value === 'Studying'
-      ? '' : value === 'Suspended' || value === 'Draft' ? 'is-warn' : value === 'Revoked' ? 'is-danger' : 'is-muted';
+    const cls = value === 'Active' || value === 'Published' || value === 'Issued' || value === 'Studying' || value === 'Paid'
+      ? '' : value === 'Suspended' || value === 'Draft' || value === 'Pending' || value === 'Review' ? 'is-warn' : value === 'Revoked' || value === 'Failed' ? 'is-danger' : 'is-muted';
     return `<span class="status-pill ${cls}">${escapeHTML(value)}</span>`;
   }
 
@@ -108,6 +141,23 @@
       const count = Number(course.students) || 0;
       return `<div><div class="enrollment-row-head"><b>${escapeHTML(course.name)}</b><span>${count} students</span></div><div class="enrollment-track" role="img" aria-label="${count} students enrolled"><i style="width:${Math.max(3, Math.round(count / max * 100))}%"></i></div></div>`;
     }).join('') : '<p class="admin-empty">No published courses yet.</p>';
+
+    const needsAttention = data.students.filter((student) => student.status === 'Suspended' || Number(student.progress) < 30 || /(?:[7-9]|[1-9]\d+) days ago/i.test(student.lastActive || ''));
+    document.querySelector('#attentionList').innerHTML = needsAttention.length ? needsAttention.slice(0, 5).map((student) => {
+      const reason = student.status === 'Suspended' ? 'Account suspended' : /days ago/i.test(student.lastActive || '') ? `Inactive ${student.lastActive}` : `Progress is ${Number(student.progress) || 0}%`;
+      return `<article class="attention-row"><span class="record-avatar" aria-hidden="true">${escapeHTML(student.name.slice(0,1).toUpperCase())}</span><div class="overview-row-copy"><b>${escapeHTML(student.name)}</b><small>${escapeHTML(reason)} · ${escapeHTML(student.currentCourse || 'No course')}</small><small>Current lesson: ${escapeHTML(student.currentVideo || 'Not started')}</small></div><button class="row-action" type="button" data-attention-student="${escapeHTML(student.id)}">Review</button></article>`;
+    }).join('') : '<div class="overview-empty"><b>All learners are on track</b><span>No accounts need attention right now.</span></div>';
+
+    const reviews = data.certificates.filter((certificate) => certificate.status === 'Review');
+    document.querySelector('#certificateReviewList').innerHTML = reviews.length ? reviews.slice(0, 4).map((certificate) => `<article class="review-row"><div class="overview-row-copy"><b>${escapeHTML(certificate.student)}</b><small>${escapeHTML(certificate.course)} · ${escapeHTML(certificate.id)}</small><small>${escapeHTML(certificate.reason || 'Awaiting review')}</small></div><div class="row-actions"><button class="row-action" type="button" data-review-action="approve" data-certificate-id="${escapeHTML(certificate.id)}">Approve</button><button class="row-action is-danger" type="button" data-review-action="reject" data-certificate-id="${escapeHTML(certificate.id)}">Reject</button></div></article>`).join('') : '<div class="overview-empty"><b>No certificates waiting</b><span>New review requests will appear here.</span></div>';
+
+    const paid = data.payments.filter((payment) => payment.status === 'Paid').reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+    const pending = data.payments.filter((payment) => payment.status === 'Pending').length;
+    document.querySelector('#paymentOverview').innerHTML = `<div class="payment-summary"><div><span>Paid in demo records</span><b>₹${paid.toLocaleString('en-IN')}</b></div><div><span>Pending</span><b>${pending}</b></div></div><div class="overview-payment-list">${data.payments.slice(0,3).map((payment) => `<div class="overview-payment"><span><b>${escapeHTML(payment.student)}</b><small>${escapeHTML(payment.course)}</small></span><span class="overview-payment-value"><b>₹${Number(payment.amount || 0).toLocaleString('en-IN')}</b>${pill(payment.status)}</span></div>`).join('') || '<p class="admin-empty">No payment records.</p>'}</div>`;
+    document.querySelector('#paymentsDialogRows').innerHTML = data.payments.map((payment) => `<tr><td><b>${escapeHTML(payment.id)}</b></td><td><div class="course-cell"><b>${escapeHTML(payment.student)}</b><small>${escapeHTML(payment.course)}</small></div></td><td>₹${Number(payment.amount || 0).toLocaleString('en-IN')}</td><td>${escapeHTML(payment.method)}</td><td>${pill(payment.status)}</td><td>${escapeHTML(payment.date)}</td></tr>`).join('');
+
+    document.querySelector('#auditPreview').innerHTML = data.audit.slice(0,4).map((entry) => `<div class="audit-preview-row"><span class="audit-dot" aria-hidden="true"></span><span><b>${escapeHTML(entry.action)}</b><small>${escapeHTML(entry.actor)} · ${escapeHTML(entry.target)}</small></span><time>${escapeHTML(entry.time)}</time></div>`).join('') || '<div class="overview-empty"><b>No admin actions yet</b><span>Admin changes will appear here.</span></div>';
+    document.querySelector('#auditDialogRows').innerHTML = data.audit.map((entry) => `<article class="audit-dialog-entry"><span class="audit-dot" aria-hidden="true"></span><div><b>${escapeHTML(entry.action)}</b><small>${escapeHTML(entry.actor)} · ${escapeHTML(entry.target)}</small></div><time>${escapeHTML(entry.time)}</time></article>`).join('') || '<p class="admin-empty">No admin actions yet.</p>';
   }
 
   function visibleRecords(type) {
@@ -136,8 +186,10 @@
   function certificateRow(certificate) {
     const action = certificate.status === 'Issued'
       ? '<button class="row-action is-danger" data-action="revoke">Revoke</button>'
-      : '<button class="row-action" data-action="reinstate">Restore</button>';
-    return `<tr><td><b>${escapeHTML(certificate.id)}</b></td><td>${escapeHTML(certificate.student)}</td><td>${escapeHTML(certificate.course)}</td><td>${escapeHTML(certificate.date)}</td><td>${pill(certificate.status)}</td><td><div class="row-actions"><button class="row-action" data-action="edit">Correct</button>${action}</div></td></tr>`;
+      : certificate.status === 'Review'
+        ? '<button class="row-action" data-action="approve-review">Approve</button><button class="row-action is-danger" data-action="reject-review">Reject</button>'
+        : '<button class="row-action" data-action="reinstate">Restore</button>';
+    return `<tr><td><b>${escapeHTML(certificate.id)}</b></td><td>${escapeHTML(certificate.student)}</td><td>${escapeHTML(certificate.course)}</td><td>${escapeHTML(certificate.date)}</td><td>${pill(certificate.status)}${certificate.reason ? `<small class="table-subnote">${escapeHTML(certificate.reason)}</small>` : ''}</td><td><div class="row-actions"><button class="row-action" data-action="edit">Correct</button>${action}</div></td></tr>`;
   }
 
   function activityRow(event) {
@@ -240,6 +292,7 @@
     }
     adminProfile.name = name;
     adminProfile.email = email;
+    addAudit('Updated administrator profile', name);
     const owner = data.admins.find((account) => account.role === 'Owner');
     if (owner) {
       owner.name = name;
@@ -296,6 +349,7 @@
       status: 'Invited'
     };
     data.admins.push(account);
+    addAudit('Added administrator entry', account.name);
     persist('Added a demo administrator entry. No invitation was sent and the password was discarded.');
     renderAdminAccounts();
     adminDialog.close();
@@ -307,6 +361,7 @@
     if (!account || account.role === 'Owner') return;
     if (!window.confirm(`Remove ${account.name} from the local demo list?`)) return;
     data.admins = data.admins.filter((admin) => admin.id !== account.id);
+    addAudit('Removed administrator entry', account.name);
     persist('Removed the demo administrator entry from this browser.');
     renderAdminAccounts();
   });
@@ -437,6 +492,7 @@
     const original = editing.id ? records.find((record) => record.id === editing.id) : null;
     if (original) {
       Object.assign(original, value);
+      addAudit(`Updated ${editing.type.slice(0,-1)} record`, value.name || value.id || value.student || 'Demo record');
       announce(`Updated ${value.name || value.id || 'demo record'}. Saved in this browser only.`);
     } else {
       const idField = editing.type === 'certificates' ? 'id' : null;
@@ -444,6 +500,7 @@
       if (!idField) record.id = `${editing.type.slice(0, -1).toUpperCase()}-${Date.now().toString().slice(-6)}`;
       if (editing.type === 'students') addEvent(record.name, 'Account management', 'Account created');
       records.unshift(record);
+      addAudit(`Added ${editing.type.slice(0,-1)} record`, record.name || record.id || record.student || 'Demo record');
       announce('Added demo record. Saved in this browser only.');
     }
     persist();
@@ -452,12 +509,52 @@
     editing = null;
   });
 
+  const paymentsDialog = document.querySelector('#paymentsDialog');
+  const auditDialog = document.querySelector('#auditDialog');
+  document.querySelectorAll('[data-open-payments]').forEach((button) => button.addEventListener('click', () => paymentsDialog.showModal()));
+  document.querySelectorAll('[data-open-audit]').forEach((button) => button.addEventListener('click', () => auditDialog.showModal()));
+  document.querySelectorAll('[data-close-payments]').forEach((button) => button.addEventListener('click', () => paymentsDialog.close()));
+  document.querySelectorAll('[data-close-audit]').forEach((button) => button.addEventListener('click', () => auditDialog.close()));
+  [paymentsDialog, auditDialog].forEach((surface) => surface.addEventListener('click', (event) => { if (event.target === surface) surface.close(); }));
+
   document.querySelectorAll('[data-search], [data-filter]').forEach((control) => {
     control.addEventListener('input', render);
     control.addEventListener('change', render);
   });
 
   document.querySelector('#adminContent').addEventListener('click', (event) => {
+    const reviewLaunch = event.target.closest('[data-review-certificates]');
+    if (reviewLaunch) {
+      showView('certificates');
+      document.querySelector('[data-search="certificates"]').value = '';
+      document.querySelector('[data-filter="certificates"]').value = 'Review';
+      renderTable('certificates', certificateRow);
+      return;
+    }
+    const attentionButton = event.target.closest('[data-attention-student]');
+    if (attentionButton) {
+      showView('students');
+      document.querySelector('[data-search="students"]').value = attentionButton.dataset.attentionStudent;
+      document.querySelector('[data-filter="students"]').value = '';
+      const student = data.students.find((item) => item.id === attentionButton.dataset.attentionStudent);
+      document.querySelector('[data-search="students"]').value = student?.name || '';
+      renderTable('students', studentRow);
+      return;
+    }
+    const reviewAction = event.target.closest('[data-review-action]');
+    if (reviewAction) {
+      const certificate = data.certificates.find((item) => item.id === reviewAction.dataset.certificateId);
+      if (!certificate) return;
+      const approved = reviewAction.dataset.reviewAction === 'approve';
+      const next = approved ? 'Issued' : 'Revoked';
+      if (!window.confirm(`${approved ? 'Approve' : 'Reject'} certificate request for ${certificate.student}?`)) return;
+      certificate.status = next;
+      certificate.reason = approved ? '' : 'Review rejected';
+      addAudit(approved ? 'Approved certificate request' : 'Rejected certificate request', certificate.id);
+      persist(`Certificate request ${approved ? 'approved' : 'rejected'} in this browser.`);
+      render();
+      return;
+    }
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const row = button.closest('tr');
@@ -470,6 +567,17 @@
     if (!record) return;
     const action = button.dataset.action;
     const label = record.name || record.id || record.student;
+    if (action === 'approve-review' || action === 'reject-review') {
+      const approved = action === 'approve-review';
+      const next = approved ? 'Issued' : 'Revoked';
+      if (!window.confirm(`${approved ? 'Approve' : 'Reject'} certificate request ${record.id}?`)) return;
+      record.status = next;
+      record.reason = approved ? '' : 'Review rejected';
+      addAudit(approved ? 'Approved certificate request' : 'Rejected certificate request', record.id);
+      persist(`Certificate request ${approved ? 'approved' : 'rejected'} in this browser.`);
+      render();
+      return;
+    }
 
     if (action === 'learners') {
       showView('students');
@@ -485,25 +593,30 @@
     if (action === 'reset') {
       if (!window.confirm(`Reset access for ${label}? This is a demo action and will not change a real account.`)) return;
       addEvent(label, 'Account access', 'Access reset');
+      addAudit('Reset student access', label);
       persist('Demo access reset recorded locally. No real account was changed.');
     } else if (action === 'suspend' || action === 'activate') {
       const next = action === 'suspend' ? 'Suspended' : 'Active';
       if (!window.confirm(`${next === 'Suspended' ? 'Suspend' : 'Restore'} ${label} in this demo?`)) return;
       record.status = next;
+      addAudit(`Student ${next.toLowerCase()}`, label);
       persist(`Student marked ${next.toLowerCase()} in this browser only.`);
     } else if (action === 'toggle') {
       const next = record.status === 'Published' ? 'Draft' : 'Published';
       if (!window.confirm(`${next === 'Draft' ? 'Unpublish' : 'Publish'} “${label}” in this demo?`)) return;
       record.status = next;
+      addAudit(`Course ${next.toLowerCase()}`, label);
       persist(`Course visibility changed to ${next.toLowerCase()} locally.`);
     } else if (action === 'revoke' || action === 'reinstate') {
       const next = action === 'revoke' ? 'Revoked' : 'Issued';
       if (!window.confirm(`${next === 'Revoked' ? 'Revoke' : 'Restore'} certificate ${record.id} in this demo?`)) return;
       record.status = next;
+      addAudit(`Certificate ${next.toLowerCase()}`, record.id);
       persist(`Certificate marked ${next.toLowerCase()} in this browser only.`);
     } else if (action === 'remove') {
       if (!window.confirm(`Remove ${label} from the local demo data? This cannot be undone here.`)) return;
       data[type] = data[type].filter((item) => item.id !== record.id);
+      addAudit(`Removed ${type.slice(0,-1)} record`, label);
       persist('Demo record removed from this browser.');
     }
     render();

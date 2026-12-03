@@ -226,3 +226,45 @@
 .admin-sidebar .student-signout { margin-top: auto; }
 .admin-owner-label { color: var(--muted-2); font-size: 9px; font-weight: 800; text-transform: uppercase; }
 :root[data-theme="dark"] .admin-owner-label { color: #9eacc1; }
+
+/* Overview insight panels */
+.admin-insight-grid { margin-top: 16px; }
+.attention-list, .review-list, .overview-payment-list, .audit-preview-list { display: grid; }
+.attention-row, .review-row, .overview-payment, .audit-preview-row, .audit-dialog-entry { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 11px 0; border-top: 1px solid var(--line); }
+.attention-row:first-child, .review-row:first-child, .overview-payment:first-child, .audit-preview-row:first-child, .audit-dialog-entry:first-child { border-top: 0; }
+.overview-row-copy, .overview-payment > span:first-child, .audit-preview-row > span:nth-child(2), .audit-dialog-entry > div { display: grid; min-width: 0; gap: 3px; flex: 1; }
+.overview-row-copy b, .overview-payment b, .audit-preview-row b, .audit-dialog-entry b { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.overview-row-copy small, .overview-payment small, .audit-preview-row small, .audit-dialog-entry small { overflow: hidden; color: var(--muted-2); font-size: 9px; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+.attention-row .record-avatar { flex: 0 0 32px; }
+.attention-row .row-action { flex: 0 0 auto; }
+.review-row { align-items: flex-start; }
+.review-row .row-actions { flex: 0 0 auto; }
+.review-row .row-action { padding: 5px 8px; }
+.overview-empty { display: grid; gap: 4px; padding: 20px 0; color: var(--muted-2); text-align: center; }
+.overview-empty b { color: var(--ink-soft); font-size: 11px; }
+.overview-empty span { font-size: 10px; }
+.payment-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 0 0 6px; }
+.payment-summary > div { display: grid; gap: 4px; padding: 10px 11px; border-radius: 10px; background: var(--brand-soft); }
+.payment-summary span { color: var(--muted-2); font-size: 9px; }
+.payment-summary b { color: var(--ink); font-size: 17px; }
+.overview-payment { justify-content: space-between; }
+.overview-payment-value { display: flex; flex: 0 0 auto; align-items: flex-end; gap: 4px; flex-direction: column; }
+.audit-preview-row { gap: 9px; }
+.audit-preview-row time, .audit-dialog-entry time { flex: 0 0 auto; color: var(--muted-2); font-size: 9px; }
+.audit-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px var(--brand-soft); }
+.table-subnote { display: block; margin-top: 4px; color: var(--muted-2); font-size: 9px; }
+.admin-wide-dialog { width: min(880px, calc(100vw - 32px)); }
+.admin-dialog { max-height: min(82vh, 760px); overflow: auto; }
+.admin-dialog .table-scroll { max-height: 60vh; }
+.audit-dialog-list { display: grid; }
+.audit-dialog-entry { align-items: flex-start; padding: 13px 0; }
+.audit-dialog-entry .audit-dot { margin: 4px 3px 0; }
+:root[data-theme="dark"] .attention-row, :root[data-theme="dark"] .review-row, :root[data-theme="dark"] .overview-payment, :root[data-theme="dark"] .audit-preview-row, :root[data-theme="dark"] .audit-dialog-entry { border-color: #29374e; }
+:root[data-theme="dark"] .payment-summary > div { background: #302714; }
+@media (max-width: 560px) {
+  .attention-row, .review-row { align-items: flex-start; flex-wrap: wrap; }
+  .attention-row .overview-row-copy, .review-row .overview-row-copy { flex-basis: calc(100% - 48px); }
+  .attention-row .row-action, .review-row .row-actions { margin-left: 42px; }
+  .audit-preview-row time { max-width: 68px; text-align: right; }
+  .admin-wide-dialog { padding: 16px; }
+}
