@@ -1034,16 +1034,16 @@ html.landing-loading .site-loader.is-dismissed .site-loader-panel-right { transf
 }
 
 /* Inline action loading preserves the button's dimensions. */
- :is(button, a.btn)[aria-busy="true"] { position: relative; color: transparent !important; cursor: progress; }
- :is(button, a.btn)[aria-busy="true"] > * { opacity: 0; }
- :is(button, a.btn)[aria-busy="true"]::after { content: ""; position: absolute; top: 50%; left: 50%; width: 1em; height: 1em; box-sizing: border-box; border: 2px solid var(--muted, #8491a5); border-top-color: transparent; border-radius: 50%; animation: action-spinner .7s linear infinite; }
- :is(button, a.btn)[aria-busy="true"].l-pbtn::after,  :is(button, a.btn)[aria-busy="true"].primary::after,  :is(button, a.btn)[aria-busy="true"].btn-primary::after { border-color: var(--brand-ink, #fff); border-top-color: transparent; }
+ :is(button, a.btn, a.student-signout, a.profile-signout)[aria-busy="true"] { position: relative; color: transparent !important; cursor: progress; }
+ :is(button, a.btn, a.student-signout, a.profile-signout)[aria-busy="true"] > * { opacity: 0; }
+ :is(button, a.btn, a.student-signout, a.profile-signout)[aria-busy="true"]::after { content: ""; position: absolute; top: 50%; left: 50%; width: 1em; height: 1em; box-sizing: border-box; border: 2px solid var(--muted, #8491a5); border-top-color: transparent; border-radius: 50%; animation: action-spinner .7s linear infinite; }
+ :is(button, a.btn, a.student-signout, a.profile-signout)[aria-busy="true"].l-pbtn::after,  :is(button, a.btn, a.student-signout, a.profile-signout)[aria-busy="true"].primary::after,  :is(button, a.btn, a.student-signout, a.profile-signout)[aria-busy="true"].btn-primary::after { border-color: var(--brand-ink, #fff); border-top-color: transparent; }
 @keyframes action-spinner { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) {  :is(button, a.btn)[aria-busy="true"]::after { animation: none; transform: translate(-50%, -50%); } }
+@media (prefers-reduced-motion: reduce) {  :is(button, a.btn, a.student-signout, a.profile-signout)[aria-busy="true"]::after { animation: none; transform: translate(-50%, -50%); } }
 .classroom-workspace .classroom-lesson-navigation .l-pbtn { min-inline-size: 9.3em; }
 .classroom-workspace .course-learning-status:not(:empty) { position: fixed; bottom: 1rem; right: 1rem; z-index: 30; max-width: min(32rem, 90vw); margin: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: 0 4px 18px #0002; }
 
-:is(button, a.btn)[aria-busy="true"] { pointer-events: none; }
+:is(button, a.btn, a.student-signout, a.profile-signout)[aria-busy="true"] { pointer-events: none; }
 
 /* Use the same public header on the home and catalogue pages. */
 :root body .site-header,

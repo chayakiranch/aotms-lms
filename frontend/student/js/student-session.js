@@ -29,7 +29,6 @@ function showStudentAccount(account) {
   const protectedPage = document.documentElement.hasAttribute('data-requires-student');
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
-  document.body.prepend(status);
   let signingOut = false;
 
   function leave() {
@@ -40,14 +39,18 @@ function showStudentAccount(account) {
   }
 
   document.addEventListener('click', async (event) => {
-    if (!event.target.closest('#signOutLink, #profileSignout')) return;
+    const button = event.target.closest('#signOutLink, #profileSignout');
+    if (!button) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (signingOut) return;
+    signingOut = true;
+    button.setAttribute('aria-busy', 'true');
+    button.setAttribute('aria-disabled', 'true');
+    status.textContent = '';
+    status.remove();
     const context = window.studentPortalContext ? await window.studentPortalContext.catch(() => null) : null;
     if (context?.preview) { sessionStorage.removeItem('aotmsAdminStudentPreview'); location.assign('/admin/html/index.html'); return; }
-    signingOut = true;
-    status.textContent = 'Signing out…';
     try {
       const response = await fetch('/api/v1/admin/session', { method: 'DELETE' });
       if (!response.ok) throw new Error('Could not end admin session');
@@ -66,6 +69,9 @@ function showStudentAccount(account) {
       leave();
     } catch {
       status.textContent = 'Sign-out could not be completed. Please try again.';
+      button.after(status);
+      button.removeAttribute('aria-busy');
+      button.removeAttribute('aria-disabled');
       signingOut = false;
     }
   }, true);
