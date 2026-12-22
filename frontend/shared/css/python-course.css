@@ -1,0 +1,305 @@
+.python-course { background: var(--bg); padding: clamp(20px, 4vw, 48px) 0 72px; }
+.python-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(235px, 300px);
+  gap: 28px;
+  width: min(1120px, calc(100% - 48px));
+  margin-inline: auto;
+  align-items: start;
+}
+.python-intro {
+  min-width: 0;
+  padding: clamp(24px, 5vw, 54px);
+  border-radius: 20px;
+  background: linear-gradient(125deg, #10283a, #12453e);
+  color: #f5fffb;
+}
+.python-intro nav { display: flex; flex-wrap: wrap; gap: 8px; color: #c8e5df; font-size: .85rem; }
+.python-intro nav a { color: #ffdb87; }
+.python-intro h1 { margin: 22px 0 10px; color: #fff; font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.06; letter-spacing: -.05em; }
+.python-intro p { max-width: 49ch; color: #e0f1ec; font-size: 1.07rem; }
+.python-facts { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 20px 0 0; list-style: none; }
+.python-facts li { padding: 4px 10px; border: 1px solid #61837c; border-radius: 999px; font-size: .82rem; }
+.python-access {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: sticky;
+  top: 92px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.python-cover { padding: 24px 18px; background: #102f32; color: #d4eee5; }
+.python-cover span { display: block; margin-bottom: 9px; font-size: .82rem; }
+.python-cover b { color: #ffdb87; }
+.python-cover pre, .python-dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .87rem; }
+.python-access-body { display: grid; gap: 12px; padding: 22px; }
+.python-access-body h2 { font-size: 1.35rem; }
+.python-access-body p, .python-content p { color: var(--muted); }
+.python-access-body > a { text-align: center; }
+.python-content a, .python-access-body > a:not(.btn) { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.python-access-body > [hidden] { display: none; }
+.python-access-body .course-lifetime-access { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; color: var(--ink); font-size: .86rem; }
+.python-access-body .course-lifetime-access[hidden] { display: none; }
+.course-lifetime-access span { min-width: 20px; color: var(--brand); font-size: 1.2rem; font-weight: 800; line-height: 1; }
+.course-share-row { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.course-share-row p { font-size: .8rem; }
+.course-share-row .icon-btn { color: var(--brand); }
+#courseShareDialog { width: min(600px, calc(100% - 28px)); }
+#courseShareDialog h2 { margin: 0; font-size: 1.2rem; }
+.course-share-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.course-share-row input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+}
+.course-share-actions { display: flex; justify-content: center; margin-top: 16px; }
+#courseShareStatus { margin-top: 12px; font-size: .875rem; color: var(--muted); }
+#courseShareStatus:empty { margin: 0; }
+.python-content { display: grid; min-width: 0; gap: 28px; }
+.python-jumps { display: flex; flex-wrap: wrap; gap: 9px 20px; font-size: .9rem; }
+.python-content section { scroll-margin-top: 92px; }
+.python-content h2, .python-dialog h2 { margin-bottom: 7px; font-size: clamp(1.22rem, 3vw, 1.6rem); }
+.python-outcomes { padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.python-outcomes ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 24px; padding-inline-start: 20px; color: var(--ink-soft); }
+.python-section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; }
+.python-modules { overflow: hidden; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.python-modules details + details { border-top: 1px solid var(--line); }
+.python-modules summary { padding: 13px 15px; cursor: pointer; font-weight: 700; }
+.python-modules details[open] summary { background: var(--brand-soft); }
+.python-modules ul { margin: 0; padding: 10px 18px 14px 37px; color: var(--ink-soft); }
+.python-modules li + li { margin-top: 6px; }
+.python-modules li button { border: 0; background: transparent; color: var(--brand); font: inherit; font-weight: 700; text-decoration: underline; }
+.python-dialog { width: min(520px, calc(100% - 28px)); padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); }
+.python-dialog::backdrop { background: rgb(15 23 42 / .68); }
+.python-dialog pre { margin-block: 14px; padding: 12px; border-radius: 8px; background: var(--bg); }
+.python-dialog details { margin-top: 10px; }
+.python-dialog summary { cursor: pointer; color: var(--brand); font-weight: 700; }
+.python-video-course .python-intro { background: linear-gradient(120deg, #101b32, #163d48); }
+.python-video-course .python-cover {
+  display: grid;
+  align-content: end;
+  min-height: 174px;
+  gap: 8px;
+  background: radial-gradient(ellipse at top right, #225a61, #102438 75%);
+}
+.python-video-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border: 1px solid #a8d0c9;
+  border-radius: 10px;
+  background: #e5f6f0;
+  color: #153739;
+  font: 700 .875rem var(--font-body);
+  cursor: pointer;
+}
+.python-video-trigger:hover { background: #fff; }
+.python-cover .python-video-trigger span { margin: 0; }
+.python-resource-links { padding-inline-start: 20px; }
+.python-resource-links li + li { margin-top: 7px; }
+.python-video-dialog { width: min(820px, calc(100% - 28px)); max-height: calc(100dvh - 28px); }
+.python-player { margin-block: 14px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #0b1120; }
+.python-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.python-video-dialog > a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.python-preview-curriculum { margin-top: 22px; }
+.python-preview-curriculum h3 { margin-bottom: 6px; }
+.python-preview-curriculum .python-lesson-list li { justify-content: space-between; }
+.python-intro .python-byline { margin-top: 14px; font-size: .9rem; }
+.python-byline a { color: #ffdb87; text-decoration: underline; }
+.python-video-course .python-cover { position: relative; min-height: 180px; align-content: center; }
+.python-video-course .python-cover > :is(span, pre) { opacity: .42; }
+.python-video-course .python-video-trigger {
+  position: absolute; inset: 0; flex-direction: column; gap: 10px; border: 0; border-radius: 0;
+  background: linear-gradient(transparent, rgb(6 21 30 / .82)); color: #fff;
+}
+.python-video-course .python-video-trigger:hover { background: linear-gradient(rgb(8 25 34 / .22), rgb(6 21 30 / .93)); }
+.python-video-trigger .python-play { display: grid; place-items: center; width: 55px; aspect-ratio: 1; border-radius: 50%; background: #f3fffb; color: #18394a; font-size: 1.25rem; }
+.python-stats, .python-next { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.python-stats > * { display: grid; gap: 3px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.python-stats span { color: var(--muted); font-size: .83rem; font-weight: 400; }
+.python-more { margin-top: 12px; }
+.python-more button { padding: 0; border: 0; background: transparent; cursor: pointer; color: var(--brand); font: inherit; font-weight: 700; }
+.python-more ul { margin-bottom: 12px; }
+#pythonCurriculum .python-section-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; }
+#pythonToggleModules { justify-self: end; white-space: nowrap; }
+@media (max-width: 480px) { .python-next { grid-template-columns: minmax(0, 1fr); } }
+.python-topic-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.python-topic-links a { padding: 4px 9px; border: 1px solid var(--line-strong); border-radius: 7px; }
+.python-includes ul { padding: 0; margin-top: 8px; list-style: none; }
+.python-includes li { display: flex; gap: 8px; margin-bottom: 5px; }
+.python-access-body .python-includes { padding-top: 10px; border-top: 1px solid var(--line); font-size: .86rem; }
+.python-includes h3 { font-size: .95rem; }
+.python-video-course .python-modules summary { display: flex; align-items: baseline; gap: 7px; }
+.python-video-course .python-modules summary::before { content: '▸'; }
+.python-video-course .python-modules details[open] summary::before { content: '▾'; }
+.python-video-course .python-modules summary small { margin-inline-start: auto; white-space: nowrap; }
+.python-modules .python-lesson-list { list-style: none; padding-inline: 14px; }
+.python-modules .python-lesson-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 8px; padding-block: 5px; }
+.python-lesson-list li > span:nth-child(2) { flex: 1 1 135px; }
+.python-lesson-icon { min-width: 20px; color: var(--brand); font-weight: 800; }
+.python-lesson-time { margin-inline-start: auto; white-space: nowrap; }
+.python-video-course #pythonRequirements p + p, #pythonInstructors p + p { margin-top: 7px; }
+@media (max-width: 760px) {
+  .python-grid { width: calc(100% - 32px); grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .python-access { position: static; grid-column: auto; grid-row: auto; }
+}
+@media (max-width: 450px) {
+  .python-outcomes ul { grid-template-columns: minmax(0, 1fr); }
+}
+
+.course-intro-with-summary { min-width: 0; }
+.course-audience-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+  padding-block: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: center;
+}
+.course-audience-summary > div { display: grid; justify-items: center; align-content: center; gap: 2px; padding-inline: 10px; }
+.course-audience-summary > div + div { border-inline-start: 1px solid var(--line); }
+.course-audience-summary strong { color: var(--ink); font-size: 1.3rem; }
+.course-audience-summary span { color: var(--muted); font-size: .875rem; }
+.course-audience-summary .course-rating-stars {
+  background: linear-gradient(90deg, #ae6108 var(--rating-fill), #929eb0 var(--rating-fill));
+  background-clip: text;
+  color: transparent;
+  letter-spacing: .12em;
+}
+
+.course-information-template .python-grid{width:min(1200px,calc(100% - 48px));grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:28px;}
+.course-information-template .python-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:28px;}
+.course-information-template .python-intro h1{color:var(--ink);font-size:clamp(28px,4vw,40px);letter-spacing:-.025em;line-height:1.15;}
+.course-information-template .python-intro p,.course-information-template .python-intro nav{color:var(--muted);}
+.course-information-template .python-intro nav a{color:var(--brand);}
+.course-information-template .python-facts li{border:1px solid var(--line);color:var(--ink);border-radius:6px;background:var(--bg);}
+.course-information-template .python-access{border-radius:12px;}
+.course-information-template .python-cover{padding:18px;min-height:180px;}
+.course-information-template .python-cover:has(.course-featured-image){padding:0;min-height:0;}
+.course-information-template .python-cover .course-featured-image{width:100%;aspect-ratio:16/9;object-fit:cover;}
+.course-information-template .python-cover strong{font-size:22px;color:white;}
+.course-information-template .python-jumps{position:sticky;top:76px;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;gap:20px;}
+.course-information-template .python-jumps a{text-decoration:none;color:var(--ink);font-weight:600;padding:8px 0;}
+.course-information-template .python-jumps a:hover{color:var(--brand);}
+.course-information-template .python-content section{scroll-margin-top:135px;}
+.course-information-template .python-content{gap:32px;}
+.course-information-template .python-content h2{font-size:24px;margin-bottom:12px;}
+.course-information-template .python-outcomes{border-radius:10px;}
+.course-information-template .python-outcomes ul{list-style:none;padding:0;}
+.course-information-template .python-outcomes li::before{content:"✓";color:var(--brand);margin-right:8px;font-weight:700;}
+.review-breakdown{display:grid;gap:8px;margin:16px 0;}
+.review-breakdown-row{display:grid;grid-template-columns:44px minmax(0,1fr) 40px;gap:12px;align-items:center;color:var(--muted);font-size:13px;}
+.review-breakdown-row progress{width:100%;height:8px;accent-color:var(--brand);}
+.information-review-list article{border-bottom:1px solid var(--line);padding:16px 0;}
+.information-review-list article strong{color:#b87700;}
+.information-reviews select{border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:8px;}
+@media(max-width:850px){.course-information-template .python-grid{grid-template-columns:1fr;width:calc(100% - 28px);}.course-information-template .python-access{grid-column:1;grid-row:auto;position:static;}.course-information-template .python-jumps{top:64px;overflow:auto;flex-wrap:nowrap;}.course-information-template .python-outcomes ul{grid-template-columns:1fr;}}
+
+.information-compare-price {font-size:14px;color:var(--muted);margin-left:10px;}
+
+.information-topic-links{display:flex;gap:8px;flex-wrap:wrap;}.information-topic-links a{padding:5px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;}
+.information-includes ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;padding-left:18px;}
+.information-certificate-sample{display:grid;gap:12px;text-align:center;border:2px solid var(--line-strong);padding:22px;background:var(--card);border-radius:8px;}
+.information-certificate-sample strong{font-size:23px;color:var(--brand);}
+.information-faqs details{border-bottom:1px solid var(--line);padding:13px 0;}.information-faqs summary{font-weight:650;cursor:pointer;}.information-faqs p{padding-top:10px;white-space:pre-line;}
+.information-projects p{white-space:pre-line;}
+.information-related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;}
+.information-related-card{display:block;background:var(--card);border:1px solid var(--line);border-radius:9px;overflow:hidden;text-decoration:none!important;color:var(--ink)!important;}
+.information-related-cover{aspect-ratio:16/9;background:#16415c;color:white;padding:12px;position:relative;display:flex;align-items:end;}
+.information-related-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.information-related-body{display:grid;gap:8px;padding:12px;}.information-related-body small{color:var(--muted);}
+.information-report{font-size:13px;}
+.information-preview-trigger{position:relative;z-index:1;border:1px solid var(--line);color:var(--ink);background:var(--card);padding:10px 14px;border-radius:6px;font-weight:650;cursor:pointer;}
+.information-preview-dialog{width:min(860px,calc(100% - 28px));max-height:90dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);}
+.information-preview-dialog::backdrop{background:#0009;}
+.information-preview-dialog header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line);}
+.information-preview-dialog header button{border:0;background:transparent;color:var(--ink);font-size:24px;cursor:pointer;}
+.information-preview-body{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;padding:20px;}
+.information-preview-player{min-width:0;min-height:230px;}.information-preview-player h3{margin-bottom:12px;}.information-preview-player video,.information-preview-player iframe{width:100%;aspect-ratio:16/9;border:0;background:#111;}
+.information-preview-player iframe[title*="Document"]{min-height:420px;}
+.information-preview-player fieldset{display:grid;gap:8px;border:1px solid var(--line);padding:12px;margin:10px 0;}.information-preview-player label{display:flex;gap:8px;align-items:center;}
+.information-preview-player pre{white-space:pre-wrap;background:var(--bg);padding:12px;}
+.information-preview-list{display:grid;align-content:start;gap:8px;}.information-preview-list button{padding:10px;text-align:left;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--card);cursor:pointer;}
+.information-preview-list button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);}
+.information-lesson-description{grid-column:1/-1;padding:0 0 5px;font-size:13px;}.information-lesson-description summary{padding:0!important;background:transparent!important;font-weight:500;color:var(--muted);}
+@media(max-width:650px){.information-preview-body{grid-template-columns:1fr;}.information-includes ul{grid-template-columns:1fr;}}
+
+.information-review-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}.information-review-controls input{min-width:120px;flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px;}
+
+.information-certificate img{display:block;width:100%;max-width:640px;border:1px solid var(--line);border-radius:8px;}.information-report-form{display:grid;gap:12px;padding:22px;}.information-report-form textarea{min-height:100px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px;border-radius:8px;}
+
+.information-review-votes{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0;}.information-mobile-purchase{display:none;}@media(max-width:650px){.course-information-template{padding-bottom:100px;}.information-mobile-purchase:not([hidden]){position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;}.information-mobile-purchase button{flex:1;max-width:75%;}}
+
+/* AOTMS course overview hero and review browsing experience */
+.course-information-template{padding-top:0;overflow-x:clip;}
+.course-information-template .python-grid{position:relative;isolation:isolate;grid-template-columns:minmax(0,1fr) minmax(280px,340px);padding-top:30px;}
+.course-information-template .python-grid::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100vw,1200px);height:310px;background:#172a47;z-index:-1;}
+:root[data-theme="dark"] .course-information-template .python-grid::before{background:#101c32;}
+.course-information-template .python-intro{background:transparent;color:#f4f7ff;border:0;border-radius:0;padding:16px 8px 20px;}
+.course-information-template .python-intro h1{color:#fff;font-size:clamp(30px,3.6vw,43px);line-height:1.14;}
+.course-information-template .python-intro p,.course-information-template .python-intro nav{color:#dbe6f7;}
+.course-information-template .python-intro nav a{color:#bdd7ff;}
+.course-information-template .python-facts{gap:6px 12px;margin-block:18px 8px;}
+.course-information-template .python-facts li{color:#e8f0ff;background:transparent;border:0;padding:0;font-size:13px;}
+.course-information-template .course-audience-summary{margin:16px 0 0;padding:0;display:flex;justify-content:flex-start;gap:18px;background:transparent;border:0;box-shadow:none;width:auto;}
+.course-information-template .course-audience-summary>div{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:0;justify-content:flex-start;}
+.course-information-template .course-audience-summary>div+div{border:0;}
+.course-information-template .course-audience-summary strong,.course-information-template .course-audience-summary span{color:#f2f6ff;font-size:13px;}
+.course-information-template .python-access{top:92px;box-shadow:var(--shadow);}
+.course-information-template .python-content{grid-column:1;min-height:0;}
+.course-information-template .python-jumps{padding:12px 0;margin-top:10px;}
+.information-reviews h2{font-size:22px;}
+.information-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin-bottom:18px;}
+.information-review-card{padding:18px 0;border-top:1px solid var(--line);min-width:0;color:var(--ink);}
+.information-review-heading{display:flex;gap:11px;align-items:start;margin-bottom:12px;}
+.information-review-avatar{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;}
+.information-review-identity{flex:1;min-width:0;}
+.information-review-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12px;color:var(--muted);}
+.information-review-stars{color:#b7780d;font-size:15px;white-space:nowrap;letter-spacing:1px;}
+:root[data-theme="dark"] .information-review-stars{color:#f6b54b;}
+.information-review-text{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere;}
+.review-collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;}
+.information-review-more,.information-review-vote{border:0;background:none;color:var(--brand);font-size:13px;cursor:pointer;padding:4px 5px;}
+.information-review-vote{border:1px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;gap:4px;color:var(--ink);}
+.information-review-vote.is-selected{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);}
+.information-review-votes{font-size:12px;color:var(--muted);}
+.information-review-menu{position:relative;flex:0 0 auto;}
+.information-review-menu summary{list-style:none;cursor:pointer;font-size:23px;line-height:1;padding:0 4px;color:var(--ink);}
+.information-review-menu summary::-webkit-details-marker{display:none;}
+.information-review-menu button{position:absolute;z-index:2;right:0;top:28px;white-space:nowrap;padding:9px 14px;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--ink);cursor:pointer;}
+.information-reviews-dialog,.information-review-report{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(940px,calc(100% - 24px));max-height:90dvh;padding:0;overflow:auto;}
+.information-review-report{width:min(460px,calc(100% - 24px));}
+.information-reviews-dialog::backdrop,.information-review-report::backdrop{background:rgb(10 15 30 / .65);}
+.information-review-dialog-header{position:sticky;top:0;z-index:3;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line);}
+.information-review-dialog-header h2{font-size:22px;margin:0;}.information-review-dialog-header button{border:0;background:transparent;color:var(--ink);font-size:24px;cursor:pointer;}
+.information-review-dialog-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:26px;padding:20px 24px;}
+.information-review-filters{min-width:0;display:grid;align-content:start;gap:12px;position:sticky;top:86px;}
+.information-review-filter{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;align-items:center;gap:6px;padding:5px 0;border:0;background:none;color:var(--ink);cursor:pointer;font-size:12px;}
+.information-review-filter[aria-pressed=true]{background:var(--brand-soft);color:var(--brand);border-radius:5px;}
+.information-review-filter .information-review-stars{font-size:12px;}
+.information-review-meter{height:7px;background:var(--line);border-radius:3px;overflow:hidden;}.information-review-meter>span{display:block;height:100%;background:var(--brand);}
+.information-review-filters input,.information-review-filters select,.information-report-form select{width:100%;height:40px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0;}
+.information-review-results{min-width:0;}
+.information-review-results>p{font-size:13px;color:var(--muted);margin:0 0 8px;}
+@media(max-width:850px){.course-information-template .python-grid{grid-template-columns:minmax(0,1fr);padding-top:20px;}.course-information-template .python-grid::before{height:290px;}.course-information-template .python-intro{padding-bottom:16px;}.course-information-template .python-access{grid-row:auto;grid-column:1;position:static;}.course-information-template .python-content{grid-column:1;}.information-review-dialog-layout{grid-template-columns:minmax(0,1fr);gap:12px;}.information-review-filters{position:static;}}
+@media(max-width:550px){.information-review-grid{grid-template-columns:1fr;}.information-review-dialog-header,.information-review-dialog-layout{padding:14px;}.information-review-dialog-header h2{font-size:18px;}.course-information-template .python-grid::before{height:350px;}.course-information-template .python-facts{gap:5px 10px;}}
+
+.course-information-template .python-grid::before{display:none;}
+.course-information-template .course-intro-with-summary,.course-information-template .python-intro{position:relative;isolation:isolate;}
+.course-information-template .python-intro::before{content:"";position:absolute;inset:-30px -100vw 0;background:#172a47;z-index:-1;border-radius:0;}
+:root[data-theme="dark"] .course-information-template .python-intro::before{background:#101c32;}
+@media(max-width:850px){.course-information-template .python-intro::before{inset:-20px -100vw 0;}}
+
+.information-reviews-dialog [hidden],.information-reviews [hidden]{display:none!important;}
+.information-review-vote svg{flex-shrink:0;}

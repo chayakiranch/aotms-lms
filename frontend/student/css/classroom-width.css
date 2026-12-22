@@ -1,0 +1,175 @@
+
+/* Keep the student classroom aligned with its loading placeholder. */
+.learning-page {
+  width: calc(100% - 2 * clamp(16px, 4vw, 48px));
+  max-width: none;
+  margin-inline: auto;
+  padding-block: 12px 24px !important;
+}
+.learning-page .classroom-workspace .v2-grid {
+  grid-template-columns: minmax(190px, 27%) minmax(0, 1fr);
+  gap: 18px;
+  padding: 12px 0 0;
+}
+.learning-page .classroom-workspace .v2-grid > .v2-cur {
+  grid-row: auto;
+  grid-column: 1;
+  margin: 0;
+}
+.learning-page .classroom-workspace .v2-center {
+  display: block;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.learning-page .classroom-workspace :is(.v2-vcard, .v2-act, .v2-tabs, .v2-panel) {
+  margin-inline: 0;
+}
+.learning-page .classroom-workspace .course-learning-media {
+  width: 100%;
+  box-sizing: border-box;
+}
+.learning-page .classroom-workspace .course-learning-media :is(video, iframe) {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+.learning-page .classroom-workspace .course-document-reader {
+  width: 100%;
+  height: clamp(320px, 70vh, 900px);
+}
+.learning-page .classroom-workspace.classroom-outline-collapsed .v2-grid {
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline-start: 44px;
+}
+.learning-page .classroom-workspace.classroom-outline-collapsed .v2-center {
+  grid-column: 1;
+}
+@media (max-width: 900px) {
+  .learning-page .classroom-workspace .v2-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 0 0;
+  }
+  .learning-page .classroom-workspace .v2-center,
+  .learning-page .classroom-workspace .v2-grid > .v2-cur {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+.learning-page .classroom-workspace .v2-center > .v2-act { margin-top:16px; }
+
+
+/* Let the course toolbar meet the classroom edges. */
+.learning-page { padding-block-start:0 !important; }
+.learning-page .classroom-workspace > .v2-bar {
+  margin-inline:calc(-1 * clamp(16px, 4vw, 48px));
+  padding:8px clamp(16px, 4vw, 48px);
+  min-height:0;
+  gap:8px;
+}
+.learning-page .classroom-workspace .v2-grid { padding-top:0; }
+
+/* Keep the outline within the available viewport, with one scrolling area. */
+@media (min-width:901px) {
+  .learning-page .classroom-workspace .v2-grid > .v2-cur {
+    position:sticky; top:88px; align-self:start; height:auto; max-height:calc(100dvh - 148px); display:flex; flex-direction:column;
+  }
+  .learning-page .classroom-workspace .v2-cur .l-scroll {
+    flex:1 1 auto; min-height:0; max-height:none; overflow-y:auto; overflow-x:hidden;
+  }
+}
+.learning-page .classroom-workspace .v2-cur { min-width:0; }
+.learning-page .classroom-workspace .v2-cur :is(.l-head,.l-les,.pk) { min-width:0; overflow-wrap:anywhere; }
+.learning-page .classroom-workspace .classroom-document-pdf .classroom-pdf-reader { height:clamp(320px,70dvh,780px); }
+.learning-page .classroom-workspace .classroom-document-pdf .classroom-pdf-toolbar {
+  border-bottom:0; border-top:1px solid var(--line);
+}
+.learning-page .classroom-workspace .classroom-document-pdf h3 { margin:14px 0 0; }
+.learning-page .classroom-workspace .classroom-document-pdf .classroom-document-actions { margin:10px 0 0; }
+
+/* Optional supporting text stays compact on video lessons. */
+.classroom-workspace .classroom-lesson-notes {
+  margin: 12px 0;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.classroom-workspace .classroom-lesson-notes > summary {
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.classroom-workspace .classroom-lesson-notes .classroom-reading {
+  padding: 0 0 10px;
+}
+/* Course overview, with compact metadata and separated information rows. */
+.classroom-workspace .classroom-overview {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(20px, 3vw, 36px);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.classroom-overview-heading h2 {
+  margin: 0 0 20px;
+  font-size: clamp(1.2rem, 2.1vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.classroom-overview-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 30px;
+  margin-bottom: 14px;
+}
+.classroom-overview-metric { display: flex; flex-direction: column; gap: 3px; }
+.classroom-overview-metric strong { font-size: 1rem; }
+.classroom-overview-metric span, .classroom-overview-meta { color: var(--muted); font-size: .85rem; }
+.classroom-overview-metric.is-rating strong { color: var(--brand); }
+.classroom-overview-meta { padding-bottom: 10px; }
+.classroom-overview-meta p { margin: 8px 0; }
+.classroom-overview-row {
+  display: grid;
+  grid-template-columns: minmax(105px, 24%) minmax(0, 1fr);
+  gap: 8px 20px;
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+}
+.classroom-overview-row h3 { margin: 0; font-size: .95rem; font-weight: 600; color: var(--muted); }
+.classroom-overview-row p { margin: 0; line-height: 1.65; }
+.classroom-overview-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 16px; }
+.classroom-overview-numbers p { font-size: .92rem; }
+.classroom-overview-numbers strong { font-weight: 500; }
+.classroom-overview-description p + p { margin-top: 12px; }
+.classroom-overview [hidden] { display: none !important; }
+@media (max-width: 600px) {
+  .classroom-workspace .classroom-overview { padding: 16px; }
+  .classroom-overview-row { grid-template-columns: 1fr; gap: 8px; padding: 16px 0; }
+  .classroom-overview-numbers { grid-template-columns: 1fr; }
+}
+
+/* Hidden outlines must stay hidden even when desktop layout uses flex. */
+.learning-page .classroom-workspace .v2-grid > .v2-cur[hidden] { display:none !important; }
+
+.classroom-overview-expanded[hidden] { display:none !important; }
+.classroom-overview-expanded:not([hidden]) { animation: classroomOverviewReveal .2s ease-out; }
+@keyframes classroomOverviewReveal { from { opacity:.65; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+.classroom-overview-toggle {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:0;
+  background:transparent;
+  color:var(--brand);
+  font:inherit;
+  font-weight:650;
+  cursor:pointer;
+  padding:10px 0;
+}
+.classroom-overview-toggle::after { content:'⌄'; font-size:1.15em; line-height:1; }
+.classroom-overview-toggle[aria-expanded="true"]::after { transform:rotate(180deg); }
+.classroom-overview-toggle:focus-visible { outline:2px solid var(--brand); outline-offset:3px; border-radius:4px; }
+@media (prefers-reduced-motion: reduce) {
+  .classroom-overview-expanded:not([hidden]) { animation:none; }
+}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-session-pending data-progressive-session data-requires-student>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Plan | AOTMS</title>
+  <link rel="icon" href="../../shared/assets/logo-icon.png">
+  <link rel="stylesheet" href="../css/session-loading.css?v=progressive-1">
+  <script src="../../shared/js/theme-init.js"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <link rel="stylesheet" href="../../shared/css/common.css?v=inline-actions-3">
+  <link rel="stylesheet" href="../../shared/css/dashboard.css?v=sidebar-hover-1">
+  <link rel="stylesheet" href="../css/weekly-study-plan.css?v=inline-actions-4">
+  <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
+  <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
+  <script src="../js/student-session.js?v=admin-student-preview-2" defer></script>
+  <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+  <script src="../js/dashboard.js?v=real-account-1" defer></script>
+  <script src="../js/dashboard-search.js?v=nav-20261221" defer></script>
+  <script src="../js/navigation.js" defer></script>
+  <script src="../js/weekly-study-plan.js?v=inline-actions-5" defer></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script></head>
+<body class="dashboard-body study-plan-body">
+  <section class="student-session-loading" aria-labelledby="sessionLoadingTitle">
+    <img class="student-session-logo" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd." fetchpriority="high">
+    <h1 id="sessionLoadingTitle">Opening your learning space</h1>
+    <p role="status">Checking your session…</p>
+    <div class="student-session-skeleton" aria-hidden="true"></div>
+  </section>
+  <a class="skip-link" href="#view">Skip to study plan</a>
+  <div class="student-shell" id="studentShell">
+    <div data-student-navigation="sidebar" data-current="study-planner.html"></div>
+    <div class="student-main">
+      <div data-student-navigation="topbar" data-current="study-planner.html" data-title="Study Plan"></div>
+      <main class="dashboard-content weekly-plan" id="view">
+        <header class="plan-header">
+          <div><h1>Study Plan</h1><p>See what to study next, based on your course and the lessons you have finished.</p></div>
+          <label id="planCourseField" hidden>Enrolled course <select id="planCourse"></select></label>
+        </header>
+        <p class="portal-loading-state" id="planStatus" role="status">Loading your study plan…</p><div class="portal-layout-skeleton" data-skeleton-kind="planner" aria-hidden="true"><div class="sk-panel"><div class="sk-field"><i class="sk-bar" style="--sk-w:24%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:52%;--sk-h:40px"></i></div><i class="sk-bar" style="--sk-w:55%;--sk-h:22px"></i><div class="sk-week"><div class="sk-panel"><i class="sk-bar" style="--sk-w:85%;--sk-h:20px"></i><i class="sk-bar" style="--sk-w:70%;--sk-h:54px"></i><i class="sk-bar" style="--sk-w:80%;--sk-h:38px"></i></div><div class="sk-panel"><i class="sk-bar" style="--sk-w:85%;--sk-h:20px"></i><i class="sk-bar" style="--sk-w:70%;--sk-h:54px"></i><i class="sk-bar" style="--sk-w:80%;--sk-h:38px"></i></div><div class="sk-panel"><i class="sk-bar" style="--sk-w:85%;--sk-h:20px"></i><i class="sk-bar" style="--sk-w:70%;--sk-h:54px"></i><i class="sk-bar" style="--sk-w:80%;--sk-h:38px"></i></div><div class="sk-panel"><i class="sk-bar" style="--sk-w:85%;--sk-h:20px"></i><i class="sk-bar" style="--sk-w:70%;--sk-h:54px"></i><i class="sk-bar" style="--sk-w:80%;--sk-h:38px"></i></div><div class="sk-panel"><i class="sk-bar" style="--sk-w:85%;--sk-h:20px"></i><i class="sk-bar" style="--sk-w:70%;--sk-h:54px"></i><i class="sk-bar" style="--sk-w:80%;--sk-h:38px"></i></div><div class="sk-panel"><i class="sk-bar" style="--sk-w:85%;--sk-h:20px"></i><i class="sk-bar" style="--sk-w:70%;--sk-h:54px"></i><i class="sk-bar" style="--sk-w:80%;--sk-h:38px"></i></div><div class="sk-panel"><i class="sk-bar" style="--sk-w:85%;--sk-h:20px"></i><i class="sk-bar" style="--sk-w:70%;--sk-h:54px"></i><i class="sk-bar" style="--sk-w:80%;--sk-h:38px"></i></div></div></div></div>
+        <a id="planBrowse" href="courses.html" class="text-link" hidden>Browse courses →</a>
+        <button id="planRetry" class="btn btn-outline" type="button" hidden>Try again</button>
+
+        <form id="planSettings" class="panel plan-settings" hidden>
+          <h2>Schedule settings</h2>
+          <fieldset><legend>Study days</legend><div id="planDays"></div></fieldset>
+          <div class="plan-time">
+            <label for="planMinutes">Minutes per study day</label>
+            <div class="plan-minute-control">
+              <button type="button" id="planMinuteMinus" aria-label="Decrease study minutes">−</button>
+              <input id="planMinutes" type="number" min="10" max="180" step="1" value="25" required aria-describedby="planMinuteHint">
+              <button type="button" id="planMinutePlus" aria-label="Increase study minutes">+</button>
+              <span>min</span>
+            </div>
+            <small id="planMinuteHint">Enter 10–180 minutes.</small>
+          </div>
+          <div class="plan-settings-submit">
+            <button class="btn btn-primary" type="submit">Save settings</button>
+            <button id="planCancel" class="btn btn-outline" type="button">Cancel</button>
+            <p class="plan-note">Changes apply to upcoming sessions. Lessons longer than your study time are split into parts. Completed sessions stay in your history.</p>
+          </div>
+        </form>
+
+        <div id="planContent" hidden>
+          <section class="plan-today panel" aria-labelledby="planNextHeading">
+            <div>
+              <p id="planNextLabel" class="plan-kicker">NEXT UP</p>
+              <h2 id="planNextHeading">Next study task</h2>
+              <div id="planNextDetails"></div>
+            </div>
+            <div class="plan-hero-controls">
+              <div id="planNextActions"></div>
+              <button id="planEdit" class="btn btn-outline" type="button">Edit study schedule</button>
+            </div>
+          </section>
+
+          <div class="plan-columns">
+            <section class="panel plan-week" aria-labelledby="planWeekHeading">
+              <header class="plan-week-heading">
+                <div><h2 id="planWeekHeading" tabindex="-1">Weekly plan</h2><p id="planWeekDates"></p></div>
+                <div class="plan-actions">
+                  <button id="planPrevious" type="button" aria-label="Previous week">←</button>
+                  <button id="planCurrent" type="button">This week</button>
+                  <button id="planFollowing" type="button" aria-label="Next week">→</button>
+                </div>
+              </header>
+              <p id="planProgress"></p>
+              <progress class="plan-progress" id="planProgressBar" max="1" value="0" aria-labelledby="planProgress"></progress>
+              <ul id="planSessions" class="plan-sessions"></ul>
+              <p class="plan-note">You can move a session to today or a later day this week.</p>
+            </section>
+
+            <section class="panel plan-review" aria-labelledby="planReviewHeading">
+              <h2 class="plan-kicker" id="planReviewHeading">Review next</h2>
+              <div id="planReview"></div>
+            </section>
+          </div>
+        </div>
+
+        <dialog id="planMove" class="plan-dialog">
+          <form id="planMoveForm">
+            <h2>Reschedule session</h2>
+            <label for="planMoveDate">New day</label>
+            <input type="date" id="planMoveDate" required>
+            <div class="plan-actions">
+              <button class="btn btn-primary">Save</button>
+              <button id="planMoveCancel" class="btn btn-outline" type="button">Cancel</button>
+            </div>
+            <p id="planMoveStatus" role="status"></p>
+          </form>
+        </dialog>
+      </main>
+    </div>
+  </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+  <script src="../../shared/js/portal-navigation.js?v=nav-20261221"></script>
+  <script src="../../shared/js/course-api.js?v=admin-student-preview-2"></script>
+  <script>PortalNavigation.mount();</script>
+</body>
+</html>

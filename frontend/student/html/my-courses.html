@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-session-pending data-progressive-session data-requires-student>
+<head>
+  <link rel="stylesheet" href="../css/session-loading.css?v=progressive-1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="../../shared/assets/logo-icon.png">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>My courses | AOTMS</title>
+  <script src="../../shared/js/theme-init.js?v=stable-layout-20261218"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <link rel="stylesheet" href="../../shared/css/common.css?v=inline-actions-3">
+  <link rel="stylesheet" href="../../shared/css/dashboard.css?v=sidebar-hover-1">
+  <script src="../js/navigation.js?v=motion-scope-1" defer></script>
+  <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+  <script src="../js/dashboard.js?v=real-account-1" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../js/dashboard-search.js?v=nav-20261221" defer></script>
+  <link rel="stylesheet" href="../css/my-courses.css?v=full-row-skeleton-1">
+  <!-- [NEW] Use the same enrollment, curriculum and progress data as the learning page. -->
+  <script src="../../shared/js/course-authoring.js?v=inline-actions-2" defer></script>
+  <script src="../../shared/js/course-access.js?v=db-courses-1" defer></script>
+  <script src="../../shared/js/course-details.js?v=inline-actions-3" defer></script>
+  <script src="../../shared/js/python-curriculum.js" defer></script>
+  <script src="../../shared/js/course-learning.js?v=inline-actions-3" defer></script>
+  <script src="../js/my-courses.js?v=single-filter-1" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../../shared/js/portal-navigation.js?v=nav-20261221"></script>
+  <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
+  <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
+  <script src="../js/student-session.js?v=admin-student-preview-2" defer></script>
+  <script src="../../shared/js/course-api.js?v=admin-student-preview-2"></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script></head>
+<body class="dashboard-body">
+  <section class="student-session-loading" aria-labelledby="sessionLoadingTitle">
+    <img class="student-session-logo" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd." fetchpriority="high">
+    <h1 id="sessionLoadingTitle">Opening your learning space</h1>
+    <p role="status">Checking your session…</p>
+    <div class="student-session-skeleton" aria-hidden="true"></div>
+    <noscript><p>Enable JavaScript to sign in and use the student portal.</p></noscript>
+  </section>
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div class="student-shell" id="studentShell">
+    <div data-student-navigation="sidebar" data-current="my-courses.html"></div>
+
+    <div class="student-main">
+      <div data-student-navigation="topbar" data-current="my-courses.html" data-title="My courses"></div>
+
+      <main class="dashboard-content my-courses-content" id="view" tabindex="-1">
+        <section class="panel my-course-panel" aria-labelledby="enrolled-title">
+          <div class="my-course-heading">
+            <div>
+              <h2 id="enrolled-title">Enrolled courses</h2>
+              <p>Track your progress across your courses.</p>
+            </div>
+            <div class="my-course-filters">
+              <a class="btn btn-outline btn-sm" href="my-results.html">My Results</a>
+              <a class="btn btn-primary btn-sm" href="courses.html">Browse courses <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <div class="my-course-toolbar">
+            <div class="my-course-filters" role="group" aria-label="Filter enrolled courses" hidden>
+              <button type="button" class="btn btn-sm" data-course-filter="all" aria-pressed="true">All courses</button>
+              <button type="button" class="btn btn-sm" data-course-filter="in-progress" aria-pressed="false">In progress</button>
+              <button type="button" class="btn btn-sm" data-course-filter="completed" aria-pressed="false">Completed</button>
+            </div>
+            <p class="portal-loading-state" id="myCoursesCount" role="status">Loading courses…</p><div class="portal-layout-skeleton" data-skeleton-kind="list" aria-hidden="true">
+            <div class="my-course-skeleton-filters"><i></i><i></i><i></i></div>
+            <div class="my-course-skeleton-row">
+              <div class="my-course-skeleton-cover"></div>
+              <div class="my-course-skeleton-copy"><i></i><i></i><i></i></div>
+              <div class="my-course-skeleton-action"></div>
+            </div><div class="my-course-skeleton-row">
+              <div class="my-course-skeleton-cover"></div>
+              <div class="my-course-skeleton-copy"><i></i><i></i><i></i></div>
+              <div class="my-course-skeleton-action"></div>
+            </div><div class="my-course-skeleton-row">
+              <div class="my-course-skeleton-cover"></div>
+              <div class="my-course-skeleton-copy"><i></i><i></i><i></i></div>
+              <div class="my-course-skeleton-action"></div>
+            </div>
+            </div>
+          </div>
+          <div class="learning-list"></div>
+          <template id="enrolledCourseTemplate"><article class="learning-item" data-course-status="not-started">
+                <div class="course-art python-art" aria-hidden="true"><span>Py</span><i></i><b></b></div>
+                <div class="learning-info"><div class="learning-meta"><span class="course-tag lilac-tag">PROGRAMMING</span><span>Not started</span></div><h3></h3><div class="progress-row"><div class="progress-track" role="progressbar" aria-label=" progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><b>0%</b></div></div>
+                <a class="btn btn-outline btn-sm my-course-link" aria-label="Start ">Start course</a>
+              </article></template>
+          <p class="my-courses-empty" id="myCoursesEmpty" hidden>No completed courses yet.</p>
+        </section>
+        <footer class="dashboard-footer"><span>© 2026 AOTMS · <a href="index.html#about">Learn without limits</a></span></footer>
+      </main>
+    </div>
+  </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+  <script>PortalNavigation.mount();</script>
+</body>
+</html>

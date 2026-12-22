@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-session-pending data-progressive-session data-requires-student>
+<head>
+  <link rel="stylesheet" href="../css/session-loading.css?v=progressive-1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="../../shared/assets/logo-icon.png">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>Certificates | AOTMS</title>
+  <script src="../../shared/js/theme-init.js?v=stable-layout-20261218"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <link rel="stylesheet" href="../../shared/css/common.css?v=inline-actions-3">
+  <link rel="stylesheet" href="../../shared/css/dashboard.css?v=sidebar-hover-1">
+  <script src="../js/navigation.js?v=motion-scope-1" defer></script>
+  <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+  <script src="../js/dashboard.js?v=real-account-1" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../js/dashboard-search.js?v=nav-20261221" defer></script>
+  <link rel="stylesheet" href="../css/certificates.css?v=preview-cards-1">
+  <script src="../js/certificate-records.js?v=gallery-2" defer></script>
+  <script src="../js/certificates.js?v=inline-actions-2" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../../shared/js/portal-navigation.js?v=nav-20261221"></script>
+  <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
+  <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
+  <script src="../js/student-session.js?v=admin-student-preview-2" defer></script>
+  <script src="../../shared/js/course-api.js?v=admin-student-preview-2"></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script></head>
+<body class="dashboard-body">
+  <section class="student-session-loading" aria-labelledby="sessionLoadingTitle">
+    <img class="student-session-logo" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd." fetchpriority="high">
+    <h1 id="sessionLoadingTitle">Opening your learning space</h1>
+    <p role="status">Checking your session…</p>
+    <div class="student-session-skeleton" aria-hidden="true"></div>
+    <noscript><p>Enable JavaScript to sign in and use the student portal.</p></noscript>
+  </section>
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div class="student-shell" id="studentShell">
+    <div data-student-navigation="sidebar" data-current="certificates.html"></div>
+
+    <div class="student-main">
+      <div data-student-navigation="topbar" data-current="certificates.html" data-title="Certificates"></div>
+
+      <main class="dashboard-content certificate-library" id="view" tabindex="-1">
+        <div class="certificate-heading">
+          <div>
+            <p class="certificate-kicker">Achievements</p>
+            <h2>My certificates</h2>
+            <p>View, download, and share certificates for courses you’ve completed.</p>
+          </div>
+          <a class="text-link" href="verify.html">Public verification <span aria-hidden="true">→</span></a>
+        </div>
+        <dl class="certificate-summary">
+          <div><dt>Certificates earned</dt><dd id="certificateCount">—</dd></div>
+          <div><dt>Course types</dt><dd id="certificateTypes">—</dd></div>
+          <div><dt>Latest issued</dt><dd id="certificateLatest">—</dd></div>
+        </dl>
+        <form class="certificate-filters">
+          <label class="sr-only" for="certificateSearch">Search certificates by course or ID</label>
+          <input id="certificateSearch" type="search" placeholder="Search certificates by course or ID">
+          <label class="sr-only" for="certificateType">Filter by course type</label>
+          <select id="certificateType"><option value="">All course types</option></select>
+          <button class="btn btn-primary btn-sm filter-action" type="submit" disabled>Apply filters</button>
+        </form>
+        <div class="certificate-grid" id="certificateGrid"></div>
+        <p class="certificate-empty portal-loading-state" id="certificateEmpty">Loading certificates…</p><div class="portal-layout-skeleton" data-skeleton-kind="cards" aria-hidden="true"><div class="sk-cards"><div class="sk-panel"><div class="sk-cover"></div><i class="sk-bar" style="--sk-w:70%;--sk-h:18px"></i><i class="sk-bar" style="--sk-w:94%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:52%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:32%;--sk-h:23px"></i></div><div class="sk-panel"><div class="sk-cover"></div><i class="sk-bar" style="--sk-w:70%;--sk-h:18px"></i><i class="sk-bar" style="--sk-w:94%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:52%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:32%;--sk-h:23px"></i></div><div class="sk-panel"><div class="sk-cover"></div><i class="sk-bar" style="--sk-w:70%;--sk-h:18px"></i><i class="sk-bar" style="--sk-w:94%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:52%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:32%;--sk-h:23px"></i></div></div></div>
+        <p class="sr-only" id="certificateResults" role="status"></p>
+        <noscript><p>Enable JavaScript to view the certificate gallery.</p></noscript>
+      </main>
+    </div>
+  </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+  <dialog class="certificate-preview" id="certificatePreview" aria-labelledby="previewTitle">
+    <form method="dialog" class="certificate-preview-header">
+      <h2 id="previewTitle"></h2>
+      <button type="submit" class="icon-btn" aria-label="Close certificate preview" autofocus>×</button>
+    </form>
+    <img id="previewImage" width="1200" height="840" alt="" hidden>
+    <dl class="certificate-metadata">
+      <div><dt>Certificate ID</dt><dd id="previewId"></dd></div>
+      <div><dt>Issuer</dt><dd>AOTMS Global Pvt. Ltd.</dd></div>
+      <div><dt>Completed</dt><dd id="previewDate"></dd></div>
+    </dl>
+    <p id="certificateActionStatus" role="status"></p>
+    <div class="certificate-actions">
+      <details class="certificate-download" id="certificateDownload">
+        <summary class="btn btn-primary">Download <span aria-hidden="true">▾</span></summary>
+        <div class="certificate-download-formats" aria-label="Download format" role="group">
+          <button type="button" data-download-format="png">PNG</button>
+          <button type="button" data-download-format="pdf">PDF</button>
+        </div>
+      </details>
+      <a class="btn btn-outline" id="verifyIssuedCertificate" href="verify.html">Verify certificate</a>
+    </div>
+  </dialog>
+  <script>PortalNavigation.mount();</script>
+</body>
+</html>

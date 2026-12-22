@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../../shared/js/platform-info.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preload" as="image" type="image/avif" fetchpriority="high"
+    imagesrcset="../assets/landing/workstation-768.avif 768w, ../assets/landing/workstation-1536.avif 1536w"
+    imagesizes="(max-width: 900px) 98vw, (max-width: 1440px) 62vw, 912px">
+  <link rel="icon" type="image/png" href="../assets/landing/favicon.png">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>Learn without limits | AOTMS</title>
+  <script src="../../shared/js/theme-init.js?v=stable-layout-20261218"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <script>document.documentElement.classList.add('landing-loading');
+    try {
+      if (!['light', 'dark', 'system'].includes(localStorage.getItem('aotmsTheme'))) {
+        document.documentElement.dataset.themePreference = document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {
+      document.documentElement.dataset.themePreference = document.documentElement.dataset.theme = 'dark';
+    }
+  </script>
+  <link rel="preload" as="font" type="font/woff2" href="../assets/landing/inter.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../assets/landing/space-grotesk.woff2" crossorigin>
+  <link rel="stylesheet" href="../../shared/css/common-base.css?v=cursor-3">
+  <link rel="stylesheet" href="../css/index.css?v=hero-card-hover-1">
+  <link rel="stylesheet" href="../css/landing.css?v=theme-laptop-4">
+  <script src="../../shared/js/portal-navigation.js?v=nav-20261221" defer></script>
+  <script src="../../shared/js/course-api.js?v=admin-student-preview-2" defer></script>
+  <script src="../js/navigation.js?v=landing-6" defer></script>
+  <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+  <script src="../js/index.js?v=integration-1" defer></script>
+  <script src="../js/page-loader.js?v=motion-1" defer></script>
+  <script src="../../shared/js/course-authoring.js?v=inline-actions-2" defer></script>
+  <script src="../../shared/js/course-cards.js" defer></script>
+  <script src="../js/landing-courses.js?v=three-courses-1" defer></script>
+  <script src="../vendor/gsap-3.13.0/gsap.min.js" defer></script>
+  <script src="../vendor/gsap-3.13.0/ScrollTrigger.min.js" defer></script>
+  <script src="../js/landing-media.js?v=performance-1" defer></script>
+  <script src="../js/landing-motion.js?v=theme-laptop-4" defer></script>
+<script src="../js/classroom-prefetch.js?v=1" defer></script></head>
+<body class="landing">
+  <div class="site-loader is-dismissed" id="siteLoader" aria-hidden="true"><div class="site-loader-panel site-loader-panel-left"></div><div class="site-loader-panel site-loader-panel-right"></div><div class="site-loader-brand"><img class="loader-wordmark" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS"></div></div>
+
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div data-student-navigation="public" data-current="index.html"></div>
+  <main id="view">
+    <section class="opening">
+      <div class="wrap stage">
+        <div class="intro">
+          <p class="kicker">AOTMS Online Learning Platform</p>
+          <h1><span>Learn Without</span><br><span class="highlight">Limits.</span></h1>
+          <p class="lead">Discover new skills, master your potential, and turn knowledge into real-world achievements with AOTMS.</p>
+          <div class="actions">
+            <a class="action primary" href="#courses">Explore Courses <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a class="action" href="signup.html"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg> Start Learning</a>
+          </div>
+          <p class="signin">Already have an account? <a href="login.html">Log in</a></p>
+        </div>
+        <div class="product" aria-hidden="true">
+          <picture class="product-dark">
+            <source type="image/avif" srcset="../assets/landing/workstation-768.avif 768w, ../assets/landing/workstation-1536.avif 1536w"
+              sizes="(max-width: 900px) 98vw, (max-width: 1440px) 62vw, 912px">
+            <img src="../assets/landing/workstation.jpg" width="1536" height="1024" fetchpriority="high" alt="">
+          </picture>
+          <picture class="product-light">
+            <source type="image/webp" srcset="../assets/landing/workstation-light-768.webp 768w, ../assets/landing/workstation-light-1536.webp 1536w"
+              sizes="(max-width: 900px) 98vw, (max-width: 1440px) 62vw, 912px">
+            <img src="../assets/landing/workstation-light-1536.webp" width="1536" height="1024" loading="lazy" alt="">
+          </picture>
+          <div class="milestone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg> Lesson completed</div>
+        </div>
+        <a class="scroll-cue" href="#discover"><span></span> Scroll to explore</a>
+      </div>
+    </section>
+
+    <section class="chapter" id="discover">
+      <div class="wrap">
+        <p class="kicker">Featured courses</p>
+        <div class="heading-row">
+          <h2>Discover What You Can Become.</h2>
+          <a class="next" href="courses.html">All courses <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
+        <div class="shelf" data-featured-courses><div class="course-card-placeholder" aria-hidden="true"><span></span><span></span><span></span></div></div>
+        <p data-featured-status role="status">Loading courses…</p>
+        <button class="action" data-retry hidden>Try again</button>
+      </div>
+    </section>
+
+    <section class="chapter" id="about">
+      <div class="wrap duo">
+        <div>
+          <p class="kicker">Learn your way</p>
+          <h2>Learning That Moves With You.</h2>
+          <p class="lead">Pick up where you left off. Keep your notes and resources alongside each lesson, ready for the next time you sit down to learn.</p>
+        </div>
+        <div class="showcase lesson" role="group" aria-label="Illustrative AOTMS tour">
+          <div class="bar"><strong>Python essentials</strong><span>Sample learning journey</span></div>
+          <div class="film" aria-hidden="true">
+            <img width="1280" height="720" decoding="async" alt="" data-poster="../assets/landing/tour-poster.webp">
+            <noscript><img width="1280" height="720" loading="lazy" alt="" src="../assets/landing/tour-poster.webp"></noscript>
+            <video muted playsinline preload="none" disablepictureinpicture
+              data-mp4="../assets/landing/tour.mp4" data-small="../assets/landing/tour-small.mp4"
+              data-webm="../assets/landing/tour.webm" data-steps="../assets/landing/tour-steps.webp"></video>
+          </div>
+          <div class="tour-progress" aria-hidden="true"><i></i></div>
+          <div class="tour-caption">
+            <strong>Explore courses</strong><span>Course preview</span>
+          </div>
+          <p class="tour-description">In this example, a learner opens Python essentials and selects Working with lists after First steps and Variables. They watch the lesson, note that lists keep items in order, use the practice worksheet to total 70 minutes, then review progress and see a sample certificate.</p>
+        </div>
+      </div>
+      <div class="tour-distance" aria-hidden="true"></div>
+    </section>
+
+    <section class="chapter">
+      <div class="wrap duo reverse">
+        <div>
+          <p class="kicker">Practice and build</p>
+          <h2>Don't Just Learn. Build Something.</h2>
+          <p class="lead">Write code, check the output and use test results to find what needs another look.</p>
+          <a class="next" href="login.html?next=compiler" data-student-link="compiler.html">Log in to practise <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
+        <div class="showcase editor">
+          <div class="bar"><strong>Exercise.py</strong><span>Code demonstration</span></div>
+          <p>Return the total number of study minutes.</p>
+          <pre><code><span><em>def</em> <b>study_time</b>(sessions):</span>
+<span>    <em>return</em> <b>sum</b>(sessions)</span>
+
+<span>minutes = [<i>20</i>, <i>35</i>, <i>15</i>]</span>
+<span><b>print</b>(study_time(minutes))</span></code></pre>
+          <div class="console"><div>Terminal<code>$ python Exercise.py</code></div><div>Output<code>70</code></div></div>
+          <p class="passed">✓ &nbsp; 3 of 3 tests passed</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter">
+      <div class="wrap duo">
+        <div>
+          <p class="kicker">Track your growth</p>
+          <h2>Every Step Forward Matters.</h2>
+          <p class="lead">Review your assessment scores, see how often you practice and plan ahead for your next exam.</p>
+          <a class="next" href="login.html" data-student-link="dashboard.html">Log in to your dashboard <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
+        <div class="showcase insights">
+          <div class="bar"><strong>Learning overview</strong><span>Illustrative data</span></div>
+          <div class="metrics"><div><b>75%</b>Course progress</div><div><b>18/24</b>Lessons done</div><div><b>92%</b>Quiz average</div></div>
+          <div class="track"><i style="width:75%"></i></div>
+          <strong>Weekly activity · minutes</strong>
+          <div class="week"><div><i style="height:32px"></i>Mon</div><div><i style="height:56px"></i>Tue</div><div><i style="height:28px"></i>Wed</div><div><i style="height:72px"></i>Thu</div><div><i style="height:52px"></i>Fri</div><div><i style="height:86px"></i>Sat</div><div><i style="height:62px"></i>Sun</div></div>
+          <div class="notes"><strong>Next exam</strong><span>Python essentials · Friday</span><strong>Achievement</strong><span>7-day study streak</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter award">
+      <div class="wrap duo reverse">
+        <div>
+          <p class="kicker">Get certified</p>
+          <h2>Turn Your Effort Into Achievement.</h2>
+          <p class="lead">Meet your course requirements to earn a certificate. Anyone with its ID can check it online.</p>
+          <a class="next" href="verify.html">Verify a certificate <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
+        <div class="paper">
+          <strong>AOTMS</strong><small>Sample certificate</small>
+          <p>Certificate of Completion</p>
+          <span>Presented to</span>
+          <b>Alex Morgan</b>
+          <span>for completing Python essentials</span>
+          <svg viewBox="0 0 48 56" aria-label="Verification badge design" role="img"><path d="M14 35 9 53l12-6 3-8 4 8 11 6-5-18"/><circle cx="24" cy="22" r="19"/><circle cx="24" cy="22" r="15"/><path d="m17 22 5 5 10-11"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="courses">
+      <div class="wrap">
+        <p class="kicker">Explore courses</p>
+        <div class="heading-row">
+          <h2>Your Next Skill Starts Here.</h2>
+          <a class="next" href="courses.html">All courses <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
+        <div class="shelf" data-catalogue></div>
+        <p data-catalogue-status role="status">Loading courses…</p>
+        <button class="action" data-catalogue-retry hidden>Try again</button>
+      </div>
+    </section>
+
+    <section class="chapter closing">
+      <div class="wrap">
+        <h2>Your Next Chapter Starts Here.</h2>
+        <p class="lead">Start learning today. Build skills that take you further.</p>
+        <div class="actions">
+          <a class="action primary" href="courses.html">Explore Courses <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="action" href="signup.html">Create Your Account</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="AOTMS home"><span class="nav-brand-logo"><img class="brand-wordmark" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd."><span class="nav-brand-emblem" aria-hidden="true"></span></span></a>
+        <p>Practical, project-based courses with progress tracking, timed assessments and verifiable certificates.</p>
+      </div>
+      <nav class="footer-col" aria-labelledby="footer-explore">
+        <h2 id="footer-explore">Explore</h2>
+        <a href="courses.html">All courses</a>
+        <a href="verify.html">Verify a certificate</a>
+        <a href="#about">How it works</a>
+      </nav>
+      <nav class="footer-col" aria-labelledby="footer-account">
+        <h2 id="footer-account">Account</h2>
+        <a href="login.html">Log in</a>
+        <a href="signup.html">Create account</a>
+        <a href="mailto:support@aotms.in" data-platform-support>support@aotms.in</a>
+      </nav>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 AOTMS. Learning platform.</span>
+    </div>
+  </footer>
+</body>
+</html>

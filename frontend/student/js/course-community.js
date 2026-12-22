@@ -1,0 +1,427 @@
+function createCourseCommunity(courseId, enrolled, curriculum = [], supportUrl = '') {
+  const endpoint = 'courses/' + encodeURIComponent(courseId) + '/community';
+  let request;
+  let saving = false;
+
+  const make = (tag, text, className) => courseNode(tag, text || '', className || '');
+  const textDate = value => new Date(value).toLocaleDateString(undefined,
+    { day: 'numeric', month: 'short', year: 'numeric' });
+
+  function formattedText(text) {
+    const paragraph = make('p');
+    const pattern = /(!?\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|_([^_]+)_|`([^`]+)`)/g;
+    let last = 0;
+    for (const match of String(text || '').matchAll(pattern)) {
+      paragraph.append(document.createTextNode(text.slice(last, match.index)));
+      if (match[2]) {
+        const link = make('a', match[2]); link.href = match[3]; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        if (match[1].startsWith('!')) {
+          const img = make('img'); img.src = match[3]; img.alt = match[2]; img.loading = 'lazy';
+          img.style.maxWidth = '100%'; link.replaceChildren(img);
+        }
+        paragraph.append(link);
+      } else paragraph.append(make(match[4] ? 'strong' : match[5] ? 'em' : 'code', match[4] || match[5] || match[6]));
+      last = match.index + match[0].length;
+    }
+    paragraph.append(document.createTextNode(String(text || '').slice(last)));
+    paragraph.style.whiteSpace = 'pre-wrap';
+    return paragraph;
+  }
+  function entry(title, text, date) {
+    const item = make('section', '', 'lesson-community-entry');
+    item.append(make('h3', title), make('small', textDate(date)), formattedText(text));
+    return item;
+  }
+
+  function showQuestions(host, lessonId, announcement) {
+    const titles = new Map(curriculum.flatMap(module => module.lessons).map(lesson => [lesson.id, lesson.title]));
+    const selected = titles.has(lessonId) ? lessonId : '';
+    const compose = make('button', 'Ask a question', 'btn btn-primary');
+    compose.type = 'button';
+    const editor = make('section', '', 'question-composer');
+    editor.id = 'questionComposer';
+    editor.hidden = true;
+    compose.setAttribute('aria-controls', editor.id);
+    compose.setAttribute('aria-expanded', 'false');
+    const controls = make('form', '', 'lesson-question-filters');
+    controls.setAttribute('aria-label', 'Find questions');
+    const searchLabel = make('label', 'Search questions', 'question-search-label');
+    const search = make('input'); search.type = 'search'; search.maxLength = 120;
+    search.placeholder = 'Search questions'; searchLabel.append(search);
+    const find = make('button', '', 'question-search-submit');
+    find.type = 'submit'; find.setAttribute('aria-label', 'Search questions');
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('width', '20'); icon.setAttribute('height', '20');
+    icon.setAttribute('aria-hidden', 'true');
+    const stroke = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    stroke.setAttribute('d', 'M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13Zm5-1.5L21 21');
+    stroke.setAttribute('fill', 'none'); stroke.setAttribute('stroke', 'currentColor'); stroke.setAttribute('stroke-width', '2');
+    icon.append(stroke); find.append(icon);
+    const lessonLabel = make('label', 'Filters:');
+    const lessonFilter = make('select');
+    lessonFilter.append(new Option('All lessons', ''));
+    if (selected) lessonFilter.append(new Option('Current lesson', selected));
+    lessonLabel.append(lessonFilter);
+    const sortLabel = make('label', 'Sort by');
+    const sort = make('select');
+    sort.append(new Option('Recommended', 'recommended'), new Option('Most recent', 'recent'), new Option('Most helpful', 'helpful'));
+    sortLabel.append(sort);
+    const filters = make('details', '', 'question-filter-menu');
+    filters.append(make('summary', 'Filter questions'));
+    const checks = {};
+    const menu = make('div', '', 'question-filter-options');
+    for (const [key, label] of [['following', 'Questions I’m following'], ['mine', 'Questions I asked'], ['unanswered', 'Questions without responses']]) {
+      const line = make('label'); const input = make('input'); input.type = 'checkbox';
+      line.append(input, label); menu.append(line); checks[key] = input;
+    }
+    filters.append(menu);
+    controls.append(searchLabel, find, lessonLabel, sortLabel, filters);
+    const count = make('h3', 'Questions');
+    const status = make('p'); status.setAttribute('role', 'status');
+    const list = make('div', '', 'lesson-question-list');
+    host.classList.add('question-reference-layout');
+    const questionListView = make('div', '', 'question-list-view');
+    questionListView.append(controls, count, status, list, compose);
+    const heading = host.querySelector(':scope > h2');
+    const backHeader = make('button', 'Back', 'btn btn-outline question-back-header');
+    backHeader.type = 'button'; backHeader.hidden = true;
+    host.append(backHeader, questionListView, editor);
+    let offset = 0, generation = 0;
+    const close = () => {
+      backHeader.onclick = close; editor.hidden = true; questionListView.hidden = false; backHeader.hidden = true; if (heading) heading.hidden = false; compose.setAttribute('aria-expanded', 'false'); compose.focus();
+    };
+    backHeader.onclick = close;
+    function chooseType() {
+      editor.classList.remove('question-support-step');
+      backHeader.onclick = close;
+      editor.replaceChildren();
+      const choices = make('fieldset', '', 'question-type-choices');
+      choices.append(make('legend', 'My question relates to'));
+      const next = make('button', 'Continue', 'btn btn-primary'); next.type = 'button'; next.disabled = true;
+      let choice = '';
+      for (const [value, title, help] of [
+        ['content', 'Course content', 'This might include comments, questions, tips, or projects to share.'],
+        ['help', 'Something else', 'This might include questions about certificates, audio and video troubleshooting, or download issues.']
+      ]) {
+        const label = make('label', '', 'question-type-choice');
+        const radio = make('input'); radio.type = 'radio'; radio.name = 'questionType'; radio.value = value;
+        radio.addEventListener('change', () => { choice = value; next.disabled = false; });
+        const copy = make('span'); copy.append(make('strong', title), make('small', help));
+        label.append(radio, copy); choices.append(label);
+      }
+      const cancel = make('button', 'Cancel', 'btn btn-outline'); cancel.type = 'button'; cancel.onclick = close;
+      next.onclick = () => choice === 'content' ? writeQuestion('content') : chooseSupport();
+      editor.append(choices, next);
+    }
+    function chooseSupport() {
+      editor.classList.add('question-support-step');
+      editor.replaceChildren(make('p', 'My question relates to something outside of course content.', 'question-support-intro'));
+      const choices = make('fieldset', '', 'question-type-choices');
+      choices.append(make('legend', 'Is it one of the following?'));
+      const next = make('button', 'Continue', 'btn btn-primary'); next.type = 'button'; next.disabled = true;
+      let topic = '';
+      for (const [value, title] of [
+        ['certificates', 'Certificates and accreditation'],
+        ['media', 'Audio and video troubleshooting'],
+        ['downloads', 'Downloading resources'],
+        ['other', 'It’s something else']
+      ]) {
+        const label = make('label', '', 'question-type-choice');
+        const radio = make('input'); radio.type = 'radio'; radio.name = 'supportTopic'; radio.value = value;
+        radio.onchange = () => { topic = value; next.disabled = false; };
+        label.append(radio, make('strong', title)); choices.append(label);
+      }
+      next.onclick = () => { if (topic) writeQuestion('support', topic); };
+      backHeader.onclick = chooseType;
+      editor.append(choices, next);
+    }
+    function writeQuestion(category, supportTopic = null) {
+      editor.classList.remove('question-support-step');
+      backHeader.onclick = category === "support" ? chooseSupport : chooseType;
+      editor.replaceChildren();
+      const form = make('form', '', 'lesson-community-form question-publish-form');
+      const titleLabel = make('label', 'Title or summary');
+      const titleWrap = make('span', '', 'question-title-wrap');
+      const title = make('input'); title.required = true; title.maxLength = 160; title.placeholder = category === 'support' ? 'Summarize your issue' : 'Summarize your question';
+      const counter = make('span', '160', 'question-title-count'); counter.setAttribute('aria-hidden', 'true');
+      title.oninput = () => { counter.textContent = String(160 - title.value.length); };
+      titleWrap.append(title, counter); titleLabel.append(titleWrap);
+      const detailsLabel = make('label', 'Details (optional)');
+      const body = make('textarea'); body.maxLength = 1000; body.rows = 4;
+      body.placeholder = category === 'support' ? 'Describe your issue and what you have tried...' : "e.g. At 05:28, I didn't understand this part, here is a screenshot of what I tried...";
+      const detailBox = make('div', '', 'question-detail-box');
+      const toolbar = make('div', '', 'question-format-toolbar'); toolbar.setAttribute('role', 'toolbar'); toolbar.setAttribute('aria-label', 'Format details');
+      const formats = [
+        ['Bold', 'B', '**', '**'], ['Italic', 'I', '_', '_'],
+        ['Link', '↗', '[', '](https://example.com)'], ['Image link', '▧', '![', '](https://example.com/image.png)'],
+        ['Code', '‹›', '`', '`'], ['Quote', '❞', '> ', '']
+      ];
+      for (const [label, symbol, prefix, suffix] of formats) {
+        const button = make('button', symbol); button.type = 'button'; button.title = label; button.setAttribute('aria-label', label);
+        button.onclick = () => {
+          const start = body.selectionStart, end = body.selectionEnd;
+          const selectedText = body.value.slice(start, end) || (label === 'Link' ? 'link text' : label === 'Image link' ? 'image description' : 'text');
+          const insert = prefix + selectedText + suffix;
+          if (body.value.length - (end - start) + insert.length > body.maxLength) return;
+          body.setRangeText(insert, start, end, 'end'); body.focus();
+        };
+        toolbar.append(button);
+      }
+      detailBox.append(toolbar, body);
+      detailsLabel.append(detailBox);
+      const submit = make('button', 'Publish', 'btn btn-primary'); submit.type = 'submit';
+      const message = make('p'); message.setAttribute('role', 'status');
+      if (category === "support") form.append(make("p", "Private support · Only you and administrators can see this question. Only administrators can reply."));
+      form.append(titleLabel, detailsLabel, submit, message);
+      editor.append(form); title.focus();
+      form.onsubmit = async event => {
+        event.preventDefault(); if (submit.disabled) return;
+        if (!title.value.trim()) { message.textContent = 'Enter a title.'; title.focus(); return; }
+        submit.disabled = true; message.textContent = 'Posting…';
+        try {
+          await courseApi.request(endpoint + '/questions', { signedIn: true, method: 'POST',
+            body: { category, supportTopic, title: title.value.trim(), question: body.value.trim() || title.value.trim(), lessonId: selected || null,
+              videoSeconds: null } });
+          request = undefined; search.value = lessonFilter.value = ''; Object.values(checks).forEach(c => c.checked = false);
+          offset = 0; close(); load('Question posted.');
+        } catch (error) { message.textContent = error.message || 'Could not post your question.'; }
+        finally { submit.disabled = false; }
+      };
+    }
+    compose.onclick = () => {
+      if (!editor.hidden) { close(); return; }
+      backHeader.onclick = close; chooseType(); questionListView.hidden = true; backHeader.hidden = false; if (heading) heading.hidden = true; editor.hidden = false; compose.setAttribute('aria-expanded', 'true');
+      editor.querySelector('input')?.focus();
+    };
+    function refresh(event) { event.preventDefault(); offset = 0; load(); }
+    controls.addEventListener('submit', refresh);
+    for (const field of [lessonFilter, sort, ...Object.values(checks)]) field.addEventListener('change', refresh);
+    async function load(message = '') {
+      const current = ++generation; status.textContent = 'Loading questions…';
+      const query = new URLSearchParams({ search: search.value, lesson: lessonFilter.value, sort: sort.value,
+        unanswered: String(checks.unanswered.checked), mine: String(checks.mine.checked),
+        following: String(checks.following.checked), offset: String(offset) });
+      try {
+        const result = await courseApi.request(endpoint + '/questions?' + query, { signedIn: true });
+        if (current !== generation || !host.isConnected) return;
+        count.textContent = 'Questions (' + result.total.toLocaleString() + ')'; status.textContent = message;
+        list.replaceChildren();
+        if (!result.questions.length) { count.textContent = 'No results'; list.append(make('p', 'Try searching different keywords or adjusting your filters')); }
+        for (const question of result.questions) {
+          const card = entry(question.title || question.question, question.title ? question.question : '', question.createdAt);
+          if (question.category === 'support') card.append(make('small', 'Private · Administrator support' + (question.supportTopic ? ' · ' + ({certificates:'Certificates', media:'Audio and video', downloads:'Downloads', other:'Other issue'}[question.supportTopic] || '') : '')));
+          if (question.author) card.append(make('small', 'Asked by ' + question.author));
+          if (question.lessonId && titles.has(question.lessonId)) card.append(make('p', titles.get(question.lessonId)));
+          if (question.videoSeconds != null) card.append(make('small', 'Video time ' + Math.floor(question.videoSeconds / 60) + ':' + String(question.videoSeconds % 60).padStart(2, '0')));
+          const actions = make('div', '', 'lesson-question-actions');
+          const vote = make('button', 'Helpful · ' + question.votes, 'btn btn-outline'); vote.type = 'button';
+          vote.setAttribute('aria-pressed', String(question.voted));
+          vote.onclick = async () => {
+            vote.disabled = true;
+            try {
+              const data = await courseApi.request(endpoint + '/questions/' + question.id + '/vote',
+                { signedIn: true, method: 'PUT', body: { helpful: vote.getAttribute('aria-pressed') !== 'true' } });
+              vote.textContent = 'Helpful · ' + data.votes; vote.setAttribute('aria-pressed', String(data.voted));
+            } catch (error) { status.textContent = error.message; } finally { vote.disabled = false; }
+          };
+          const follow = make('button', question.following ? 'Following' : 'Follow', 'btn btn-outline'); follow.type = 'button';
+          follow.setAttribute('aria-pressed', String(question.following));
+          follow.onclick = async () => {
+            follow.disabled = true;
+            try {
+              const data = await courseApi.request(endpoint + '/questions/' + question.id + '/follow',
+                { signedIn: true, method: 'PUT', body: { helpful: follow.getAttribute('aria-pressed') !== 'true' } });
+              follow.textContent = data.following ? 'Following' : 'Follow'; follow.setAttribute('aria-pressed', String(data.following));
+            } catch (error) { status.textContent = error.message; } finally { follow.disabled = false; }
+          };
+          const discussion = make('a', 'Discussion · ' + question.replies + ' replies', 'btn btn-outline');
+          discussion.href = 'course-discussion.html?' + new URLSearchParams({ course: courseId, question: question.id });
+          actions.append(vote, follow, discussion);
+          if (enrolled) actions.append(communityReportButton(courseId, 'question', question.id));
+          card.append(actions); list.append(card);
+        }
+        for (const [label, step, enabled] of [['Previous questions', -20, offset > 0], ['Next questions', 20, offset + 20 < result.total]]) {
+          if (!enabled) continue;
+          const button = make('button', label, 'btn btn-outline'); button.type = 'button';
+          button.onclick = () => { offset += step; load(); }; list.append(button);
+        }
+      } catch (error) { if (current === generation) status.textContent = error.message || 'Could not load questions.'; }
+    }
+    load(announcement);
+  }
+
+  function showReviews(host, room) {
+    const { count, average, breakdown } = room.ratingSummary;
+    const feedback = make('div', '', 'course-review-summary');
+    const total = make('div', '', 'course-review-average');
+    total.append(make('strong', count ? average.toFixed(1) : '—'),
+      make('span', count + (count === 1 ? ' course review' : ' course reviews')));
+    feedback.append(total);
+    const bars = make('div', '', 'course-review-bars');
+    for (let rating = 5; rating >= 1; rating--) {
+      const row = make('div');
+      const percent = count ? Math.round((breakdown[rating] || 0) / count * 100) : 0;
+      const bar = make('meter');
+      bar.max = 100;
+      bar.value = percent;
+      bar.setAttribute('aria-label', 'Share of ' + rating + '-star reviews');
+      row.append(make('span', rating + ' ★'), bar, make('span', percent + '%'));
+      bars.append(row);
+    }
+    feedback.append(bars);
+    const write = make('button', room.ownReview ? 'Edit your review' : 'Write a review', 'btn btn-primary');
+    write.type = 'button';
+    write.setAttribute('aria-expanded', 'false');
+    write.setAttribute('aria-controls', 'courseReviewEditor');
+    const editor = make('div');
+    editor.id = 'courseReviewEditor';
+    editor.hidden = true;
+    form(editor, { label: 'Your course review', fieldLabel: 'Your review', fieldName: 'body',
+      limit: 1500, value: room.ownReview?.body, rating: room.ownReview?.rating || '',
+      submit: 'Save review', path: '/review', method: 'PUT',
+      onSaved: () => display(host, 'Course Reviews', 'Review saved.') });
+    write.addEventListener('click', () => {
+      editor.hidden = !editor.hidden;
+      write.setAttribute('aria-expanded', String(!editor.hidden));
+      if (!editor.hidden) editor.querySelector('select').focus();
+    });
+
+    const controls = make('div', '', 'course-review-filters');
+    const searchLabel = make('label', 'Search reviews');
+    const search = make('input');
+    search.type = 'search';
+    searchLabel.append(search);
+    const filterLabel = make('label', 'Filter ratings');
+    const filter = make('select');
+    filter.append(new Option('All ratings', ''));
+    for (let rating = 5; rating >= 1; rating--) filter.append(new Option(rating + ' out of 5', rating));
+    filterLabel.append(filter);
+    controls.append(searchLabel, filterLabel);
+    const list = make('div');
+    function filterReviews() {
+      const term = search.value.trim().toLowerCase();
+      const matches = room.reviews.filter(item =>
+        (!filter.value || item.rating === Number(filter.value)) && item.body.toLowerCase().includes(term));
+      list.replaceChildren(...matches.map(item => {const card=entry('★'.repeat(item.rating)+' · '+item.rating+' out of 5',item.body,item.updatedAt);if(enrolled&&item.id)card.append(communityReportButton(courseId,'review',item.id));return card;}));
+      if (!matches.length) list.append(make('p', room.reviews.length ? 'No recent reviews match your filters.' : 'No reviews yet.'));
+    }
+    search.addEventListener('input', filterReviews);
+    filter.addEventListener('change', filterReviews);
+    filterReviews();
+    host.append(feedback, write, editor, make('h3', 'Recent reviews', 'course-review-list-heading'), controls, list);
+  }
+
+  function form(host, { label, fieldLabel, fieldName, limit, value = '', rating, submit, path, method,
+    extra = {}, onSaved }) {
+    const form = make('form', '', 'lesson-community-form');
+    form.setAttribute('aria-label', label);
+    if (rating !== undefined) {
+      const ratingLabel = make('label', 'Rating');
+      const select = make('select');
+      select.name = 'rating';
+      select.required = true;
+      select.append(new Option('Choose a rating', ''));
+      for (let score = 5; score >= 1; score--) select.append(new Option(score + ' out of 5', score));
+      select.value = rating || '';
+      ratingLabel.append(select);
+      form.append(ratingLabel);
+    }
+    const labelText = make('label', fieldLabel);
+    const field = make('textarea');
+    field.name = fieldName;
+    field.required = true;
+    field.maxLength = limit;
+    field.rows = 3;
+    field.value = value;
+    labelText.append(field);
+    const button = make('button', submit, 'btn btn-primary');
+    const status = make('p');
+    status.setAttribute('role', 'status');
+    form.append(labelText, button, status);
+    host.append(form);
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (saving) return;
+      const body = { ...extra, ...Object.fromEntries(new FormData(form)) };
+      body[fieldName] = body[fieldName].trim();
+      if (!body[fieldName]) {
+        status.textContent = 'Enter some text before saving.';
+        field.focus();
+        return;
+      }
+      if (rating !== undefined) body.rating = Number(body.rating);
+      saving = button.disabled = true;
+      status.textContent = '';
+      button.setAttribute('aria-busy', 'true');
+      try {
+        await courseApi.request(endpoint + path, { method, body, signedIn: true });
+        request = undefined;
+        if (host.isConnected) onSaved();
+      } catch (error) {
+        status.textContent = error.message || 'Could not save. Try again.';
+      } finally {
+        button.removeAttribute('aria-busy');
+        saving = button.disabled = false;
+      }
+    });
+  }
+
+  async function display(host, name, message = '', lessonId) {
+    host.replaceChildren();
+    const heading = make('h2', name);
+    heading.tabIndex = -1;
+    if (name !== 'Q&A') host.append(heading);
+    if (name === 'Learning Tools') {
+      const links = make('ul', '', 'lesson-community-links');
+      for (const [title, href, description] of [
+        ['Study Plan', 'study-planner.html', 'Plan lesson, practice, and review sessions.'],
+        ['My Results', 'my-results.html', 'See your assessment results.'],
+        ['Certificates', 'certificates.html', 'View your earned certificates.']
+      ]) {
+        const item = make('li');
+        const link = make('a', title);
+        link.href = href;
+        item.append(link, make('p', description));
+        links.append(item);
+      }
+      host.append(links);
+      return;
+    }
+    if (!enrolled) {
+      host.append(make('p', 'Enroll in this course to access this section.'));
+      return;
+    }
+    if (name === 'Q&A') {
+      showQuestions(host, lessonId, message);
+      return;
+    }
+    const status = make('p', 'Loading…');
+    status.setAttribute('role', 'status');
+    host.append(status);
+    try {
+      request ??= courseApi.request(endpoint, { signedIn: true }).catch(error => {
+        request = undefined;
+        throw error;
+      });
+      const room = await request;
+      if (!host.isConnected || !host.contains(status)) return;
+      status.textContent = message;
+      if (message) heading.focus();
+      if (name === 'Announcements') {
+        if (!room.announcements.length) host.append(make('p', 'No announcements have been posted.'));
+        for (const item of room.announcements) host.append(entry(item.title, item.body, item.createdAt));
+      } else {
+        showReviews(host, room);
+      }
+    } catch (error) {
+      status.textContent = error.message || 'Could not load this section.';
+      const retry = make('button', 'Try again', 'btn btn-outline');
+      retry.type = 'button';
+      retry.addEventListener('click', () => display(host, name));
+      status.after(retry);
+    }
+  }
+
+  return display;
+}

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-session-pending data-progressive-session data-requires-student>
+<head>
+  <link rel="stylesheet" href="../css/session-loading.css?v=progressive-1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="../../shared/assets/logo-icon.png">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>Settings | AOTMS</title>
+  <script src="../../shared/js/theme-init.js?v=stable-layout-20261218"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <link rel="stylesheet" href="../../shared/css/common.css?v=inline-actions-3">
+  <link rel="stylesheet" href="../../shared/css/dashboard.css?v=sidebar-hover-1">
+  <script src="../js/navigation.js?v=motion-scope-1" defer></script>
+  <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+  <script src="../js/dashboard.js?v=real-account-1" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../js/dashboard-search.js?v=nav-20261221" defer></script>
+  <link rel="stylesheet" href="../css/settings.css?v=profile-colors-1">
+  <script src="../js/password-visibility.js" defer></script>
+  <script src="../js/settings.js?v=inline-actions-3" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../../shared/js/portal-navigation.js?v=nav-20261221"></script>
+  <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
+  <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
+  <script src="../js/student-session.js?v=admin-student-preview-2" defer></script>
+  <script src="../../shared/js/course-api.js?v=admin-student-preview-2"></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script></head>
+<body class="dashboard-body">
+  <section class="student-session-loading" aria-labelledby="sessionLoadingTitle">
+    <img class="student-session-logo" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd." fetchpriority="high">
+    <h1 id="sessionLoadingTitle">Opening your learning space</h1>
+    <p role="status">Checking your session…</p>
+    <div class="student-session-skeleton" aria-hidden="true"></div>
+    <noscript><p>Enable JavaScript to sign in and use the student portal.</p></noscript>
+  </section>
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div class="student-shell" id="studentShell">
+    <div data-student-navigation="sidebar" data-current="settings.html"></div>
+
+    <div class="student-main">
+      <div data-student-navigation="topbar" data-current="settings.html" data-title="Settings"></div>
+
+      <main class="dashboard-content settings-content" id="view" tabindex="-1">
+        <div class="settings-layout">
+          <header class="settings-intro">
+            <p class="settings-kicker">Account</p>
+            <h2>Account settings</h2>
+            <p>Manage your profile, appearance and security.</p>
+          </header>
+          <div class="settings-grid">
+            <nav class="settings-nav" aria-label="Account settings">
+              <button type="button" data-settings-section="profile" aria-current="true" aria-controls="settings-profile">Profile</button>
+              <button type="button" data-settings-section="appearance" aria-controls="settings-appearance">Appearance</button>
+              <button type="button" data-settings-section="security" aria-controls="settings-security">Security</button>
+            </nav>
+            <div class="settings-section settings-profile" id="settings-profile">
+              <section class="panel settings-card" aria-labelledby="photoTitle">
+                <header class="settings-card-heading">
+                  <div><h2 id="photoTitle">Profile photo</h2><p>Shown on your profile and sidebar.</p></div>
+                </header>
+                <form id="photoForm">
+                  <div class="settings-field-row"><div><strong>Current photo</strong><p id="photoHint" class="settings-hint">JPG, PNG, or WebP, up to 1 MB.</p></div><div class="settings-photo-row">
+                  <div class="settings-avatar">
+                    <img id="photoPreview" alt="Profile photo preview" hidden>
+                    <span id="photoInitial" aria-hidden="true">S</span>
+                  </div>
+                  <div>
+                    <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                    <button class="btn btn-outline btn-sm" id="uploadPhoto" type="button" aria-describedby="photoHint">Upload image</button>
+                  </div>
+                </div>
+                </div><div class="settings-save-bar"><button class="btn btn-primary btn-sm" id="savePhoto" disabled>Save changes</button>
+                  <p class="settings-feedback" id="photoFeedback" role="status"></p></div>
+                </form>
+              </section>
+            <section class="panel settings-card" aria-labelledby="personalTitle">
+              <header class="settings-card-heading">
+                <div><h2 id="personalTitle">Personal information</h2><p>Your name and contact details.</p></div>
+              </header>
+              <form id="personalForm">
+                  <div class="form-field"><div><label for="fullName">Full name</label><small id="nameHint">As shown on certificates.</small></div><input id="fullName" aria-describedby="nameHint personalFeedback" name="fullName" autocomplete="name" placeholder="e.g. Maya Patel" required maxlength="100"></div>
+                  <div class="form-field"><div><label for="emailAddress">Email address</label><small id="emailHint">Used for login and notices.</small></div><input id="emailAddress" aria-describedby="emailHint" name="email" readonly type="email" autocomplete="email" placeholder="maya.patel@example.com" required maxlength="254"></div>
+                  <div class="form-field"><div><label for="mobileNumber">Mobile number</label><small id="mobileHint">Saved as your contact number.</small></div><input id="mobileNumber" name="mobile" type="tel" autocomplete="tel" placeholder="+91 00000 00000" maxlength="25" aria-describedby="mobileHint personalFeedback"></div>
+                  <div class="settings-save-bar"><button class="btn btn-primary btn-sm" type="submit" disabled>Save changes</button>
+                  <p class="settings-feedback" id="personalFeedback" role="status"></p></div>
+                </form>
+            </section>
+
+            </div>
+            <div class="settings-section" id="settings-appearance" hidden>
+              <section class="panel settings-card settings-appearance" aria-labelledby="appearanceTitle">
+                <header class="settings-card-heading">
+                  <span class="settings-section-icon appearance-icon" aria-hidden="true">◐</span>
+                  <div><h2 id="appearanceTitle">Appearance</h2><p>Choose how AOTMS looks</p></div>
+                </header>
+                <div class="form-field">
+                  <label for="themePreference">Theme</label>
+                  <select id="themePreference"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System Default</option></select>
+                </div>
+                <p class="settings-feedback" id="themeFeedback" role="status"></p>
+              </section>
+            </div>
+            <div class="settings-section" id="settings-security" hidden>
+          <section class="panel settings-card" aria-labelledby="passwordTitle">
+            <header class="settings-card-heading">
+              <span class="settings-section-icon password-icon" aria-hidden="true">✦</span>
+              <div><h2 id="passwordTitle">Change password</h2><p>Keep your account secure</p></div>
+            </header>
+            <div class="settings-actions">
+              <a class="btn btn-primary btn-sm" href="login.html?recover=1">Request a password reset link</a>
+            </div>
+          </section>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+  <dialog class="settings-dialog" id="unsavedDialog" aria-labelledby="unsavedTitle" aria-describedby="unsavedDescription">
+    <h2 id="unsavedTitle">Unsaved changes</h2>
+    <p id="unsavedDescription">You haven’t saved your changes in Settings. If you leave this page, those changes will be lost.</p>
+    <form class="settings-actions" method="dialog">
+      <button class="btn btn-outline btn-sm" value="stay" autofocus>Stay on page</button>
+      <button class="btn btn-danger btn-sm" value="leave">Leave without saving</button>
+    </form>
+  </dialog>
+
+  <script>PortalNavigation.mount();</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-page="categories">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Categories | AOTMS Admin</title>  <link rel="icon" type="image/png" href="/shared/assets/logo-icon.png">
+  <script src="/shared/js/theme-init.js?v=stable-layout-20261218"></script>
+  <link rel="stylesheet" href="/shared/css/common.css?v=inline-actions-3">
+  <link rel="stylesheet" href="/shared/css/dashboard.css?v=search-focus-1">
+  <link rel="stylesheet" href="/admin/css/portal.css?v=category-index-5">
+  <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
+  <script defer src="/shared/js/portal-navigation.js?v=admin-primary-1"></script>
+  <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
+  <script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="/student/js/auth-client.js"></script><script defer src="/admin/js/authoring.js?v=inline-actions-4"></script><link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script></head>
+<body class="dashboard-body rebuilt-admin">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="student-shell" id="studentShell" data-rebuilt-admin-shell="categories">
+  <div data-rebuilt-admin-sidebar></div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close admin menu" hidden></button>
+  <div class="student-main">
+    <div data-rebuilt-admin-topbar data-title="Categories"></div>
+    <main class="dashboard-content admin-content categories-page" id="main">
+<header class="courses-heading"><div><h1>Categories</h1><p>Organise courses by subject and control the order learners see in Browse Courses.</p></div><div class="category-heading-actions"><button id="category-refresh" type="button">Refresh</button><button id="new-category" type="button" class="primary"><span aria-hidden="true">＋</span> New category</button></div></header>
+<div class="commerce-searchbar"><label class="course-search"><span aria-hidden="true">⌕</span><input type="search" id="category-search" aria-label="Search categories" placeholder="Search categories" maxlength="100"></label><span id="category-result-count" aria-live="polite"></span></div>
+<p id="status" class="course-list-message portal-loading-state" role="status">Loading categories…</p><div class="portal-layout-skeleton" data-skeleton-kind="category" aria-hidden="true"><div class="sk-table sk-category"><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:25px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:25px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:25px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:25px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:25px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div></div></div>
+<div id="category-empty" class="category-empty" hidden><h2 id="category-empty-title">No categories yet</h2><p id="category-empty-copy">Create a category to group your courses and help learners find them.</p><button id="category-empty-create" class="primary" type="button">New category</button></div><div id="listing" class="category-list" hidden><div class="category-list-header" aria-hidden="true"><span>Category</span><span>Courses</span><span>Actions</span></div><div id="rows" role="list" aria-label="Categories in catalog order"></div></div>
+<dialog id="category-dialog" class="moderation-sheet category-sheet" aria-labelledby="dialog-title"><form id="category-form" class="category-sheet-form"><header class="moderation-sheet-header"><div><h2 id="dialog-title">New category</h2><p>Group courses by subject for the course catalogue.</p></div><button type="button" id="cancel-category" aria-label="Close category editor">×</button></header><div class="moderation-sheet-body"><section class="mod-detail-section category-form-fields"><label>Name<input name="name" maxlength="100" required placeholder="e.g. Programming"></label><label>Address<input name="slug" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" required placeholder="programming"><small>Generated from the name. You can change it before saving.</small></label><label><span>Description <small class="muted">Optional</small></span><textarea name="description" maxlength="300" rows="4" placeholder="Describe the courses in this category"></textarea></label></section><p id="dialog-status" role="status"></p></div><footer class="moderation-sheet-footer category-form-footer"><button type="button" id="cancel-category-footer">Cancel</button><button class="primary" type="submit">Save category</button></footer></form></dialog>
+<dialog id="remove-dialog" class="category-confirm" aria-labelledby="remove-title"><form id="remove-form" class="editor"><h2 id="remove-title">Remove category?</h2><p id="remove-description">This removes the category from all courses. Courses and learner progress are preserved.</p><p id="remove-status" role="status"></p><div class="toolbar"><button id="cancel-remove" type="button">Cancel</button><button class="danger" type="submit">Remove category</button></div></form></dialog>
+</main></div></div></body></html>

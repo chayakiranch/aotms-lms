@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-session-pending data-progressive-session data-requires-student>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course discussion | AOTMS</title>
+  <link rel="stylesheet" href="../css/session-loading.css?v=progressive-1">
+  <script src="../../shared/js/theme-init.js?v=stable-layout-20261218"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <link rel="stylesheet" href="../../shared/css/common.css?v=inline-actions-3">
+  <link rel="stylesheet" href="../../shared/css/dashboard.css?v=sidebar-hover-1">
+  <link rel="stylesheet" href="../../shared/css/course-learning-shared.css?v=discussion-1">
+  <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
+  <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
+  <script src="../js/student-session.js?v=admin-student-preview-2" defer></script>
+  <script src="../js/navigation.js" defer></script>
+  <script src="../js/dashboard.js?v=real-account-1" defer></script>
+  <script src="../js/dashboard-search.js?v=nav-20261221" defer></script>
+  <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+  <script src="../js/community-report.js?v=inline-actions-2"></script><link rel="stylesheet" href="../css/community-report.css?v=1">
+<script src="../js/course-discussion.js?v=support-1" defer></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script></head>
+<body class="dashboard-body">
+  <section class="student-session-loading" aria-labelledby="sessionLoadingTitle">
+    <img class="student-session-logo" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd.">
+    <h1 id="sessionLoadingTitle">Opening your learning space</h1>
+    <p role="status">Checking your session…</p>
+    <div class="student-session-skeleton" aria-hidden="true"></div>
+  </section>
+  <a class="skip-link" href="#view">Skip to discussion</a>
+  <div class="student-shell" id="studentShell">
+    <div data-student-navigation="sidebar" data-current="course-discussion.html"></div>
+    <div class="student-main">
+      <div data-student-navigation="topbar" data-current="course-discussion.html" data-title="Course discussion"></div>
+      <main class="dashboard-content" id="view">
+        <section class="panel course-discussion" aria-labelledby="threadHeading">
+          <a class="text-link" id="threadBack" href="my-courses.html">Back to course questions</a>
+          <h1 id="threadHeading">Course discussion</h1>
+          <p id="threadQuestion"></p>
+          <ol id="threadReplies" aria-label="Replies"></ol>
+          <button class="btn btn-outline" id="threadMore" type="button" hidden>Load more replies</button>
+          <form class="lesson-community-form" id="threadReplyForm" hidden>
+            <label for="threadReply">Your reply<textarea id="threadReply" rows="4" maxlength="2000" required></textarea></label>
+            <button class="btn btn-primary" type="submit">Post reply</button>
+          </form>
+          <p class="portal-loading-state" id="threadStatus" role="status" tabindex="-1">Loading discussion…</p><div class="portal-layout-skeleton" data-skeleton-kind="audit" aria-hidden="true"><div class="sk-table sk-audit"><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:24px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:12px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:24px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:12px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:24px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:12px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:24px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:12px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:24px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:12px"></i></span></div></div></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+  <script src="../../shared/js/portal-navigation.js?v=nav-20261221"></script>
+  <script src="../../shared/js/course-api.js?v=admin-student-preview-2"></script>
+  <script>PortalNavigation.mount();</script>
+</body>
+</html>

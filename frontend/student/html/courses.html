@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../../shared/js/platform-info.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="../../shared/assets/logo-icon.png">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>All courses | AOTMS</title>
+  <script src="../../shared/js/theme-init.js?v=stable-layout-20261218"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <link rel="stylesheet" href="../../shared/css/common.css?v=inline-actions-3">
+  <link rel="stylesheet" href="../css/index.css?v=transparent-footer-logo">
+  <link rel="stylesheet" href="../../shared/css/courses.css?v=catalogue-heading-1">
+  <link rel="stylesheet" href="../../shared/css/dashboard.css?v=sidebar-hover-1">
+  <script src="../js/dashboard.js?v=real-account-1" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../js/dashboard-search.js?v=nav-20261221" defer></script>
+  <script src="../js/navigation.js?v=motion-scope-1" defer></script>
+  <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+  <script src="../../shared/js/course-cards.js?v=catalogue-image-1" defer></script>
+  <script src="../../shared/js/course-authoring.js?v=inline-actions-2" defer></script>
+  <script src="../js/courses.js?v=category-link-1" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../../shared/js/portal-navigation.js?v=nav-20261221"></script>
+  <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
+  <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
+  <script src="../js/student-session.js?v=admin-student-preview-2" defer></script>
+  <script src="../../shared/js/course-api.js?v=admin-student-preview-2"></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script></head>
+<body>
+
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div data-student-navigation="public" data-current="courses.html"></div>
+  <main class="catalogue" id="view">
+    <h1>All courses</h1>
+    <section class="catalogue-heading"><h2>Find your next course</h2><p>Explore the catalogue and find a course that fits your goals.</p></section>
+    <form class="catalogue-filters" aria-label="Course filters" role="search">
+      <input name="search" type="search" placeholder="Search courses" aria-label="Search courses">
+      <button type="button" id="catalogueFilterToggle" aria-expanded="false" aria-controls="catalogueFilterDrawer"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/><circle cx="8" cy="7" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/></svg> Filters</button>
+    </form>
+    <div class="catalogue-inline-layout">
+      <aside id="catalogueFilterDrawer" class="catalogue-inline-facets" aria-label="Course filters" hidden>
+        <header><strong>Filters</strong><button type="button" id="catalogueClearDrawer">Clear all</button></header>
+        <label class="facet-sort">Sort by<select name="sort" id="facetSort"><option value="">Newest</option><option value="name">Name A–Z</option><option value="popular">Most popular</option><option value="rating">Highest rated</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label>
+        <details class="catalogue-facet" open><summary>Ratings</summary><div class="facet-options" id="facet-rating"></div></details>
+        <details class="catalogue-facet" open><summary>Topic</summary><div class="facet-options" id="facet-category"></div></details>
+        <details class="catalogue-facet" ><summary>Level</summary><div class="facet-options" id="facet-level"></div></details>
+        <details class="catalogue-facet" ><summary>Duration</summary><div class="facet-options" id="facet-duration"></div></details>
+        <details class="catalogue-facet" ><summary>Price</summary><div class="facet-options" id="facet-price"></div></details>
+        <details class="catalogue-facet" ><summary>Certification</summary><div class="facet-options" id="facet-cert"></div></details>
+      </aside>
+      <section class="catalogue-results-column">
+    <div class="catalogue-results"><span id="catalogueCount" aria-live="polite"></span></div>
+    <p class="catalogue-empty" role="status"></p>
+    <div class="course-grid" id="courseGrid" aria-busy="true"><div class="course-card-placeholder catalogue-skeleton" aria-hidden="true"><span></span><span></span><span></span></div><div class="course-card-placeholder catalogue-skeleton" aria-hidden="true"><span></span><span></span><span></span></div><div class="course-card-placeholder catalogue-skeleton" aria-hidden="true"><span></span><span></span><span></span></div><div class="course-card-placeholder catalogue-skeleton" aria-hidden="true"><span></span><span></span><span></span></div></div>
+    <nav class="catalogue-pagination" aria-label="Catalogue pages" hidden><button type="button" id="cataloguePrev" class="btn btn-outline btn-sm">Previous</button><span id="cataloguePage"></span><button type="button" id="catalogueNext" class="btn btn-outline btn-sm">Next</button></nav>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="AOTMS home"><span class="nav-brand-logo"><img class="brand-wordmark" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd."><span class="nav-brand-emblem" aria-hidden="true"></span></span></a>
+        <p>Practical, project-based courses with progress tracking, timed assessments and verifiable certificates.</p>
+      </div>
+      <nav class="footer-col" aria-labelledby="footer-explore">
+        <h2 id="footer-explore">Explore</h2>
+        <a href="courses.html">All courses</a>
+        <a href="verify.html">Verify a certificate</a>
+        <a href="index.html#about">How it works</a>
+      </nav>
+      <nav class="footer-col" aria-labelledby="footer-account">
+        <h2 id="footer-account">Account</h2>
+        <a href="login.html">Log in</a>
+        <a href="signup.html">Create account</a>
+        <a href="mailto:support@aotms.in" data-platform-support>support@aotms.in</a>
+      </nav>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 AOTMS. Learning platform.</span>
+    </div>
+  </footer>
+  <script>PortalNavigation.mount();</script>
+  <script src="../js/catalogue-portal.js?v=stable-shell-1"></script>
+</body>
+</html>

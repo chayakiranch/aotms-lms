@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Overview | AOTMS Admin</title>
+  <link rel="icon" type="image/png" href="/shared/assets/logo-icon.png">
+  <script src="/shared/js/theme-init.js?v=stable-layout-20261218"></script>
+  <link rel="stylesheet" href="/shared/css/common.css?v=inline-actions-3">
+  <link rel="stylesheet" href="/shared/css/dashboard.css?v=search-focus-1">
+  <link rel="stylesheet" href="/admin/css/portal.css?v=revenue-growth-1">
+  <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
+  <script defer src="/shared/js/portal-navigation.js?v=admin-primary-1"></script>
+  <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
+  <script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
+  <script defer src="/admin/js/dashboard-charts.js?v=revenue-growth-1"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="/student/js/auth-client.js"></script>
+  <script defer src="/admin/js/overview.js?v=inline-actions-2"></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script></head>
+<body class="dashboard-body rebuilt-admin">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="student-shell" id="studentShell" data-rebuilt-admin-shell="overview">
+  <div data-rebuilt-admin-sidebar></div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close admin menu" hidden></button>
+  <div class="student-main">
+    <div data-rebuilt-admin-topbar data-title="Overview"></div>
+    <main class="dashboard-content admin-content admin-overview-page" id="main">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li>Administration</li><li aria-current="page">Overview</li></ol></nav>
+
+      <section class="welcome-panel admin-welcome-panel" aria-labelledby="adminWelcomeTitle">
+        <div class="welcome-copy">
+          <span class="eyebrow">ACADEMY CONTROL CENTER</span>
+          <h2 id="adminWelcomeTitle">Welcome back, <span id="adminWelcomeName">Administrator</span></h2>
+          <div class="admin-welcome-actions">
+            <a class="btn btn-primary welcome-cta" href="/admin/html/course.html">＋ Create course <span aria-hidden="true">→</span></a>
+            <a class="btn btn-outline btn-sm" href="/admin/html/courses.html">Manage courses</a>
+          </div>
+        </div>
+        <div class="welcome-progress-card admin-welcome-card">
+          <span class="welcome-progress-heading">NET REVENUE (SELECTED PERIOD) <span class="progress-spark" aria-hidden="true">₹</span></span>
+          <strong class="welcome-progress-value" id="heroNetRevenue">—</strong>
+          <h3 id="heroPeriodLabel">Last 30 days (UTC)</h3>
+          <p id="heroRevenueBreakdown">Gross and refund totals update with the selected filter.</p>
+        </div>
+      </section>
+
+      <section class="dash-filter-bar" aria-label="Date range and dashboard controls">
+        <div class="dash-date-presets" role="group" aria-label="Preset date ranges">
+          <button type="button" class="dash-preset" data-range="today" aria-pressed="false">Today</button>
+          <button type="button" class="dash-preset" data-range="7d" aria-pressed="false">Last 7 days</button>
+          <button type="button" class="dash-preset" data-range="30d" aria-pressed="true">Last 30 days</button>
+          <button type="button" class="dash-preset" data-range="custom" aria-pressed="false">Custom</button>
+        </div>
+        <form id="customRangeForm" class="dash-custom-range" hidden>
+          <label>From <input type="date" id="customStart" required></label>
+          <label>To <input type="date" id="customEnd" required></label>
+          <button type="submit" class="primary">Apply</button>
+        </form>
+        <div class="dash-filter-meta">
+          <button type="button" id="refreshDashboard" class="dash-refresh-btn">↻ Refresh</button>
+        </div>
+      </section>
+
+      <p id="status" class="dash-status-banner" role="status" hidden></p>
+
+      <div id="dashboardBody">
+        <section aria-labelledby="kpiHeading" id="sectionOverview" data-section-state="loading">
+          <div class="dash-section-head">
+            <div><span class="section-kicker">KEY PERFORMANCE INDICATORS</span><h2 id="kpiHeading">Academy snapshot</h2></div>
+          </div>
+          <div id="overviewError" class="dash-inline-error" hidden>
+            <span id="overviewErrorMsg">Could not load KPI snapshot.</span>
+            <button type="button" id="retryOverview" class="dash-retry-btn">Retry</button>
+          </div>
+          <div class="stat-grid admin-kpi-grid" id="kpiGrid">
+            <a class="stat-card admin-kpi-card" href="/admin/html/learners.html">
+              <div class="kpi-card-head"><span class="stat-icon lilac-icon" aria-hidden="true">♙</span><span class="stat-label">Total learners</span><span class="kpi-arrow" aria-hidden="true">→</span></div>
+              <strong id="kpiTotalLearners"><span class="dash-skel-line w-40"></span></strong>
+              <small class="stat-foot" id="kpiTotalLearnersFoot"><span class="dash-skel-line w-70"></span></small>
+            </a>
+            <a class="stat-card admin-kpi-card" href="/admin/html/learner-log.html">
+              <div class="kpi-card-head"><span class="stat-icon green-icon" aria-hidden="true">⚡</span><span class="stat-label">Active learners today</span><span class="kpi-arrow" aria-hidden="true">→</span></div>
+              <strong id="kpiActiveToday"><span class="dash-skel-line w-40"></span></strong>
+              <small class="stat-foot" id="kpiActiveTodayFoot"><span class="dash-skel-line w-70"></span></small>
+            </a>
+            <a class="stat-card admin-kpi-card" href="/admin/html/courses.html">
+              <div class="kpi-card-head"><span class="stat-icon amber-icon" aria-hidden="true">▤</span><span class="stat-label">Total courses</span><span class="kpi-arrow" aria-hidden="true">→</span></div>
+              <strong id="kpiTotalCourses"><span class="dash-skel-line w-40"></span></strong>
+              <small class="stat-foot" id="kpiTotalCoursesFoot"><span class="dash-skel-line w-70"></span></small>
+            </a>
+            <a class="stat-card admin-kpi-card" href="/admin/html/courses.html?status=published">
+              <div class="kpi-card-head"><span class="stat-icon green-icon" aria-hidden="true">✓</span><span class="stat-label">Published courses</span><span class="kpi-arrow" aria-hidden="true">→</span></div>
+              <strong id="kpiPublishedCourses"><span class="dash-skel-line w-40"></span></strong>
+              <small class="stat-foot" id="kpiPublishedCoursesFoot"><span class="dash-skel-line w-70"></span></small>
+            </a>
+            <a class="stat-card admin-kpi-card" href="/admin/html/courses.html?status=draft">
+              <div class="kpi-card-head"><span class="stat-icon peach-icon" aria-hidden="true">✎</span><span class="stat-label">Draft courses</span><span class="kpi-arrow" aria-hidden="true">→</span></div>
+              <strong id="kpiDraftCourses"><span class="dash-skel-line w-40"></span></strong>
+              <small class="stat-foot" id="kpiDraftCoursesFoot"><span class="dash-skel-line w-70"></span></small>
+            </a>
+            <a class="stat-card admin-kpi-card admin-kpi-wide" href="/admin/html/orders.html">
+              <div class="kpi-card-head"><span class="stat-icon green-icon" aria-hidden="true">₹</span><span class="stat-label">Total net revenue (selected period)</span><span class="kpi-arrow" aria-hidden="true">→</span></div>
+              <strong id="kpiRevenue"><span class="dash-skel-line w-40"></span></strong>
+              <small class="stat-foot" id="kpiRevenueFoot"><span class="dash-skel-line w-70"></span></small>
+            </a>
+            <a class="stat-card admin-kpi-card" href="/admin/html/orders.html">
+              <div class="kpi-card-head"><span class="stat-icon amber-icon" aria-hidden="true">↩</span><span class="stat-label">Pending refunds</span><span class="kpi-arrow" aria-hidden="true">→</span></div>
+              <strong id="kpiPendingRefunds"><span class="dash-skel-line w-40"></span></strong>
+              <small class="stat-foot" id="kpiPendingRefundsFoot"><span class="dash-skel-line w-70"></span></small>
+            </a>
+          </div>
+        </section>
+
+        <section class="dash-quick-actions panel" aria-labelledby="quickActionsHeading">
+          <div class="panel-heading">
+            <div><span class="section-kicker">SHORTCUTS</span><h2 id="quickActionsHeading">Quick actions</h2></div>
+          </div>
+          <div class="dash-quick-grid">
+            <a class="dash-quick-btn" href="/admin/html/course.html"><span>＋</span><div><strong>Create course</strong><small>Start a new draft</small></div></a>
+            <a class="dash-quick-btn" href="/admin/html/courses.html"><span>▤</span><div><strong>Manage courses</strong><small>Drafts &amp; catalog</small></div></a>
+            <a class="dash-quick-btn" href="/admin/html/learners.html"><span>♙</span><div><strong>View learners</strong><small>Profiles &amp; access</small></div></a>
+            <a class="dash-quick-btn" href="/admin/html/orders.html"><span>₹</span><div><strong>View orders</strong><small>Payments &amp; refunds</small></div></a>
+            <a class="dash-quick-btn" href="/admin/html/certificates.html"><span>♧</span><div><strong>Manage certificates</strong><small>Verify or revoke</small></div></a>
+          </div>
+        </section>
+
+        <section class="dashboard-grid admin-two-col" aria-label="Pending actions and platform health">
+          <article class="panel" id="sectionPending">
+            <div class="panel-heading">
+              <div><span class="section-kicker">ATTENTION QUEUE</span><h2>Pending actions</h2></div>
+              <span class="goal-badge" id="pendingTotalBadge">Checking…</span>
+            </div>
+            <div id="pendingError" class="dash-inline-error" hidden>
+              <span>Could not load pending actions.</span>
+              <button type="button" id="retryPending" class="dash-retry-btn">Retry</button>
+            </div>
+            <div id="pendingActionsList" class="dash-pending-list">
+              <div class="dash-skeleton dash-skel-row"></div>
+              <div class="dash-skeleton dash-skel-row"></div>
+              <div class="dash-skeleton dash-skel-row"></div>
+              <div class="dash-skeleton dash-skel-row"></div>
+            </div>
+          </article>
+
+          <article class="panel" id="sectionHealth">
+            <div class="panel-heading">
+              <div><span class="section-kicker">SYSTEM TELEMETRY</span><h2>Platform health</h2></div>
+              <div class="dash-panel-links">
+                <button type="button" id="retryHealth" class="dash-retry-btn" title="Re-check service telemetry">↻ Check</button>
+                <a class="text-link" href="/admin/html/settings.html#integrations">Integrations <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+            <div id="platformHealthList" class="dash-health-grid">
+              <div class="dash-skeleton dash-skel-tile"></div>
+              <div class="dash-skeleton dash-skel-tile"></div>
+              <div class="dash-skeleton dash-skel-tile"></div>
+              <div class="dash-skeleton dash-skel-tile"></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="dashboard-grid admin-two-col" aria-label="Learning analytics and learner growth" id="sectionLearning">
+          <article class="panel">
+            <div class="panel-heading">
+              <div><span class="section-kicker">LEARNER ENGAGEMENT</span><h2>Learning analytics</h2></div>
+              <a class="text-link" href="/admin/html/grading.html">Grading <span aria-hidden="true">→</span></a>
+            </div>
+            <div id="learnersError" class="dash-inline-error" hidden>
+              <span>Could not load learning analytics.</span>
+              <button type="button" id="retryLearners" class="dash-retry-btn">Retry</button>
+            </div>
+            <div class="dash-mini-stats" id="learningStatsGrid">
+              <div class="dash-skeleton dash-skel-tile"></div>
+              <div class="dash-skeleton dash-skel-tile"></div>
+              <div class="dash-skeleton dash-skel-tile"></div>
+              <div class="dash-skeleton dash-skel-tile"></div>
+            </div>
+            <div class="dash-subpanel">
+              <h3>Most popular courses</h3>
+              <div id="popularCoursesList" class="dash-compact-list">
+                <div class="dash-skeleton dash-skel-row"></div>
+                <div class="dash-skeleton dash-skel-row"></div>
+              </div>
+              <button type="button" id="popularCoursesMore" class="dash-retry-btn" aria-expanded="false" aria-controls="popularCoursesList" hidden>Show more</button>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div><span class="section-kicker">REGISTRATIONS OVER TIME</span><h2>Learner growth</h2></div>
+              <div class="dash-chart-controls" role="group" aria-label="Learner growth grouping">
+                <button type="button" class="dash-group-btn" data-growth-group="auto" aria-pressed="true">Auto</button>
+                <button type="button" class="dash-group-btn" data-growth-group="day" aria-pressed="false">Daily</button>
+                <button type="button" class="dash-group-btn" data-growth-group="week" aria-pressed="false">Weekly</button>
+                <button type="button" class="dash-group-btn" data-growth-group="month" aria-pressed="false">Monthly</button>
+              </div>
+            </div>
+            <div id="learnerGrowthChart" class="dash-chart-box">
+              <div class="dash-skeleton dash-skel-chart"></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="dashboard-grid admin-two-col" aria-label="Revenue analytics" id="sectionRevenue">
+          <article class="panel">
+            <div class="panel-heading">
+              <div><span class="section-kicker">COMMERCE PERFORMANCE</span><h2>Revenue growth</h2></div>
+              <div class="dash-chart-controls" role="group" aria-label="Revenue chart grouping">
+                <button type="button" class="dash-group-btn" data-rev-group="auto" aria-pressed="true">Auto</button>
+                <button type="button" class="dash-group-btn" data-rev-group="day" aria-pressed="false">Daily</button>
+                <button type="button" class="dash-group-btn" data-rev-group="week" aria-pressed="false">Weekly</button>
+                <button type="button" class="dash-group-btn" data-rev-group="month" aria-pressed="false">Monthly</button>
+              </div>
+            </div>
+            <div id="revenueError" class="dash-inline-error" hidden>
+              <span>Could not load revenue analytics.</span>
+              <button type="button" id="retryRevenue" class="dash-retry-btn">Retry</button>
+            </div>
+            <div id="revenueChart" class="dash-chart-box">
+              <div class="dash-skeleton dash-skel-chart"></div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div><span class="section-kicker">PAYMENT BREAKDOWN</span><h2>Revenue analytics</h2></div>
+              <a class="text-link" href="/admin/html/orders.html">All orders <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="dash-mini-stats" id="revenueStatsGrid">
+              <div class="dash-skeleton dash-skel-tile"></div>
+              <div class="dash-skeleton dash-skel-tile"></div>
+              <div class="dash-skeleton dash-skel-tile"></div>
+              <div class="dash-skeleton dash-skel-tile"></div>
+            </div>
+            <div class="dash-subpanel">
+              <h3>Top-selling courses</h3>
+              <div id="topSellingList" class="dash-compact-list">
+                <div class="dash-skeleton dash-skel-row"></div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel dash-full-panel" aria-labelledby="topCoursesHeading" id="sectionCourses">
+          <div class="panel-heading">
+            <div><span class="section-kicker">CURRICULUM PERFORMANCE</span><h2 id="topCoursesHeading">Top courses &amp; completion</h2></div>
+            <a class="text-link" href="/admin/html/courses.html">Course management <span aria-hidden="true">→</span></a>
+          </div>
+          <div id="coursesError" class="dash-inline-error" hidden>
+            <span>Could not load course performance.</span>
+            <button type="button" id="retryCourses" class="dash-retry-btn">Retry</button>
+          </div>
+          <div id="topCoursesSkeleton" class="dash-pending-list">
+            <div class="dash-skeleton dash-skel-row"></div>
+            <div class="dash-skeleton dash-skel-row"></div>
+            <div class="dash-skeleton dash-skel-row"></div>
+          </div>
+          <p id="topCoursesEmpty" class="muted" hidden>No courses created yet.</p>
+          <div id="topCoursesWrap" class="table-wrap" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Course</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Enrolled learners</th>
+                  <th scope="col">Completion rate</th>
+                  <th scope="col">Revenue</th>
+                  <th scope="col">Updated</th>
+                </tr>
+              </thead>
+              <tbody id="topCoursesRows"></tbody>
+            </table>
+          </div>
+          <button type="button" id="topCoursesMore" class="dash-retry-btn" aria-expanded="false" aria-controls="topCoursesWrap" hidden>Show more</button>
+        </section>
+
+        <section class="dashboard-grid admin-two-col" aria-label="Recent platform activity and audit log" id="sectionActivity">
+          <article class="panel">
+            <div class="panel-heading">
+              <div><span class="section-kicker">LIVE STREAM</span><h2>Recent activity</h2></div>
+              <div class="dash-panel-links">
+                <a class="text-link" href="/admin/html/learner-log.html">Learners log <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+            <div id="activityError" class="dash-inline-error" hidden>
+              <span>Could not load recent activity.</span>
+              <button type="button" id="retryActivity" class="dash-retry-btn">Retry</button>
+            </div>
+            <div class="dash-activity-filters" role="group" aria-label="Filter recent activity">
+              <button type="button" class="dash-chip-btn" data-activity-kind="all" aria-pressed="true">All</button>
+              <button type="button" class="dash-chip-btn" data-activity-kind="registration" aria-pressed="false">Registrations</button>
+              <button type="button" class="dash-chip-btn" data-activity-kind="enrollment" aria-pressed="false">Enrollments</button>
+              <button type="button" class="dash-chip-btn" data-activity-kind="completion" aria-pressed="false">Completions</button>
+              <button type="button" class="dash-chip-btn" data-activity-kind="purchase" aria-pressed="false">Purchases</button>
+              <button type="button" class="dash-chip-btn" data-activity-kind="certificate" aria-pressed="false">Certificates</button>
+            </div>
+            <div id="recentActivityList" class="dash-activity-list">
+              <div class="dash-skeleton dash-skel-row"></div>
+              <div class="dash-skeleton dash-skel-row"></div>
+              <div class="dash-skeleton dash-skel-row"></div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div><span class="section-kicker">GOVERNANCE</span><h2>Recent admin audit events</h2></div>
+              <a class="text-link" href="/admin/html/audit.html">Audit log <span aria-hidden="true">→</span></a>
+            </div>
+            <div id="auditPreviewList" class="dash-activity-list">
+              <div class="dash-skeleton dash-skel-row"></div>
+              <div class="dash-skeleton dash-skel-row"></div>
+              <div class="dash-skeleton dash-skel-row"></div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

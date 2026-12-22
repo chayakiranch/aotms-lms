@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-page="learners">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learners | AOTMS Admin</title>
+<link rel="icon" href="/shared/assets/logo-icon.png">
+<script src="/shared/js/theme-init.js?v=stable-layout-20261218"></script>
+<link rel="stylesheet" href="/shared/css/common.css?v=inline-actions-3">
+<link rel="stylesheet" href="/shared/css/dashboard.css?v=search-focus-1">
+<link rel="stylesheet" href="/admin/css/portal.css?v=learners-workspace-4">
+<script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
+<script defer src="/shared/js/portal-navigation.js?v=admin-primary-1"></script>
+<script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
+<script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="/student/js/auth-client.js"></script>
+<script defer src="/admin/js/learners.js?v=inline-actions-4"></script>
+<script defer src="/admin/js/learner-log-panel.js?v=inline-actions-4"></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script></head>
+<body class="dashboard-body rebuilt-admin">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="student-shell" id="studentShell" data-rebuilt-admin-shell="learners">
+<div data-rebuilt-admin-sidebar></div><button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close admin menu" hidden></button>
+<div class="student-main"><div data-rebuilt-admin-topbar data-title="Learners"></div>
+<main class="dashboard-content admin-content learners-page" id="main">
+<header class="courses-heading"><div><h1>Learners</h1><p>Find a learner to see their courses and orders or manage course access.</p></div><button id="learner-refresh" type="button">Refresh</button></header>
+<div class="rebuild-stats-strip" id="learner-summary"><div class="rebuild-stat-box"><span>Total learners</span><strong id="learner-total">—</strong></div><div class="rebuild-stat-box"><span>Active accounts</span><strong id="learner-active">—</strong></div><div class="rebuild-stat-box"><span>Not verified</span><strong id="learner-unverified">—</strong></div><div class="rebuild-stat-box"><span>Suspended</span><strong id="learner-suspended">—</strong></div></div>
+<form id="learner-filters" class="course-list-filters">
+<div class="course-status-tabs" aria-label="Filter learners by status">
+<button type="button" data-filter="all" aria-pressed="true">All</button>
+<button type="button" data-filter="active" aria-pressed="false">Active</button>
+<button type="button" data-filter="unverified" aria-pressed="false">Not verified</button>
+<button type="button" data-filter="suspended" aria-pressed="false">Suspended</button>
+<button type="button" id="learner-log-tab" aria-pressed="false">Activity log</button>
+</div>
+<label class="course-search" id="learner-directory-search"><span aria-hidden="true">⌕</span><input type="search" name="q" aria-label="Search learners" placeholder="Search by name or email" maxlength="100"></label>
+</form>
+<div id="directory-panel"><div class="learner-list-meta"><span id="learner-count" role="status"></span><button id="learner-clear" type="button">Clear filters</button></div>
+<p id="learner-status" class="course-list-message portal-loading-state" role="status">Loading learners…</p><div class="portal-layout-skeleton" data-skeleton-kind="learners" aria-hidden="true"><div class="sk-table sk-learners"><div class="sk-row"><span class="sk-cell sk-identity"><i class="sk-thumb"></i><i class="sk-bar" style="--sk-w:76%;--sk-h:15px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell sk-identity"><i class="sk-thumb"></i><i class="sk-bar" style="--sk-w:76%;--sk-h:15px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell sk-identity"><i class="sk-thumb"></i><i class="sk-bar" style="--sk-w:76%;--sk-h:15px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell sk-identity"><i class="sk-thumb"></i><i class="sk-bar" style="--sk-w:76%;--sk-h:15px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell sk-identity"><i class="sk-thumb"></i><i class="sk-bar" style="--sk-w:76%;--sk-h:15px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div></div></div>
+<div id="learner-list" class="course-list-table" hidden><table><thead><tr><th scope="col">Learner</th><th scope="col">Status</th><th scope="col">Courses</th><th scope="col" title="Paid test orders">Spent</th><th scope="col">Last seen</th><th scope="col">Joined</th></tr></thead><tbody id="learner-rows"></tbody></table></div>
+<div class="learner-more"><button id="load-more" type="button" hidden>Load more</button></div>
+</div>
+<section id="learner-log-panel" class="learner-activity-panel" hidden aria-label="Learner activity log">
+<div class="learner-activity-toolbar"><div id="activity-categories" class="course-status-tabs" aria-label="Activity category"></div><div class="learner-activity-actions"><input id="learner-log-search" type="search" placeholder="Search activity" aria-label="Search learner activity"><button id="activity-filter-toggle" type="button" aria-expanded="false" aria-controls="activity-extra">Filters</button></div></div>
+<div id="activity-extra" class="learner-activity-extra" hidden><label>Learner<select id="activity-learner"><option value="">All learners</option></select></label><label>Course<select id="activity-course"><option value="">All courses</option></select></label><label>From<input id="learner-log-from" type="date"></label><label>To<input id="learner-log-to" type="date"></label></div>
+<div class="learner-list-meta"><span id="activity-count" role="status"></span><button id="activity-clear" type="button">Clear filters</button></div>
+<p class="course-list-message" id="learner-log-status" role="status"></p><div id="activity-skeleton" aria-hidden="true" hidden><div class="learner-event-skeleton"></div><div class="learner-event-skeleton"></div><div class="learner-event-skeleton"></div></div>
+<div class="audit-list learner-activity-feed" id="learner-log-list" hidden></div><div class="learner-more"><button id="learner-log-more" type="button" hidden>Load more</button></div>
+</section>
+<dialog id="learner-detail-dialog" class="learner-detail-sheet" aria-labelledby="learner-detail-title"><header class="learner-sheet-header"><div id="learner-detail-identity"><h2 id="learner-detail-title">Learner details</h2><p id="learner-detail-subtitle"></p></div><button id="learner-detail-close" type="button" aria-label="Close learner details">×</button></header><nav id="learner-detail-tabs" class="learner-detail-tabs" aria-label="Learner detail sections"></nav><div id="learner-detail-body" class="learner-sheet-body"></div><footer class="learner-sheet-footer"><p id="learner-detail-status" role="status"></p><div id="learner-detail-actions"></div></footer></dialog>
+</main></div></div>
+</body></html>
