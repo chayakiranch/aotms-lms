@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: aotms-lms-api
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: APP_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: ADMIN_USER_ID
+        sync: false
+      - key: COURSE_DATABASE_URL
+        sync: false
+      - key: RECOVERY_DATABASE_URL
+        sync: false
+      - key: COURSE_DB_CA_FILE
+        value: supabase-db-ca.crt
+      - key: RECOVERY_DB_CA_FILE
+        value: supabase-db-ca.crt

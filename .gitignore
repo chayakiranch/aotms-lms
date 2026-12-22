@@ -10,3 +10,5 @@ __pycache__/
 *.pem
 backend/private-lesson-videos/
 frontend/shared/assets/certificates/
+
+.vercel/

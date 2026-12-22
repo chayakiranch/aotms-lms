@@ -1,0 +1,4 @@
+{
+  "framework": null,
+  "buildCommand": "node scripts/build-vercel.cjs"
+}

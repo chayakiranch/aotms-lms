@@ -65,6 +65,11 @@ def supabase_config() -> tuple[str, str]:
     return project_url, publishable_key
 
 
+@app.get("/healthz", include_in_schema=False)
+def healthz():
+    return {"status": "ok"}
+
+
 @app.get("/api/v1/auth/config")
 def auth_config(response: Response) -> dict[str, str]:
     project_url, publishable_key = supabase_config()
