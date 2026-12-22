@@ -154,7 +154,7 @@
         gl = canvas.getContext('webgl2', { alpha: true, antialias: !certificate });
         if (!gl) return stop();
         canvas.addEventListener('webglcontextlost', contextLost, { signal: attempt });
-        const { createStudio, createPaper } = await import('./landing-scenes.js?v=theme-laptop-4');
+        const { createStudio, createPaper } = await import('./landing-scenes.js?v=mobile-laptop-5');
         if (attempt.aborted) return;
         const scene = certificate ? createPaper(canvas, gl) : await createStudio(canvas, gl, desktop, attempt);
         if (attempt.aborted) return scene.dispose();
@@ -227,7 +227,9 @@
         .to('.milestone', { y: -45, ease: 'none' }, 0)
         .to('.scroll-cue', { opacity: 0, duration: 0.24 }, 0);
     }
-    if (!mobile && !navigator.connection?.saveData) {
+    // Mobile uses the lower-cost studio settings in createStudio. Keep the
+    // still for data-saving mode and browsers without a working WebGL context.
+    if (!navigator.connection?.saveData) {
       return enhanceSurface(main.querySelector('.product'), desktop, camera);
     }
   }
