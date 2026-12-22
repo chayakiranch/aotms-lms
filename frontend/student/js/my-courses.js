@@ -1,70 +1,104 @@
-const filters = document.querySelector('.my-course-filters[role="group"]');
-const buttons = [...filters.querySelectorAll('[data-course-filter]')];
-const list = document.querySelector('.learning-list');
-const count = document.querySelector('#myCoursesCount');
-const empty = document.querySelector('#myCoursesEmpty');
+(() => {
+  const filters = document.querySelector('.my-course-filters[role="group"]');
+  const buttons = [...filters.querySelectorAll('[data-course-filter]')];
+  const list = document.querySelector('.learning-list');
+  const count = document.querySelector('#myCoursesCount');
+  const empty = document.querySelector('#myCoursesEmpty');
+  const feature = document.querySelector('#featuredCourse');
+  const tools = document.querySelector('.my-course-browse-tools');
+  const listTitle = document.querySelector('.my-course-list-title');
+  const search = document.querySelector('#myCourseSearch');
+  const sort = document.querySelector('#myCourseSort');
+  const template = document.querySelector('#enrolledCourseTemplate').content.firstElementChild;
+  let courses = [], selection = 'all';
 
-async function loadEnrolledCourses() {
-  const courses = await courseApi.enrollments();
-  const cardTemplate = document.querySelector('#enrolledCourseTemplate').content.firstElementChild;
-  for (const course of courses) {
-    const id = course.id;
-    const card = cardTemplate.cloneNode(true);
-    card.id = id;
-    list.append(card);
+  function details(course) {
     const { completed, percent } = courseApi.progress(course);
-    const expired = !course.active;
-    card.dataset.courseStatus = percent === 100 ? 'completed' : completed ? 'in-progress' : 'not-started';
-    card.querySelector('.course-tag').textContent = course.facts[2] || 'Course';
-    const title = card.querySelector('h3');
-    title.textContent = course.title || title.textContent;
-    card.querySelector('.learning-meta span:last-child').textContent = expired ? 'Access expired' : completed + ' of ' + course.lessonCount + ' lessons complete';
+    const status = !course.active ? 'expired' : course.lessonCount > 0 && completed >= course.lessonCount
+      ? 'completed' : completed || course.lastViewedLessonId ? 'in-progress' : 'not-started';
+    return { completed, percent, status };
+  }
+  function cardFor(course) {
+    const { completed, percent, status } = details(course);
+    const card = template.cloneNode(true);
+    card.classList.add('my-course-feature-card');
+    card.dataset.courseStatus = status;
+    const art = card.querySelector('.course-art');
+    art.className = 'course-art my-course-art';
+    art.replaceChildren();
+    const initial = document.createElement('span');
+    initial.textContent = (course.title || 'Course').split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+    art.append(initial);
+    const source = courseImageSource(course.cover || course.catalogueImage);
+    if (source) {
+      const image = document.createElement('img');
+      image.alt = ''; image.loading = 'lazy'; image.decoding = 'async';
+      image.onerror = () => image.remove(); image.src = source; art.append(image);
+    }
+    card.querySelector('.course-tag').textContent = status === 'in-progress' ? 'Continue learning' : 'Course';
+    const title = card.querySelector('h3'); title.textContent = course.title;
+    const labels = { expired: 'Access expired', completed: 'Completed', 'in-progress': 'In progress', 'not-started': 'Not started' };
+    card.querySelector('.learning-meta span:last-child').textContent = labels[status];
+    const progressText = document.createElement('p');
+    progressText.className = 'my-course-progress-caption';
+    progressText.textContent = completed + ' of ' + course.lessonCount + ' lessons complete';
+    card.querySelector('.progress-row').before(progressText);
     const bar = card.querySelector('[role="progressbar"]');
-    bar.setAttribute('aria-valuenow', String(percent));
-    bar.setAttribute('aria-label', title.textContent + ' progress');
-    const fill = document.createElement('span');
-    fill.style.width = percent + '%';
-    bar.replaceChildren(fill);
+    bar.setAttribute('aria-valuenow', String(percent)); bar.setAttribute('aria-label', course.title + ' progress');
+    const fill = document.createElement('span'); fill.style.width = percent + '%'; bar.replaceChildren(fill);
     card.querySelector('.progress-row b').textContent = percent + '%';
     const link = card.querySelector('.my-course-link');
-    link.href = (expired ? 'course.html?course=' : 'learning.html?course=') + encodeURIComponent(id);
-    link.textContent = expired ? 'View access' : percent === 100 ? 'Review course' : completed ? 'Continue learning' : 'Start course';
-    link.setAttribute('aria-label', link.textContent + ' — ' + title.textContent);
-  }
-  const cards = [...list.querySelectorAll('[data-course-status]')];
-
-  for (const card of cards) {
-    const link = card.querySelector('.my-course-link');
-    card.addEventListener('click', (event) => {
-      if (event.defaultPrevented || event.target.closest('a, button')) return;
-      link?.click();
+    link.href = (status === 'expired' ? 'course.html?course=' : 'learning.html?course=') + encodeURIComponent(course.id);
+    link.textContent = status === 'expired' ? 'View access' : status === 'completed' ? 'Review course' :
+      status === 'in-progress' ? 'Continue learning' : 'Start learning';
+    link.setAttribute('aria-label', link.textContent + ' — ' + course.title);
+    if (status === 'in-progress' && course.nextLessonTitle) {
+      const next = document.createElement('p'); next.className = 'my-course-next';
+      next.textContent = 'Next lesson · ' + course.nextLessonTitle;
+      card.querySelector('.learning-info').append(next);
+    }
+    if (status === 'completed' && course.certificateAvailable) {
+      const cert = document.createElement('a'); cert.className = 'my-course-certificate';
+      cert.href = 'certificates.html'; cert.textContent = 'View certificates';
+      card.querySelector('.learning-info').append(cert);
+    }
+    card.addEventListener('click', event => {
+      if (!event.target.closest('a,button')) link.click();
     });
+    return card;
   }
-
-  buttons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const selection = button.dataset.courseFilter;
-      buttons.forEach((filter) => filter.setAttribute('aria-pressed', String(filter === button)));
-      buttons.find(filter => filter.dataset.courseFilter === 'all').textContent =
-        selection === 'all' ? 'All courses' : 'Clear filters';
-
-      const visible = cards.filter((card) => {
-        card.hidden = selection !== 'all' && card.dataset.courseStatus !== selection;
-        return !card.hidden;
-      }).length;
-
-      count.textContent = visible === 1 ? '1 course' : `${visible} courses`;
-      empty.textContent = selection === 'completed' ? 'No completed courses yet.' : 'No courses to show.';
-      empty.hidden = visible > 0;
-      if (!cards.length) empty.textContent = 'You haven’t enrolled in a course yet. Browse courses to get started.';
-    });
+  function render() {
+    const term = search.value.trim().toLocaleLowerCase();
+    feature.replaceChildren(); feature.hidden = true;
+    const visible = courses.filter(course => {
+      const status = details(course).status;
+      return (selection === 'all' || selection === status) &&
+        (!term || (course.title + ' ' + (course.facts?.[2] || '')).toLocaleLowerCase().includes(term));
+    }).sort((a, b) => sort.value === 'title' ? a.title.localeCompare(b.title) :
+      sort.value === 'progress' ? details(b).percent - details(a).percent :
+      (Date.parse(b.lastActivityAt) || 0) - (Date.parse(a.lastActivityAt) || 0));
+    list.replaceChildren(...visible.map(course => cardFor(course)));
+    count.textContent = visible.length + (visible.length === 1 ? ' course' : ' courses');
+    listTitle.hidden = !list.children.length;
+    listTitle.textContent = 'Your courses';
+    empty.hidden = visible.length > 0;
+    empty.textContent = !courses.length ? 'You haven’t enrolled in a course yet. Browse courses to get started.' :
+      'No courses match your filters.';
+  }
+  buttons.forEach(button => button.addEventListener('click', () => {
+    selection = button.dataset.courseFilter;
+    buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    render();
+  }));
+  search.addEventListener('input', render); sort.addEventListener('change', render);
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      courses = await courseApi.enrollments();
+      document.querySelector('.my-course-panel .portal-layout-skeleton')?.remove();
+      filters.hidden = false; tools.hidden = false; render();
+    } catch {
+      document.querySelector('.my-course-panel .portal-layout-skeleton')?.remove();
+      count.textContent = 'Courses could not be loaded. Refresh to try again.';
+    }
   });
-
-  filters.hidden = false;
-  buttons.find(button => button.dataset.courseFilter === 'all')?.click();
-}
-document.addEventListener('DOMContentLoaded', () => {
-  loadEnrolledCourses().catch(() => {
-    count.textContent = 'Courses could not be loaded.';
-  });
-});
+})();

@@ -88,6 +88,7 @@ def dashboard_courses(cursor, user):
                 "title": (published or {}).get("title") or cid,
                 "facts": (published or {}).get("facts") or [],
                 "cover": _cover_url(published),
+                "certificateAvailable": ((published or {}).get("completion") or {}).get("certificate") is True,
                 "active": bool(active),
                 "lessonCount": total,
                 "completedCount": done_count,

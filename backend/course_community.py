@@ -31,6 +31,10 @@ class Announcement(BaseModel):
     body: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 
 
+class AnnouncementComment(BaseModel):
+    body: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
 class Review(BaseModel):
     rating: Annotated[int, Field(strict=True, ge=1, le=5)]
     body: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1500)]
@@ -175,17 +179,24 @@ def register_course_community(app, current_user, require_admin, is_admin, invali
         with course_cursor() as cursor:
             check_access(cursor, course_id, user["id"])
             cursor.execute(
-                """select title, body, created_at from lms.course_announcements
-                   where course_id = %s order by id desc limit 50""", (course_id,),
+                """select a.title, a.body, a.created_at, a.id,
+                   coalesce(nullif(p.name,''),'Course team'),
+                   (select count(*) from lms.announcement_comments c where c.announcement_id=a.id)
+                   from lms.course_announcements a left join lms.account_profiles p on p.user_id=a.author_id
+                   where a.course_id = %s order by a.id desc limit 50""", (course_id,),
             )
-            announcements = records(cursor, ("title", "body", "createdAt"))
+            announcements = records(cursor, ("title", "body", "createdAt", "id", "author", "commentCount"))
             cursor.execute(
-                """select r.rating,r.body,r.updated_at,r.user_id::text from lms.course_reviews r
+                """select r.rating,r.body,r.updated_at,r.user_id::text,
+                   coalesce(nullif(p.name,''),'Learner'), r.user_id <> %s::uuid,
+                   (select v.helpful from lms.course_review_votes v where v.course_id=r.course_id
+                    and v.reviewer_id=r.user_id and v.voter_id=%s::uuid)
+                   from lms.course_reviews r left join lms.account_profiles p on p.user_id=r.user_id
                    where r.course_id=%s and not exists(select 1 from lms.community_hidden h
                    where h.course_id=r.course_id and h.kind='review' and h.target=r.user_id::text)
-                   order by r.updated_at desc limit 50""", (course_id,),
+                   order by r.updated_at desc limit 50""", (user["id"], user["id"], course_id),
             )
-            reviews = records(cursor, ("rating", "body", "updatedAt", "id"))
+            reviews = records(cursor, ("rating", "body", "updatedAt", "id", "author", "canVote", "myVote"))
             cursor.execute("""select r.rating,count(*) from lms.course_reviews r where r.course_id=%s
                 and not exists(select 1 from lms.community_hidden h where h.course_id=r.course_id
                 and h.kind='review' and h.target=r.user_id::text) group by r.rating""", (course_id,))
@@ -419,14 +430,106 @@ def register_course_community(app, current_user, require_admin, is_admin, invali
                 raise HTTPException(404, "Question not found.")
         return {"saved": True}
 
+    @router.get("/admin/courses/{course_id}/community/announcements", dependencies=[admin])
+    def admin_announcements(course_id: CourseId, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        with course_cursor() as cursor:
+            check_access(cursor, course_id)
+            cursor.execute("""select a.id,a.title,a.body,a.created_at,coalesce(nullif(p.name,''),'Course team'),
+                (select count(*) from lms.announcement_comments c where c.announcement_id=a.id),
+                (select count(*) from lms.announcement_reports r where r.announcement_id=a.id)
+                from lms.course_announcements a left join lms.account_profiles p on p.user_id=a.author_id
+                where a.course_id=%s order by a.id desc""", (course_id,))
+            items = records(cursor, ("id", "title", "body", "createdAt", "author", "commentCount", "reportCount"))
+        return {"announcements": items}
+
     @router.post("/admin/courses/{course_id}/community/announcements", status_code=201, dependencies=[admin])
-    def announce(course_id: CourseId, body: Announcement):
+    def announce(course_id: CourseId, body: Announcement, user=admin):
         with course_cursor() as cursor:
             check_access(cursor, course_id)
             cursor.execute(
-                "insert into lms.course_announcements (course_id, title, body) values (%s, %s, %s)",
-                (course_id, body.title, body.body),
+                "insert into lms.course_announcements (course_id, title, body, author_id) values (%s, %s, %s, %s::uuid)",
+                (course_id, body.title, body.body, user["id"]),
             )
+        return {"saved": True}
+
+    @router.put("/admin/courses/{course_id}/community/announcements/{announcement_id}", dependencies=[admin])
+    def edit_announcement(course_id: CourseId, announcement_id: int, body: Announcement, user=admin):
+        with course_cursor() as cursor:
+            check_announcement(cursor, course_id, announcement_id, user)
+            cursor.execute("update lms.course_announcements set title=%s,body=%s where course_id=%s and id=%s",
+                           (body.title, body.body, course_id, announcement_id))
+        return {"saved": True}
+
+    @router.delete("/admin/courses/{course_id}/community/announcements/{announcement_id}", dependencies=[admin])
+    def delete_announcement(course_id: CourseId, announcement_id: int, user=admin):
+        with course_cursor() as cursor:
+            check_announcement(cursor, course_id, announcement_id, user)
+            cursor.execute("delete from lms.course_announcements where course_id=%s and id=%s", (course_id, announcement_id))
+        return {"deleted": True}
+
+    @router.delete("/admin/courses/{course_id}/community/announcements/{announcement_id}/comments/{comment_id}", dependencies=[admin])
+    def delete_announcement_comment(course_id: CourseId, announcement_id: int, comment_id: int, user=admin):
+        with course_cursor() as cursor:
+            check_announcement(cursor, course_id, announcement_id, user)
+            cursor.execute("delete from lms.announcement_comments where announcement_id=%s and id=%s returning id",
+                           (announcement_id, comment_id))
+            if cursor.fetchone() is None:
+                raise HTTPException(404, "Comment not found.")
+        return {"deleted": True}
+
+    @router.delete("/admin/courses/{course_id}/community/announcements/{announcement_id}/reports", dependencies=[admin])
+    def clear_announcement_reports(course_id: CourseId, announcement_id: int, user=admin):
+        with course_cursor() as cursor:
+            check_announcement(cursor, course_id, announcement_id, user)
+            cursor.execute("delete from lms.announcement_reports where announcement_id=%s", (announcement_id,))
+        return {"cleared": True}
+
+    def check_announcement(cursor, course_id, announcement_id, user):
+        check_access(cursor, course_id, None if is_admin(user) else user["id"])
+        cursor.execute("select 1 from lms.course_announcements where course_id=%s and id=%s",
+                       (course_id, announcement_id))
+        if cursor.fetchone() is None:
+            raise HTTPException(404, "Announcement not found.")
+
+    @router.get("/courses/{course_id}/community/announcements/{announcement_id}/comments")
+    def announcement_comments(course_id: CourseId, announcement_id: int, response: Response, user=student,
+                              offset: Annotated[int, Query(ge=0, le=100000)] = 0):
+        response.headers["Cache-Control"] = "no-store"
+        with course_cursor() as cursor:
+            check_announcement(cursor, course_id, announcement_id, user)
+            cursor.execute("""select c.id,c.body,c.created_at,coalesce(nullif(p.name,''),'Learner')
+                from lms.announcement_comments c left join lms.account_profiles p on p.user_id=c.user_id
+                where c.announcement_id=%s order by c.id asc limit 51 offset %s""", (announcement_id, offset))
+            comments = records(cursor, ("id", "body", "createdAt", "author"))
+        return {"comments": comments[:50], "hasMore": len(comments) > 50}
+
+    @router.post("/courses/{course_id}/community/announcements/{announcement_id}/comments", status_code=201)
+    def add_announcement_comment(course_id: CourseId, announcement_id: int, body: AnnouncementComment, user=student):
+        with course_cursor() as cursor:
+            check_announcement(cursor, course_id, announcement_id, user)
+            cursor.execute("insert into lms.announcement_comments (announcement_id,user_id,body) values (%s,%s::uuid,%s)",
+                           (announcement_id, user["id"], body.body))
+        return {"saved": True}
+
+    @router.post("/courses/{course_id}/community/announcements/{announcement_id}/report")
+    def report_announcement(course_id: CourseId, announcement_id: int, user=student):
+        with course_cursor() as cursor:
+            check_announcement(cursor, course_id, announcement_id, user)
+            cursor.execute("""insert into lms.announcement_reports (announcement_id,user_id)
+                values (%s,%s::uuid) on conflict do nothing""", (announcement_id, user["id"]))
+        return {"saved": True}
+
+    @router.post("/courses/{course_id}/community/announcements/{announcement_id}/comments/{comment_id}/report")
+    def report_announcement_comment(course_id: CourseId, announcement_id: int, comment_id: int, user=student):
+        with course_cursor() as cursor:
+            check_announcement(cursor, course_id, announcement_id, user)
+            cursor.execute("select 1 from lms.announcement_comments where id=%s and announcement_id=%s",
+                           (comment_id, announcement_id))
+            if cursor.fetchone() is None:
+                raise HTTPException(404, "Comment not found.")
+            cursor.execute("""insert into lms.announcement_comment_reports (comment_id,user_id)
+                values (%s,%s::uuid) on conflict do nothing""", (comment_id, user["id"]))
         return {"saved": True}
 
     app.include_router(router)

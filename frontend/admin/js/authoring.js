@@ -980,7 +980,7 @@
     });
     status.textContent = '';
     const params = new URLSearchParams(location.search);
-    const tabs = ['details', 'information', 'pricing', 'curriculum', 'reviews', 'questions', 'student-qa', 'learners'];
+    const tabs = ['details', 'information', 'pricing', 'curriculum', 'reviews', 'questions', 'student-qa', 'announcements', 'learners'];
     let selected = id && tabs.includes(params.get('tab')) ? params.get('tab') : 'details';
     const editorTabs = [...document.querySelectorAll('[data-editor-tab]')];
     editorTabs.forEach((tab) => {

@@ -16,14 +16,15 @@
   <script src="../js/dashboard.js?v=real-account-1" defer></script>
 <!-- [CHANGED] Load the updated Study Plan labels. -->
   <script src="../js/dashboard-search.js?v=nav-20261221" defer></script>
-  <link rel="stylesheet" href="../css/my-courses.css?v=full-row-skeleton-1">
+  <link rel="stylesheet" href="../css/my-courses.css?v=course-rows-3">
   <!-- [NEW] Use the same enrollment, curriculum and progress data as the learning page. -->
   <script src="../../shared/js/course-authoring.js?v=inline-actions-2" defer></script>
   <script src="../../shared/js/course-access.js?v=db-courses-1" defer></script>
   <script src="../../shared/js/course-details.js?v=inline-actions-3" defer></script>
   <script src="../../shared/js/python-curriculum.js" defer></script>
   <script src="../../shared/js/course-learning.js?v=inline-actions-3" defer></script>
-  <script src="../js/my-courses.js?v=single-filter-1" defer></script>
+  <script src="../js/student-dashboard-data.js?v=my-courses-2" defer></script>
+  <script src="../js/my-courses.js?v=course-rows-3" defer></script>
 <!-- [CHANGED] Load the updated Study Plan labels. -->
   <script src="../../shared/js/portal-navigation.js?v=nav-20261221"></script>
   <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
@@ -61,6 +62,7 @@
           <div class="my-course-toolbar">
             <div class="my-course-filters" role="group" aria-label="Filter enrolled courses" hidden>
               <button type="button" class="btn btn-sm" data-course-filter="all" aria-pressed="true">All courses</button>
+              <button type="button" class="btn btn-sm" data-course-filter="not-started" aria-pressed="false">Not started</button>
               <button type="button" class="btn btn-sm" data-course-filter="in-progress" aria-pressed="false">In progress</button>
               <button type="button" class="btn btn-sm" data-course-filter="completed" aria-pressed="false">Completed</button>
             </div>
@@ -81,6 +83,12 @@
             </div>
             </div>
           </div>
+          <section id="featuredCourse" class="my-course-feature" aria-label="Continue learning" hidden></section>
+          <div class="my-course-browse-tools" hidden>
+            <label>Search courses <input id="myCourseSearch" type="search" placeholder="Search by course title"></label>
+            <label>Sort by <select id="myCourseSort"><option value="recent">Recently active</option><option value="title">Title A–Z</option><option value="progress">Highest progress</option></select></label>
+          </div>
+          <h3 class="my-course-list-title" hidden>Your courses</h3>
           <div class="learning-list"></div>
           <template id="enrolledCourseTemplate"><article class="learning-item" data-course-status="not-started">
                 <div class="course-art python-art" aria-hidden="true"><span>Py</span><i></i><b></b></div>

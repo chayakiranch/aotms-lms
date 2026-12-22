@@ -794,24 +794,31 @@ function mountCourseLearning(root, id, version, options = {}) {
     videoTickets.set(path, entry);
     return entry.promise;
   }
-  async function renderVideo(host,lesson) {
+  async function renderVideo(host,lesson,retryNotice) {
     let alive=true; stageCleanup.push(()=>{alive=false;});
-    const notice = courseNode('div', '', 'classroom-media-notice');
+    const notice = retryNotice || courseNode('div', '', 'classroom-media-notice');
     if (!admin) {
-      notice.hidden = true;
+      notice.hidden = !retryNotice;
       host.classList.add('classroom-video-loading');
     }
     notice.setAttribute('aria-live', 'polite');
-    if (!admin) host.append(notice);
+    if (!admin && !retryNotice) host.append(notice);
     const unavailable = message => {
       if (!alive || !host.isConnected) return;
       if (admin) { host.append(courseNode('p', message)); return; }
       host.classList.remove('classroom-video-loading');
-      notice.replaceChildren(courseNode('p', message), button('Retry video', () => {
+      host.classList.add('classroom-video-unavailable');
+      const retry = button('Retry video', () => {
         alive = false;
-        host.replaceChildren();
-        renderVideo(host, lesson);
-      }));
+        retry.disabled = true;
+        retry.classList.add('classroom-video-retrying');
+        retry.setAttribute('aria-label', 'Retrying video');
+        retry.setAttribute('aria-busy', 'true');
+        host.replaceChildren(notice);
+        host.classList.add('classroom-video-loading');
+        renderVideo(host, lesson, notice);
+      });
+      notice.replaceChildren(courseNode('p', message), retry);
       notice.hidden = false;
     };
     const actualSource = admin && courseLessonVideoSource(lesson);
@@ -846,7 +853,7 @@ function mountCourseLearning(root, id, version, options = {}) {
       player.setAttribute('playsinline','');
       if (!admin) {
         player.addEventListener('loadedmetadata', () => {
-          host.classList.remove('classroom-video-loading');
+          host.classList.remove('classroom-video-loading', 'classroom-video-unavailable');
           notice.hidden = true;
         });
         player.addEventListener('playing', () => { notice.hidden = true; });
@@ -922,7 +929,7 @@ function mountCourseLearning(root, id, version, options = {}) {
     } else if (embed) {
       const frame=courseNode('iframe');Object.assign(frame,{src:embed,title:lesson.title+' video',allowFullscreen:true});frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';host.append(frame);
       if (!admin) {
-        frame.addEventListener('load', () => { host.classList.remove('classroom-video-loading'); notice.hidden = true; });
+        frame.addEventListener('load', () => { host.classList.remove('classroom-video-loading', 'classroom-video-unavailable'); notice.hidden = true; });
         const fallback = Object.assign(courseNode('a', 'Open video in a new tab', 'l-btn'), {href: safeCourseUrl(lesson.video, true) || embed, target:'_blank', rel:'noopener'});
         host.append(fallback);
       }

@@ -975,10 +975,21 @@
         detail.scrollIntoView({ block: 'nearest' });
         try {
           const data = await request(base + '/' + item.id);
-          const back = button('Back to inbox', () => { detail.hidden = true; list.hidden = false; filters.hidden = false; more.hidden = offset >= Number(notice.dataset.total); });
+          const back = button('Back to inbox', () => { detail.hidden = true; list.hidden = false; filters.hidden = false; notice.hidden = false; more.hidden = offset >= Number(notice.dataset.total); });
           const title = el('h3', data.title || 'Question discussion');
           const question = el('p', data.question, 'student-qa-text');
-          const tag = el('small', data.category === 'support' ? 'Private support' : 'Course content', 'student-qa-tag');
+          const tag = el('span', data.category === 'support' ? 'Private support' : 'Course content', 'admin-qa-badge');
+          const intro = el('div', '', 'admin-qa-discussion-intro');
+          const nav = el('div', '', 'admin-qa-discussion-nav'); nav.append(back, tag);
+          const questionPanel = el('div', '', 'admin-qa-question-panel');
+          const author = item.author || 'Learner';
+          const byline = el('div', '', 'admin-qa-question-byline');
+          const avatar = el('span', author.trim().charAt(0).toUpperCase(), 'admin-announcement-avatar');
+          avatar.setAttribute('aria-hidden', 'true');
+          const authorInfo = el('div'); authorInfo.append(el('strong', author), el('small', 'Asked ' + new Date(data.createdAt).toLocaleDateString()));
+          byline.append(avatar, authorInfo);
+          questionPanel.append(byline, title, question);
+          intro.append(nav, questionPanel);
           const replies = el('div', '', 'student-qa-replies');
           const addReply = (body, admin) => {
             const row = el('article', '', 'student-qa-reply');
@@ -987,10 +998,12 @@
           if (data.previousAnswer) addReply(data.previousAnswer, true);
           for (const reply of data.replies) addReply(reply.body, reply.fromAdmin);
           const form = el('form', '', 'student-qa-reply-form');
-          const answer = field('Your reply', '', { multiline: true, max: 2000, required: true });
+          const answer = field('Reply to student', '', { multiline: true, max: 2000, required: true });
+          answer.input.placeholder = 'Write a helpful response…';
           const send = el('button', 'Post reply', 'primary'); send.type = 'submit';
           const message = el('p'); message.setAttribute('role', 'status');
-          form.append(answer.wrap, send, message);
+          const formActions = el('div', '', 'admin-qa-reply-actions'); formActions.append(send);
+          form.append(answer.wrap, formActions, message);
           form.onsubmit = async event => {
             event.preventDefault(); if (!answer.input.value.trim() || send.disabled) return;
             send.disabled = true;
@@ -1007,8 +1020,10 @@
               resolve.textContent = item.resolvedAt ? 'Reopen question' : 'Mark resolved'; await load();
             } catch (error) { message.textContent = error.message; }
           });
-          list.hidden = true; more.hidden = true; filters.hidden = true;
-          detail.replaceChildren(back, tag, title, question, replies, form, resolve);
+          list.hidden = true; more.hidden = true; filters.hidden = true; notice.hidden = true;
+          const actions = el('div', '', 'admin-qa-discussion-actions');
+          actions.append(el('small', 'Manage discussion status'), resolve);
+          detail.replaceChildren(intro, replies, form, actions);
         } catch (error) { detail.replaceChildren(el('p', error.message), button('Back to inbox', () => { detail.hidden = true; })); }
       }
       async function load(append = false) {
@@ -1021,14 +1036,19 @@
           const data = await request(base + '?' + query);
           if (current !== generation) return;
           for (const item of data.questions) {
-            const row = el('article', '', 'student-qa-row');
+            const row = el('article', '', 'admin-qa-card');
             const title = button(item.title || item.question.slice(0, 100), () => openQuestion(item), 'workspace-text-button');
-            row.append(title, el('small', [item.category === 'support' ? 'Private support' : 'Course content', item.author, item.resolvedAt ? 'Resolved' : item.replies ? 'Answered' : 'Unanswered'].filter(Boolean).join(' · ')));
+            const meta = el('div', '', 'admin-qa-card-meta');
+            const status = item.resolvedAt ? 'Resolved' : item.replies ? 'Answered' : 'Unanswered';
+            meta.append(el('span', item.category === 'support' ? 'Private support' : 'Course content', 'admin-qa-badge'),
+              el('small', item.author || 'Learner'), el('span', status, 'admin-qa-status ' + status.toLowerCase()));
+            const arrow = el('span', '›', 'admin-qa-open-icon'); arrow.setAttribute('aria-hidden', 'true');
+            row.append(meta, title, arrow);
             list.append(row);
           }
           offset += data.questions.length; notice.dataset.total = data.total;
           more.hidden = offset >= data.total || !detail.hidden;
-          notice.textContent = data.total ? data.total + ' questions' : 'No matching questions.';
+          notice.textContent = data.total ? data.total + (data.total === 1 ? ' question' : ' questions') : 'No matching questions.';
         } catch (error) { if (current === generation) notice.textContent = error.message; }
         finally { if (current === generation) more.disabled = false; }
       }
@@ -1036,7 +1056,93 @@
       search.input.oninput = () => { clearTimeout(timer); timer = setTimeout(() => load(), 300); };
       await load();
     }
+    async function announcements() {
+      const base = '/api/v1/admin/courses/' + encodeURIComponent(id) + '/community/announcements';
+      const studentBase = '/api/v1/courses/' + encodeURIComponent(id) + '/community/announcements';
+      const list = el('div', '', 'admin-announcement-list');
+      const notice = el('p', '', 'workspace-feedback'); notice.setAttribute('role', 'status');
+      function compose(item) {
+        dialog(item ? 'Edit announcement' : 'Publish announcement', content => {
+          const title = field('Title', item?.title || '', { required: true, max: 160 });
+          const body = field('Message', item?.body || '', { multiline: true, required: true, max: 4000 });
+          content.append(title.wrap, body.wrap); return { title, body };
+        }, async ({ title, body }) => {
+          const payload = { title: title.input.value.trim(), body: body.input.value.trim() };
+          if (!payload.title || !payload.body) throw new Error('Enter a title and message.');
+          await request(base + (item ? '/' + item.id : ''), { method: item ? 'PUT' : 'POST', body: JSON.stringify(payload) });
+          await load(); notice.textContent = item ? 'Announcement updated.' : 'Announcement published.';
+        }, item ? 'Save changes' : 'Publish');
+      }
+      const publish = button('Publish announcement', () => compose(), 'primary'); publish.disabled = readOnly;
+      const header = el('div', '', 'admin-announcement-header');
+      header.append(heading('Announcements', 'Publish updates to the classroom and manage learner comments.'), publish);
+      panel.append(header, notice, list);
+      async function showComments(item, target, offset = 0) {
+        target.replaceChildren(el('p', 'Loading comments…'));
+        try {
+          const data = await request(studentBase + '/' + item.id + '/comments?offset=' + offset);
+          target.replaceChildren();
+          if (!data.comments.length) target.append(el('p', 'No comments yet.'));
+          for (const comment of data.comments) {
+            const row = el('article', '', 'admin-announcement-comment');
+            const avatar = el('span', (comment.author || 'Learner').trim().charAt(0).toUpperCase(), 'admin-announcement-avatar');
+            avatar.setAttribute('aria-hidden', 'true');
+            const content = el('div', '', 'admin-announcement-comment-content');
+            content.append(el('strong', comment.author), el('small', new Date(comment.createdAt).toLocaleDateString()), el('p', comment.body, 'student-qa-text'));
+            if (comment.reportCount) content.append(el('small', comment.reportCount + ' report(s)', 'admin-announcement-report-count'));
+            const remove = button('Delete comment', async () => {
+              if (!window.confirm('Delete this comment permanently?')) return;
+              try { await request(base + '/' + item.id + '/comments/' + comment.id, { method: 'DELETE' }); await showComments(item, target); }
+              catch (error) { notice.textContent = error.message; }
+            });
+            remove.disabled = readOnly; remove.className = 'admin-announcement-quiet danger';
+            row.append(avatar, content, remove); target.append(row);
+          }
+          if (offset) target.append(button('Previous comments', () => showComments(item, target, Math.max(0, offset - 50))));
+          if (data.hasMore) target.append(button('Next comments', () => showComments(item, target, offset + 50)));
+        } catch (error) { target.replaceChildren(el('p', error.message), button('Try again', () => showComments(item, target, offset))); }
+      }
+      async function load() {
+        notice.textContent = 'Loading announcements…'; list.replaceChildren();
+        try {
+          const data = await request(base);
+          notice.textContent = '';
+          if (!data.announcements.length) list.append(empty('No announcements published yet.'));
+          for (const item of data.announcements) {
+            const row = el('article', '', 'admin-announcement-card');
+            const meta = el('div', '', 'admin-announcement-meta');
+            meta.append(el('span', 'Announcement', 'admin-announcement-badge'),
+              el('small', item.author + ' · ' + new Date(item.createdAt).toLocaleDateString()));
+            row.append(meta, el('h3', item.title), el('p', item.body, 'student-qa-text'));
+            const controls = el('div', '', 'admin-announcement-controls');
+            const comments = el('div', '', 'admin-announcement-comments'); comments.hidden = true;
+            const show = button('Comments (' + item.commentCount + ')', async () => {
+              comments.hidden = !comments.hidden;
+              show.setAttribute('aria-expanded', String(!comments.hidden));
+              if (!comments.hidden) await showComments(item, comments);
+            });
+            show.setAttribute('aria-expanded', 'false');
+            const edit = button('Edit', () => compose(item)); edit.disabled = readOnly; edit.className = 'admin-announcement-quiet';
+            const remove = button('Delete', async () => {
+              if (!window.confirm('Delete this announcement and all its comments permanently?')) return;
+              try { await request(base + '/' + item.id, { method: 'DELETE' }); await load(); notice.textContent = 'Announcement deleted.'; }
+              catch (error) { notice.textContent = error.message; }
+            }); remove.disabled = readOnly; remove.className = 'admin-announcement-quiet danger';
+            controls.append(show, edit, remove);
+            if (item.reportCount) {
+              const clear = button('Clear reports (' + item.reportCount + ')', async () => {
+                try { await request(base + '/' + item.id + '/reports', { method: 'DELETE' }); await load(); }
+                catch (error) { notice.textContent = error.message; }
+              }); clear.disabled = readOnly; controls.append(clear);
+            }
+            row.append(controls, comments); list.append(row);
+          }
+        } catch (error) { notice.textContent = error.message; list.append(button('Try again', load)); }
+      }
+      await load();
+    }
     try {
+      if (tab === 'announcements') { await announcements(); return; }
       if (tab === 'student-qa') { await studentQA(); return; }
       if (tab === 'pricing') pricing();
       if (tab === 'curriculum') curriculum();

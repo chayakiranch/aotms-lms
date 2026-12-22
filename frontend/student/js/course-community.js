@@ -33,6 +33,99 @@ function createCourseCommunity(courseId, enrolled, curriculum = [], supportUrl =
     return item;
   }
 
+  function announcementCard(item) {
+    const card = make('section', '', 'announcement-post');
+    const avatar = name => {
+      const initials = (name || 'Course team').trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
+      const el = make('span', initials, 'announcement-avatar');
+      el.setAttribute('aria-hidden', 'true');
+      return el;
+    };
+    function timestamp(value) {
+      const date = new Date(value);
+      const days = Math.max(0, Math.floor((Date.now() - date.getTime()) / 86400000));
+      const unit = days >= 365 ? 'year' : days >= 30 ? 'month' : days >= 7 ? 'week' : 'day';
+      const divisor = unit === 'year' ? 365 : unit === 'month' ? 30 : unit === 'week' ? 7 : 1;
+      const time = make('time', days ? new Intl.RelativeTimeFormat(undefined, { numeric: 'always' }).format(-Math.floor(days / divisor), unit) : 'today');
+      time.dateTime = date.toISOString(); time.title = textDate(value); return time;
+    }
+    function reportFlag(path, label) {
+      const report = make('details', '', 'announcement-report');
+      const flag = make('summary', '⚐'); flag.setAttribute('aria-label', label); flag.title = label;
+      const reportButton = make('button', label, 'btn btn-outline'); reportButton.type = 'button';
+      const reportStatus = make('span'); reportStatus.setAttribute('role', 'status');
+      reportButton.onclick = async () => {
+        reportButton.disabled = true;
+        try {
+          await courseApi.request(path, { method: 'POST', signedIn: true });
+          reportStatus.textContent = 'Report submitted.';
+        } catch (error) { reportStatus.textContent = error.message || 'Could not submit report.'; reportButton.disabled = false; }
+      };
+      report.append(flag, reportButton, reportStatus); return report;
+    }
+    const header = make('div', '', 'announcement-author');
+    const byline = make('div');
+    byline.append(make('strong', item.author || 'Course team'), make('span', 'posted an announcement ·'), timestamp(item.createdAt));
+    const report = reportFlag(endpoint + '/announcements/' + item.id + '/report', 'Report announcement');
+    header.append(avatar(item.author), byline, report);
+    const body = make('div', '', 'announcement-body');
+    // Preserve paragraphs and turn plain URLs into safe links.
+    for (const part of String(item.body || '').split(/(https?:\/\/[^\s<>]+)/g)) {
+      if (/^https?:\/\//i.test(part)) {
+        const link = make('a', part); link.href = part; link.target = '_blank'; link.rel = 'noopener noreferrer'; body.append(link);
+      } else body.append(document.createTextNode(part));
+    }
+    const form = make('form', '', 'announcement-comment-form');
+    const input = make('textarea'); input.placeholder = 'Enter your comment'; input.setAttribute('aria-label', 'Enter your comment');
+    input.maxLength = 2000; input.required = true; input.rows = 1;
+    const submit = make('button', 'Post comment', 'btn btn-primary'); submit.type = 'submit'; submit.hidden = true;
+    const status = make('p'); status.setAttribute('role', 'status');
+    form.append(avatar('You'), input, submit);
+    const toggle = make('button', '', 'announcement-comments-toggle'); toggle.type = 'button';
+    const comments = make('div', '', 'announcement-comments'); comments.hidden = true;
+    let count = Number(item.commentCount) || 0, loaded = 0, initialized = false;
+    const updateToggle = () => { toggle.textContent = (comments.hidden ? 'Show' : 'Hide') + ' comments (' + count + ')'; };
+    async function loadComments() {
+      const more = comments.querySelector('.announcement-load-more'); more?.remove();
+      status.textContent = 'Loading comments…';
+      try {
+        const result = await courseApi.request(endpoint + '/announcements/' + item.id + '/comments?offset=' + loaded, { signedIn: true });
+        for (const comment of result.comments) {
+          const row = make('div', '', 'announcement-comment');
+          const content = make('div', '', 'announcement-comment-content');
+          const meta = make('div', '', 'announcement-comment-meta');
+          meta.append(make('strong', comment.author), make('span', '·'), timestamp(comment.createdAt), make('span', '·'),
+            reportFlag(endpoint + '/announcements/' + item.id + '/comments/' + comment.id + '/report', 'Report comment'));
+          content.append(meta, make('p', comment.body));
+          row.append(avatar(comment.author), content); comments.append(row);
+        }
+        loaded += result.comments.length; initialized = true; status.textContent = '';
+        if (result.hasMore) {
+          const next = make('button', 'Load more comments', 'btn btn-outline announcement-load-more'); next.type = 'button';
+          next.onclick = () => loadComments(); comments.append(next);
+        }
+      } catch (error) { status.textContent = error.message || 'Could not load comments. Try again.'; initialized = false; }
+    }
+    toggle.onclick = async () => {
+      comments.hidden = !comments.hidden; toggle.setAttribute('aria-expanded', String(!comments.hidden)); updateToggle();
+      if (!comments.hidden && !initialized) await loadComments();
+    };
+    input.addEventListener('input', () => { submit.hidden = !input.value.trim(); });
+    form.onsubmit = async event => {
+      event.preventDefault(); if (!input.value.trim()) return;
+      submit.disabled = true;
+      try {
+        await courseApi.request(endpoint + '/announcements/' + item.id + '/comments', { method: 'POST', signedIn: true, body: { body: input.value.trim() } });
+        input.value = ''; submit.hidden = true; count++; loaded = 0; initialized = false; comments.replaceChildren();
+        comments.hidden = false; toggle.setAttribute('aria-expanded', 'true'); updateToggle(); await loadComments();
+      } catch (error) { status.textContent = error.message || 'Could not post comment.'; }
+      finally { submit.disabled = false; }
+    };
+    toggle.setAttribute('aria-expanded', 'false'); updateToggle();
+    card.append(header, make('h3', item.title), body, form, toggle, status, comments);
+    return card;
+  }
+
   function showQuestions(host, lessonId, announcement) {
     const titles = new Map(curriculum.flatMap(module => module.lessons).map(lesson => [lesson.id, lesson.title]));
     const selected = titles.has(lessonId) ? lessonId : '';
@@ -250,6 +343,57 @@ function createCourseCommunity(courseId, enrolled, curriculum = [], supportUrl =
     load(announcement);
   }
 
+  function reviewCard(item) {
+    const card = make('article', '', 'classroom-review-card');
+    const avatar = make('span', (item.author || 'L').trim().charAt(0).toUpperCase(), 'classroom-review-avatar');
+    avatar.setAttribute('aria-hidden', 'true');
+    const content = make('div', '', 'classroom-review-content');
+    const meta = make('div', '', 'classroom-review-meta');
+    const stars = make('span', '★'.repeat(item.rating) + '☆'.repeat(5 - item.rating), 'classroom-review-stars');
+    stars.setAttribute('aria-label', item.rating + ' out of 5 stars');
+    const date = new Date(item.updatedAt);
+    const days = Math.max(0, Math.floor((Date.now() - date.getTime()) / 86400000));
+    const relative = days < 1 ? 'Today' : new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
+      .format(-Math.max(1, Math.floor(days / (days >= 365 ? 365 : days >= 7 ? 7 : 1))), days >= 365 ? 'year' : days >= 7 ? 'week' : 'day');
+    const time = make('time', relative); time.dateTime = date.toISOString(); time.title = textDate(item.updatedAt);
+    meta.append(stars, time);
+    const actions = make('div', '', 'classroom-review-actions');
+    const status = make('p'); status.setAttribute('role', 'status');
+    const votes = [];
+    let busy = false;
+    function thumb(helpful) {
+      const button = make('button', '', 'classroom-review-vote'); button.type = 'button';
+      const label = helpful ? 'Helpful' : 'Not helpful'; button.title = label; button.setAttribute('aria-label', label);
+      button.setAttribute('aria-pressed', String(item.myVote === helpful)); button.disabled = !item.canVote;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS(svg.namespaceURI, 'path');
+      path.setAttribute('d', 'M7 10v11H3V10h4Zm0 0 5-8c2 0 3 2 2 5l-1 3h6c2 0 3 1 2 4l-2 6H7');
+      svg.append(path); if (!helpful) svg.style.transform = 'rotate(180deg)';
+      button.append(svg); votes.push(button);
+      button.onclick = async () => {
+        if (busy || item.myVote === helpful) return;
+        busy = true; votes.forEach(v => { v.disabled = true; }); status.textContent = '';
+        try {
+          await courseApi.request('courses/' + encodeURIComponent(courseId) + '/reviews/' + encodeURIComponent(item.id) + '/vote?helpful=' + helpful,
+            { method: 'PUT', signedIn: true });
+          item.myVote = helpful;
+          votes[0].setAttribute('aria-pressed', String(helpful)); votes[1].setAttribute('aria-pressed', String(!helpful));
+          status.textContent = 'Feedback saved.';
+        } catch (error) { status.textContent = error.message || 'Could not save feedback.'; }
+        finally { busy = false; votes.forEach(v => { v.disabled = false; }); }
+      };
+      return button;
+    }
+    actions.append(thumb(true), thumb(false));
+    if (enrolled && item.id && item.canVote) {
+      const report = communityReportButton(courseId, 'review', item.id); report.className = 'classroom-review-report'; actions.append(report);
+    }
+    content.append(make('strong', item.author || 'Learner'), meta, formattedText(item.body),
+      make('small', 'Was this review helpful?', 'classroom-review-helpful-label'), actions, status);
+    card.append(avatar, content); return card;
+  }
+
   function showReviews(host, room) {
     const { count, average, breakdown } = room.ratingSummary;
     const feedback = make('div', '', 'course-review-summary');
@@ -302,7 +446,7 @@ function createCourseCommunity(courseId, enrolled, curriculum = [], supportUrl =
       const term = search.value.trim().toLowerCase();
       const matches = room.reviews.filter(item =>
         (!filter.value || item.rating === Number(filter.value)) && item.body.toLowerCase().includes(term));
-      list.replaceChildren(...matches.map(item => {const card=entry('★'.repeat(item.rating)+' · '+item.rating+' out of 5',item.body,item.updatedAt);if(enrolled&&item.id)card.append(communityReportButton(courseId,'review',item.id));return card;}));
+      list.replaceChildren(...matches.map(reviewCard));
       if (!matches.length) list.append(make('p', room.reviews.length ? 'No recent reviews match your filters.' : 'No reviews yet.'));
     }
     search.addEventListener('input', filterReviews);
@@ -410,7 +554,7 @@ function createCourseCommunity(courseId, enrolled, curriculum = [], supportUrl =
       if (message) heading.focus();
       if (name === 'Announcements') {
         if (!room.announcements.length) host.append(make('p', 'No announcements have been posted.'));
-        for (const item of room.announcements) host.append(entry(item.title, item.body, item.createdAt));
+        for (const item of room.announcements) host.append(announcementCard(item));
       } else {
         showReviews(host, room);
       }
