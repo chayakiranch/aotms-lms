@@ -318,6 +318,11 @@ def open_landing() -> RedirectResponse:
     return RedirectResponse("/student/html/index.html")
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def open_favicon() -> RedirectResponse:
+    return RedirectResponse("/shared/assets/logo-icon.png")
+
+
 @app.get("/student/html/admin-login.html", include_in_schema=False)
 def open_login() -> RedirectResponse:
     return RedirectResponse(LOGIN_PAGE)

@@ -12,6 +12,7 @@ fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
 fs.cpSync(path.join(root, 'frontend'), path.join(output, 'static'), { recursive: true });
 const routes = [
+  { src: '^/favicon\\.ico$', status: 307, headers: { Location: '/shared/assets/logo-icon.png' } },
   { src: '^/api/(.*)$', dest: url.origin + '/api/$1' },
   { src: '^/$', status: 307, headers: { Location: '/student/html/index.html' } },
   { src: '^/admin/?$', status: 307, headers: { Location: '/admin/html/index.html' } },
