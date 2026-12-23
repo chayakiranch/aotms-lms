@@ -6,6 +6,25 @@
 .verification-card, .verification-help { padding: clamp(20px, 4vw, 30px); border: 1px solid var(--line); border-radius: var(--radius); }
 .verification-card { background: var(--card); box-shadow: var(--shadow-sm); }
 .verification-help { background: var(--card); }
+.verification-demo { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+.verification-demo code { display: block; margin-top: 12px; overflow-wrap: anywhere; color: var(--ink-soft); font-size: 12px; }
+.verification-demo .btn { width: 100%; }
+.verified-certificate { margin-top: 20px; }
+.verified-certificate[hidden] { display: none; }
+.verified-certificate img { display: block; width: 100%; height: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; }
+.verified-certificate .btn { margin-top: 12px; }
+.verification-showing > :not(main):not(script):not(.site-header):not(.skip-link) { display: none !important; }
+.verification-showing .verification-heading,
+.verification-showing .verification-layout { display: none; }
+.verification-showing .verification-page {
+  width: min(100%, 1120px);
+  min-height: calc(100vh - 80px);
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 36px);
+}
+.verification-showing .verified-certificate { margin: 0; }
+.certificate-view-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.certificate-view-actions .btn { margin: 0; }
 .verification-layout h2 { font-size: 19px; }
 .verification-card form, .verification-help .btn { margin-top: 18px; }
 .verification-result:not(:empty) { margin-top: 18px; padding: 12px 14px; border-radius: 9px; background: var(--bg); color: var(--ink-soft); }

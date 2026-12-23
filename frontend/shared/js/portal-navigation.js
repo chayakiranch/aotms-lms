@@ -15,9 +15,12 @@ const PortalNavigation = (() => {
     }
   }
 
-  function sidebarPin(key, enabled, disabled) {
-    let pinned = false;
-    try { pinned = localStorage.getItem(key) === enabled; } catch { /* Use defaults. */ }
+  function sidebarPin(key, enabled, disabled, defaultPinned = false) {
+    let pinned = defaultPinned;
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) pinned = saved === enabled;
+    } catch { /* Use defaults. */ }
     return {
       pinned,
       store(value) {
@@ -487,7 +490,7 @@ const PortalNavigation = (() => {
 
   const studentControls = new WeakMap();
 
-  function connectStudent(root = document, pinKey = 'aotmsSidebarPinned') {
+  function connectStudent(root = document, pinKey = 'aotmsStudentSidebarPinnedV2') {
     const shell = root.querySelector('#studentShell');
     const sidebar = shell?.querySelector('#studentSidebar');
     const pin = sidebar?.querySelector('#sidebarPin');
@@ -500,7 +503,7 @@ const PortalNavigation = (() => {
     }
 
     const desktop = window.matchMedia('(min-width: 821px)');
-    const pinState = sidebarPin(pinKey, '1', '0');
+    const pinState = sidebarPin(pinKey, '1', '0', pinKey === 'aotmsStudentSidebarPinnedV2');
     let pinned = pinState.pinned;
     let drawer = false;
 

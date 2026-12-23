@@ -5,7 +5,7 @@ WORKDIR /app
 
 COPY backend/requirements.txt backend/requirements.txt
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates fonts-dejavu-core \
+    && apt-get install -y --no-install-recommends ca-certificates fonts-dejavu-core libreoffice-impress \
     && rm -rf /var/lib/apt/lists/* \
     && python -m pip install --no-cache-dir -r backend/requirements.txt \
     && useradd --system --uid 10001 app \

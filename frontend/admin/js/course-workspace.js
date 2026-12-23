@@ -183,6 +183,7 @@
       working.questionBank = Array.isArray(working.questionBank) ? working.questionBank : [];
       for (const section of working.curriculum) {
         for (const lesson of section.lessons || []) {
+          if (lesson.type === 'exam' && lesson.assessment?.bankMode === 'course') continue;
           for (const question of lesson.assessment?.questions || []) {
             let match = working.questionBank.find((item) => item.id === question.id) ||
               working.questionBank.find((item) => item.text === question.text &&
@@ -200,6 +201,11 @@
     function syncBank() {
       for (const section of working.curriculum) {
         for (const lesson of section.lessons || []) {
+          if (lesson.type === 'exam' && lesson.assessment?.bankMode === 'course') {
+            lesson.assessment.questions = working.questionBank.map(({ id, text, choices, correct, explanation }) =>
+              ({ id, text, choices, correct, explanation: explanation || '' }));
+            continue;
+          }
           if (!lesson.assessment?.questions) continue;
           lesson.assessment.questions = lesson.assessment.questions.map((question) => {
             const source = working.questionBank.find((item) => item.id === question.id);
@@ -211,7 +217,8 @@
       }
     }
     const usage = (questionId) => working.curriculum.reduce((count, section) => count +
-      (section.lessons || []).filter((lesson) => (lesson.assessment?.questions || []).some((q) => q.id === questionId)).length, 0);
+      (section.lessons || []).filter((lesson) => lesson.assessment?.bankMode !== 'course' &&
+        (lesson.assessment?.questions || []).some((q) => q.id === questionId)).length, 0);
     ensureBank();
     function pricing() {
       panel.append(heading(
@@ -422,7 +429,7 @@
       const search = field('Search questions', '', { type: 'search', placeholder: 'Search questions' });
       const list = el('div', '', 'workspace-list');
       const add = button('+ New question', () => editQuestion(null, (item) => {
-        working.questionBank.push(item); dirty(); draw();
+        working.questionBank.push(item); syncBank(); dirty(); draw();
       }), 'primary');
       add.disabled = readOnly;
       function draw() {
@@ -442,7 +449,7 @@
           const remove = iconButton('×', 'Remove question', () => {
             if (usage(item.id)) { feedback.textContent = 'Remove this question from its quizzes first.'; return; }
             if (window.confirm('Remove this question from the bank?')) {
-              working.questionBank = working.questionBank.filter((q) => q.id !== item.id); dirty(); draw();
+              working.questionBank = working.questionBank.filter((q) => q.id !== item.id); syncBank(); dirty(); draw();
             }
           }, readOnly);
           row.append(title, el('span', item.kind === 'true-false' ? 'True or false' : 'Single choice'),
@@ -530,8 +537,49 @@
           privateVideoId = ''; videoInfo.textContent = 'Private video removed from this lesson.';
         }));
         const article = field('Reading content', original?.text || '', { multiline: true, max: 15000 });
-          const pdf = field('Documents', (original?.resources || []).map((r) => (r.label || 'Document') + ' | ' + (r.privateDocumentId ? 'private:' + r.privateDocumentId : r.url || '') + ' | ' + (r.mode || (r.download ? 'download' : 'both'))).join('\n'),
-          { multiline: true, max: 10000, help: 'One document per line: Title | HTTPS URL | both, read or download. New documents default to both.' });
+        const pdf = { wrap: el('div', '', 'workspace-type-fields') };
+        const documents = (original?.resources || []).map(r => ({ ...r }));
+        const documentLabel = el('label', 'Upload documents', 'workspace-field');
+        const documentUpload = el('input');
+        documentUpload.type = 'file';
+        documentUpload.accept = '.pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation';
+        documentUpload.multiple = true;
+        documentLabel.append(documentUpload, el('small', 'PDF or PowerPoint PPTX, up to 25 MB each. Slides are converted to PDF for viewing.'));
+        const documentList = el('div', '', 'workspace-list');
+        let documentsUploading = false;
+        function drawDocuments() {
+          documentList.replaceChildren();
+          documents.forEach((resource, index) => {
+            const row = el('div', '', 'workspace-controls');
+            row.append(el('span', resource.label || 'Document'));
+            if (!resource.privateDocumentId) row.append(el('small', 'Legacy link — replace with an upload.'));
+            row.append(button('Remove', () => { documents.splice(index, 1); drawDocuments(); }));
+            documentList.append(row);
+          });
+        }
+        documentUpload.addEventListener('change', async () => {
+          const files = [...documentUpload.files];
+          if (!files.length) return;
+          documentsUploading = true; documentUpload.disabled = true;
+          const mime = { pdf: 'application/pdf', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
+          try {
+            for (const file of files) {
+              const kind = file.name.split('.').pop().toLowerCase();
+              if (!mime[kind] || file.size > 25 * 1024 * 1024) {
+                feedback.textContent = 'Choose PDF or PPTX files up to 25 MB each.'; continue;
+              }
+              feedback.textContent = 'Uploading ' + file.name + '…';
+              const result = await request('/api/v1/private-video/documents/uploads', {
+                method: 'POST', body: new Blob([file], { type: mime[kind] })
+              });
+              documents.push({ label: file.name.replace(/\.(pdf|pptx)$/i, ''), privateDocumentId: result.id, mode: 'read' });
+              drawDocuments(); feedback.textContent = 'Document uploaded.';
+            }
+          } catch (error) { feedback.textContent = error.message; feedback.dataset.state = 'error'; }
+          finally { documentsUploading = false; documentUpload.disabled = false; documentUpload.value = ''; }
+        });
+        drawDocuments();
+        pdf.wrap.append(documentLabel, documentList);
         const codeLanguage = field('Language', original?.code?.language || 'python', { options: [['python', 'Python'], ['javascript', 'JavaScript']] });
         const instructions = field('Instructions', original?.code?.instructions || '', { multiline: true, max: 8000 });
         const starter = field('Starter code', original?.code?.starter || '', { multiline: true, max: 8000 });
@@ -542,6 +590,10 @@
         const assessment = el('div', '', 'workspace-type-fields');
         const settings = original?.assessment || {};
         const count = field('Questions per attempt', settings.count || 0, { type: 'number', min: 0, maxNumber: 500, help: 'Zero uses all selected questions.' });
+        const examCount = field('Random questions per exam', settings.count || Math.min(3, working.questionBank.length || 3), {
+          type: 'number', min: 1, maxNumber: 500,
+          help: 'Each attempt draws this many questions at random from the course question bank. ' + working.questionBank.length + ' available.'
+        });
         const pass = field('Pass mark (%)', settings.pass ?? 70, { type: 'number', min: 0, maxNumber: 100 });
         const duration = field('Time limit in minutes', settings.minutes || 0, { type: 'number', min: 0, maxNumber: 300 });
         const attempts = field('Attempt limit', settings.attempts || 0, { type: 'number', min: 0, maxNumber: 100, help: 'Zero allows unlimited attempts.' });
@@ -554,19 +606,27 @@
           option.input.addEventListener('change', () => option.input.checked ? selected.add(q.id) : selected.delete(q.id));
           choices.append(option.wrap);
         });
-        assessment.append(el('h3', 'Select questions'), choices, count.wrap, pass.wrap, duration.wrap, attempts.wrap, examInstructions.wrap);
+        const quizSelection = el('div');
+        quizSelection.append(el('h3', 'Select questions'), choices, count.wrap);
+        const examSelection = el('div');
+        examSelection.append(el('p', 'Questions are drawn from the entire course question bank.', 'section-help'), examCount.wrap);
+        assessment.append(quizSelection, examSelection, pass.wrap, duration.wrap, attempts.wrap, examInstructions.wrap);
         function show() {
           video.hidden = type.input.value !== 'video';
+          sample.wrap.hidden = type.input.value !== 'video';
           article.wrap.hidden = type.input.value !== 'article';
           pdf.wrap.hidden = type.input.value !== 'pdf';
           code.hidden = type.input.value !== 'code';
           assessment.hidden = !['quiz', 'exam'].includes(type.input.value);
+          quizSelection.hidden = type.input.value !== 'quiz';
+          examSelection.hidden = type.input.value !== 'exam';
         }
         type.input.addEventListener('change', show); show();
         content.append(video, article.wrap, pdf.wrap, code, assessment);
         body.append(title.wrap, description.wrap, type.wrap, minutes.wrap, sample.wrap, required.wrap, content);
         return { title, description, type, minutes, sample, required, videoUrl, article, pdf, codeLanguage, instructions, starter,
-          tests, hiddenTests, selected, count, pass, duration, attempts, examInstructions,
+          tests, hiddenTests, selected, count, examCount, pass, duration, attempts, examInstructions,
+          getDocuments: () => ({ documents, uploading: documentsUploading }),
           getVideo: () => ({ privateVideoId, uploading }) };
       }, (state) => {
         const video = state.getVideo();
@@ -575,7 +635,7 @@
         const title = state.title.input.value.trim();
         if (!title) throw new Error('Enter a lesson title.');
         const lesson = { ...(original?.type === type ? original : {}), id: original?.id || uid(),
-          title, description: state.description.input.value.trim(), type, minutes: Number(state.minutes.input.value), sample: type !== 'exam' && state.sample.input.checked,
+          title, description: state.description.input.value.trim(), type, minutes: Number(state.minutes.input.value), sample: type === 'video' && state.sample.input.checked,
           requiredForCertificate: state.required.input.checked };
         if (type === 'video') {
           const url = state.videoUrl.input.value.trim();
@@ -583,17 +643,13 @@
           lesson.video = url; lesson.privateVideoId = video.privateVideoId;
         } else if (type === 'article') lesson.text = state.article.input.value.trim();
         else if (type === 'pdf') {
-          lesson.resources = state.pdf.input.value.split('\n').filter((line) => line.trim()).map((line) => {
-            const [label, url, delivery = 'both'] = line.split('|').map((part) => part.trim());
-            const mode = delivery || 'both';
-            if (!['both', 'read', 'download'].includes(mode)) throw new Error('Choose both, read or download for each document.');
-              if (label && /^private:[a-f0-9-]{36}$/i.test(url || '') &&
-                (original?.resources || []).some(r => r.privateDocumentId === url.slice(8))) {
-                return {label, privateDocumentId:url.slice(8), mode};
-              }
-            if (!label || !safeUrl(url)) throw new Error('Each document needs a title and HTTPS URL.');
-            return { label, url, mode, download: mode !== 'read' };
-          });
+          const stateDocuments = state.getDocuments();
+          if (stateDocuments.uploading) throw new Error('Wait for document uploads to finish.');
+          if (!stateDocuments.documents.length || stateDocuments.documents.some(r => !r.privateDocumentId))
+            throw new Error('Upload a PDF or PPTX and remove any legacy document links.');
+          lesson.resources = stateDocuments.documents.map(r => ({
+            label: r.label || 'Document', privateDocumentId: r.privateDocumentId, mode: 'read'
+          }));
         } else if (type === 'code') {
           let sampleTests, hiddenTests;
           try { sampleTests = JSON.parse(state.tests.input.value || '[]'); hiddenTests = JSON.parse(state.hiddenTests.input.value || '[]'); }
@@ -601,13 +657,22 @@
           if (!Array.isArray(sampleTests) || !Array.isArray(hiddenTests)) throw new Error('Coding tests must be JSON arrays.');
           lesson.code = { language: state.codeLanguage.input.value, instructions: state.instructions.input.value,
             starter: state.starter.input.value, sampleTests, hiddenTests };
+        } else if (type === 'exam') {
+          const count = Number(state.examCount.input.value);
+          if (!Number.isInteger(count) || count < 1 || count > working.questionBank.length)
+            throw new Error('Choose between 1 and ' + working.questionBank.length + ' random questions. Add questions in the Questions tab if needed.');
+          lesson.assessment = { ...(original?.type === 'exam' ? original.assessment : {}), bankMode: 'course',
+            questions: working.questionBank.map(({ id, text, choices, correct, explanation }) =>
+              ({ id, text, choices, correct, explanation: explanation || '' })), count,
+            pass: Number(state.pass.input.value), minutes: Number(state.duration.input.value),
+            attempts: Number(state.attempts.input.value), instructions: state.examInstructions.input.value };
         } else {
           const selected = working.questionBank.filter((q) => state.selected.has(q.id)).map((q) => ({
             id: q.id, text: q.text, choices: q.choices, correct: q.correct, explanation: q.explanation || ''
           }));
           const count = Number(state.count.input.value);
           if (!selected.length || count > selected.length) throw new Error('Select enough questions for this assessment.');
-          lesson.assessment = { ...(original?.assessment || {}), questions: selected, count,
+          lesson.assessment = { ...(original?.type === 'quiz' ? original.assessment : {}), questions: selected, count,
             pass: Number(state.pass.input.value), minutes: Number(state.duration.input.value),
             attempts: Number(state.attempts.input.value), instructions: state.examInstructions.input.value };
         }
@@ -638,11 +703,11 @@
       function drawPreviews() {
         previewsBox.replaceChildren();
         const head = el('div', '', 'ce-section-head');
-        head.append(heading('Manage Free Previews', 'Choose which non-exam lessons are free to preview, select the primary course introduction, and set preview order.'));
+        head.append(heading('Manage Free Previews', 'Choose video lessons for free preview, select the primary introduction, and set preview order.'));
         const testBtn = button('Test student preview popup', () => {
           const ordered = getOrderedSamples();
           if (!ordered.length) {
-            feedback.textContent = 'Mark at least one non-exam lesson as a free preview first.';
+            feedback.textContent = 'Mark at least one video lesson as a free preview first.';
             feedback.dataset.state = 'error';
             return;
           }
@@ -651,9 +716,21 @@
         head.append(testBtn);
         previewsBox.append(head);
 
-        const nonExams = getAllLessons().filter(({ lesson }) => lesson.type !== 'exam');
+        const allLessons = getAllLessons();
+        const legacy = allLessons.filter(({ lesson }) => lesson.type !== 'video' && lesson.sample);
+        if (legacy.length) {
+          const warning = el('div', '', 'section-help');
+          warning.append(el('p', 'Some older previews use non-video lessons. Remove those selections before publishing.'));
+          const clear = button('Remove non-video previews', () => {
+            legacy.forEach(({ lesson }) => { lesson.sample = false; });
+            dirty(); draw();
+          });
+          clear.disabled = readOnly;
+          warning.append(clear); previewsBox.append(warning);
+        }
+        const nonExams = allLessons.filter(({ lesson }) => lesson.type === 'video');
         if (!nonExams.length) {
-          previewsBox.append(empty('Add video, reading, document, quiz, or coding lessons to configure free previews.'));
+          previewsBox.append(empty('Add a video lesson to configure free previews.'));
           return;
         }
         const selectedIds = new Set(nonExams.filter(({ lesson }) => lesson.sample).map(({ lesson }) => lesson.id));

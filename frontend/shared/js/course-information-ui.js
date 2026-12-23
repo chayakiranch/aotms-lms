@@ -104,16 +104,6 @@ function enhanceInformationPage(page, course, preview, source = course) {
   }
   if(!coverImg){
     cover.replaceChildren(courseNode('span','AOTMS / COURSE'),courseNode('strong',course.title));
-    const sample=lessons.findIndex(lesson=>lesson.sample);
-    if(sample>=0&&!preview){
-      let remaining=sample;
-      for(const [mi,module] of (course.curriculum||[]).entries()){
-        if(remaining<module.lessons.length){
-          const link=courseNode('a','Preview lesson','btn btn-outline');link.href='learning.html?course='+encodeURIComponent(slug)+'&preview=1&lesson='+mi+'-'+remaining;cover.append(link);break;
-        }
-        remaining-=module.lessons.length;
-      }
-    }
   }
   const includes=page.querySelector('.python-access [data-python-includes]');
   if(includes){

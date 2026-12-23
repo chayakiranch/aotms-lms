@@ -10,12 +10,13 @@ from secrets import token_hex
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
+from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field, StrictBool
 from database import set_admin_actor
 
 DEFAULT_POSITIONS = {"name": [50, 43], "course": [50, 59], "date": [50, 72], "code": [50, 90]}
 CODE_PATTERN = re.compile(r"AOTMS-[0-9]{4}-[A-F0-9]{24}")
+DEMO_CERTIFICATE_CODE = "AOTMS-2026-000000000000000000000001"
 FIELDS = "code, course_title, course_type, recipient, issued_on, template, template_version"
 
 
@@ -145,6 +146,8 @@ def issue_certificate(cursor, user_id, course_id, requires_pass):
     template_version = hashlib.sha256(snapshot.encode()).hexdigest()
     issued = datetime.now(timezone.utc).date()
     code = f"AOTMS-{issued.year}-{token_hex(12).upper()}"
+    while code == DEMO_CERTIFICATE_CODE:
+        code = f"AOTMS-{issued.year}-{token_hex(12).upper()}"
     facts = version.get("facts") or []
     recipient = " ".join(name.split()) or " ".join(re.split(r"[._+-]+", fallback)).title() or "Student"
     cursor.execute(
@@ -182,33 +185,74 @@ def font(size):
     return ImageFont.load_default(size=size)
 
 
+def certificate_serif(size, italic=False):
+    names = (["C:/Windows/Fonts/georgiai.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"]
+             if italic else ["C:/Windows/Fonts/georgia.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"])
+    for path in names:
+        if Path(path).is_file():
+            return ImageFont.truetype(path, size)
+    return font(size)
+
+
+def paper_background():
+    gradient = Image.frombytes("L", (256, 256), bytes(
+        round(255 * (1 - abs((x + y) / 255 - 1)))
+        for y in range(256) for x in range(256)
+    )).resize((1600, 1100), Image.Resampling.BILINEAR)
+    paper = ImageOps.colorize(gradient, "#eee5d0", "#fffef9")
+    texture = Image.new("RGBA", paper.size)
+    lines = ImageDraw.Draw(texture)
+    for x in range(-1100, 1600, 6):
+        lines.line((x, 0, x + 1100, 1100), fill=(145, 116, 63, 12), width=1)
+    return Image.alpha_composite(paper.convert("RGBA"), texture).convert("RGB")
+
+
+def paper_seal(draw, cx, cy, radius):
+    gold = "#99752f"
+    draw.polygon([(cx-radius*.55, cy+radius*.45), (cx-radius*.8, cy+radius*1.65),
+                  (cx, cy+radius*1.22), (cx+radius*.8, cy+radius*1.65),
+                  (cx+radius*.55, cy+radius*.45)], fill="#d6b86e", outline=gold)
+    for scale, width in ((1, 4), (.77, 2)):
+        r = radius * scale
+        draw.ellipse((cx-r, cy-r, cx+r, cy+r), outline=gold, width=width)
+    draw.line([(cx-radius*.4, cy), (cx-radius*.1, cy+radius*.3),
+               (cx+radius*.48, cy-radius*.35)], fill=gold, width=max(3, int(radius*.12)), joint="curve")
+
+
 def render_certificate(row, file_format):
     code, title, _, name, issued, template, _ = row
-    image = background_image(template["image"]) if template.get("image") else Image.new("RGB", (1600, 1100), "#fffaf0")
+    image = background_image(template["image"]) if template.get("image") else paper_background()
     draw = ImageDraw.Draw(image)
     width, height = image.size
 
-    def text(value, point, ratio, color="#17253a"):
+    def text(value, point, ratio, color="#1c2d47", serif=False, italic=False):
         x, y = (point[0] * width / 100, point[1] * height / 100)
         size = max(9, round(width * ratio))
         available = max(25, min(x, width - x) * 1.83)
-        face = font(size)
+        get_face = (lambda n: certificate_serif(n, italic)) if serif else font
+        face = get_face(size)
         while size > 9 and draw.textlength(value, font=face) > available:
             size -= 1
-            face = font(size)
+            face = get_face(size)
         draw.text((x, y), value, anchor="mm", font=face, fill=color)
 
     if not template.get("image"):
-        draw.rectangle((35, 35, width - 35, height - 35), outline="#ae7924", width=4)
-        draw.rectangle((50, 50, width - 50, height - 50), outline="#e2be6d", width=2)
-        text("AOTMS GLOBAL PVT. LTD.", (50, 14), .021, "#895b15")
-        text("Certificate of Completion", (50, 25), .047)
-        text("Awarded to", (50, 35), .019)
-        text("for completing", (50, 51), .019)
+        draw.rectangle((34, 34, width - 34, height - 34), outline="#b49860", width=5)
+        draw.rectangle((43, 43, width - 43, height - 43), outline="#b49860", width=2)
+        text("AOTMS", (50, 13), .033, "#1c2d47")
+        text("Sample certificate" if code == DEMO_CERTIFICATE_CODE else "Certificate of achievement",
+             (50, 18), .014, "#765619")
+        text("Certificate of Completion", (50, 27), .039, serif=True)
+        text("Presented to", (50, 36), .019, serif=True)
+        text("for completing", (50, 52), .019, serif=True)
+        paper_seal(draw, width * .5, height * .81, height * .035)
+        draw.line((width*.30, height*.85, width*.43, height*.85), fill="#aa8848", width=2)
+        draw.line((width*.57, height*.85, width*.70, height*.85), fill="#aa8848", width=2)
     positions = template["positions"]
-    text(name, positions["name"], .043)
-    text(title, positions["course"], .027)
-    text("Issued " + issued.isoformat(), positions["date"], .019)
+    text(name, positions["name"], .043, serif=not template.get("image"), italic=True)
+    text(title, positions["course"], .027, serif=not template.get("image"))
+    text("Issued " + issued.isoformat(), positions["date"], .019,
+         "#765619" if not template.get("image") else "#1c2d47", serif=not template.get("image"))
     text(code, positions["code"], .015)
     stream = BytesIO()
     image.save(stream, format=file_format, resolution=150)
@@ -444,6 +488,9 @@ def register_certificates(app, current_user, course_cursor, requires_pass, requi
     @router.get("/certificates/{code}")
     def verify(code: str, response: Response):
         response.headers["Cache-Control"] = "no-store"
+        if code == DEMO_CERTIFICATE_CODE:
+            return {"id": code, "recipient": "Demo Student", "course": "Python Fundamentals",
+                    "completed": "2026-01-15", "demo": True}
         if not CODE_PATTERN.fullmatch(code):
             raise HTTPException(404, "Certificate not found.")
         with course_cursor() as cursor:
@@ -455,5 +502,24 @@ def register_certificates(app, current_user, course_cursor, requires_pass, requi
             return {"id": code, "status": "revoked"}
         details = serialize(row[:-1])
         return {key: details[key] for key in ("id", "course", "recipient", "completed")}
+
+    @router.get("/certificates/{code}/{kind}")
+    def public_certificate_file(code: str, kind: str):
+        if not CODE_PATTERN.fullmatch(code) or kind not in ("png", "pdf"):
+            raise HTTPException(404, "Certificate not found.")
+        if code == DEMO_CERTIFICATE_CODE:
+            row = (code, "Python Fundamentals", "", "Demo Student", date(2026, 1, 15),
+                   certificate_template(None), "demo")
+        else:
+            with course_cursor() as cursor:
+                cursor.execute("select " + FIELDS + ", revoked_at from lms.issued_certificates where code=%s", (code,))
+                row = cursor.fetchone()
+            if not row or row[-1]:
+                raise HTTPException(404, "Valid certificate not found.")
+            row = row[:-1]
+        return Response(render_certificate(row, kind.upper()),
+                        media_type="application/pdf" if kind == "pdf" else "image/png",
+                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+                                 "Content-Disposition": f'attachment; filename="{code}.pdf"' if kind == "pdf" else "inline"})
 
     app.include_router(router)

@@ -8,17 +8,17 @@
   <title>Verify a certificate | AOTMS</title>
   <link rel="icon" type="image/png" href="../../shared/assets/logo-icon.png">
   <meta name="theme-color" content="#f1f5f9">
-  <script src="../../shared/js/theme-init.js?v=stable-layout-20261218"></script>
+  <script src="../../shared/js/theme-init.js?v=light-default-1"></script>
   <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
   <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
   <link rel="stylesheet" href="../../shared/css/common.css?v=signout-spinner-1">
   <link rel="stylesheet" href="../css/index.css">
-  <link rel="stylesheet" href="../css/verify.css">
+  <link rel="stylesheet" href="../css/verify.css?v=certificate-nav-1">
   <script src="../js/navigation.js" defer></script>
   <script src="../../shared/js/course-api.js?v=polish-1" defer></script>
-  <script src="../js/verify.js?v=inline-actions-2" defer></script>
+  <script src="../js/verify.js?v=certificate-view-1" defer></script>
 <!-- [CHANGED] Load the updated Study Plan labels. -->
-  <script src="../../shared/js/portal-navigation.js?v=menu-morph-1"></script>
+  <script src="../../shared/js/portal-navigation.js?v=sidebar-default-3"></script>
 <script src="../js/classroom-prefetch.js?v=1" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
 </head>
 <body>
@@ -46,8 +46,23 @@
       <aside class="verification-help">
         <h2>Where to find the ID</h2>
         <p>Find the verification ID on the certificate itself or in its details in My Certificates.</p>
+        <section class="verification-demo" aria-labelledby="demo-title">
+          <h2 id="demo-title">Try a demo certificate</h2>
+          <p>Test the verification process with a sample certificate.</p>
+          <code>AOTMS-2026-000000000000000000000001</code>
+          <button class="btn btn-primary" id="verifyDemo" type="button" disabled>Verify demo certificate</button>
+        </section>
       </aside>
     </div>
+    <section class="verified-certificate" id="verifiedCertificate" hidden aria-labelledby="certificatePreviewTitle">
+      <div class="certificate-view-actions">
+        <button id="backToVerification" class="btn btn-outline" type="button">← Back to verification</button>
+        <a id="certificateDownload" class="btn btn-primary" download>Download PDF</a>
+      </div>
+      <h1 id="certificatePreviewTitle" class="sr-only" tabindex="-1">Certificate</h1>
+      <img id="certificatePreview" alt="Verified certificate">
+      <p id="certificatePreviewStatus" role="status"></p>
+    </section>
   </main>
   <footer class="site-footer">
     <div class="site-footer-inner">

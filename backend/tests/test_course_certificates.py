@@ -9,6 +9,22 @@ from course_certificates import certificate_requirements, issue_certificate, reg
 from courses import requires_pass
 
 
+def test_demo_certificate_verification_and_download():
+    from course_certificates import DEMO_CERTIFICATE_CODE
+
+    def unavailable_database():
+        raise AssertionError("Demo certificates do not use student records")
+
+    app = FastAPI()
+    register_certificates(app, lambda: {}, unavailable_database, requires_pass, lambda: {})
+    client = TestClient(app)
+    path = "/api/v1/certificates/" + DEMO_CERTIFICATE_CODE
+    assert client.get(path).json()["demo"] is True
+    assert client.get(path + "/png").content.startswith(b"\x89PNG")
+    assert client.get(path + "/pdf").content.startswith(b"%PDF")
+    assert client.get(path + "/invalid").status_code == 404
+
+
 def test_course_completion_and_verification():
     version = {
         "title": "Python for Beginners",
@@ -106,6 +122,10 @@ def test_course_completion_and_verification():
     verified = client.get(f"/api/v1/certificates/{code}").json()
     assert verified == {"id": code, "course": "Python for Beginners", "recipient": "Student Name",
                         "completed": record["completed"]}
+    public_file = f"/api/v1/certificates/{code}"
+    assert client.get(public_file + "/png").content.startswith(b"\x89PNG")
+    assert client.get(public_file + "/pdf").content.startswith(b"%PDF")
+    assert client.get(public_file + "/pdf").headers["content-disposition"].startswith("attachment")
     admin = {"Authorization": "Bearer admin"}
     management = "/api/v1/admin/certificates"
     assert client.get(management, headers=owner).status_code == 403
@@ -114,6 +134,8 @@ def test_course_completion_and_verification():
     assert client.patch(action, headers=owner, json={"revoked": True}).status_code == 403
     assert client.patch(action, headers=admin, json={"revoked": True}).status_code == 422
     assert client.patch(action, headers=admin, json={"revoked": True, "reason": "Verification test"}).json()["status"] == "Revoked"
+    assert client.get(public_file + "/png").status_code == 404
+    assert client.get(public_file + "/pdf").status_code == 404
     assert client.get(path + "/pdf", headers=owner).status_code == 404
     assert client.get("/api/v1/me/certificates", headers=owner).json() == []
     issue_certificate(cursor, "student", "python", requires_pass)

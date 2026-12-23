@@ -60,7 +60,7 @@
 .weekly-plan .plan-today .btn-primary { background: var(--brand-fill); color: var(--brand-ink); padding-inline: 26px; }
 .plan-actions, .plan-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .plan-chip { display: inline-block; border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 750; white-space: nowrap; }
-.plan-today .plan-chip { background: #fff; }
+.plan-today .plan-chip { background: #fff; color: #173d70; }
 .plan-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(235px, 1fr); align-items: start; gap: 16px; }
 .plan-week-heading { margin-bottom: 12px; }
 .plan-week-heading .plan-actions { flex-wrap: nowrap; }

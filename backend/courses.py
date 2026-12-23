@@ -200,7 +200,15 @@ def publication_data(version: dict) -> dict:
         raise HTTPException(422, "Modules and lessons must have unique IDs within the course.")
     for module in version["curriculum"]:
         for lesson in module["lessons"]:
+            if lesson.get("sample") and lesson.get("type") != "video":
+                raise HTTPException(422, "Only video lessons can be selected for free preview.")
             resources = lesson.get("resources")
+            if lesson.get("type") == "pdf" and (
+                not isinstance(resources, list) or not resources or any(
+                    not isinstance(r, dict) or not r.get("privateDocumentId") for r in resources
+                )
+            ):
+                raise HTTPException(422, "Upload a PDF or PowerPoint document for each document lesson.")
             if isinstance(lesson.get("code"), dict):
                 try:
                     CodingCases.model_validate(lesson["code"])
@@ -244,6 +252,21 @@ def publication_data(version: dict) -> dict:
             raise HTTPException(422, "Select at least one certificate requirement.")
     for module in snapshot["curriculum"]:
         for lesson in module["lessons"]:
+            assessment = lesson.get("assessment")
+            if lesson["type"] == "exam" and isinstance(assessment, dict) and assessment.get("bankMode") == "course":
+                bank = snapshot.get("questionBank")
+                if not isinstance(bank, list) or not 1 <= len(bank) <= 500:
+                    raise HTTPException(422, "Add questions to the course question bank before publishing the exam.")
+                questions = practice_questions({"assessment": {"questions": bank}})
+                if len(questions) != len(bank) or any(
+                    not isinstance(q.get("id"), str) or not q["id"] for q in questions
+                ) or len({q["id"] for q in questions}) != len(questions):
+                    raise HTTPException(422, "The course question bank contains invalid or duplicate questions.")
+                if type(assessment.get("count")) is not int or not 1 <= assessment["count"] <= len(questions):
+                    raise HTTPException(422, "Set the random exam question count within the course bank size.")
+                # Publish a consistent snapshot of the entire course bank. Each
+                # exam attempt samples this snapshot on the server.
+                lesson["assessment"] = {**assessment, "questions": [dict(q) for q in questions]}
             if lesson["type"] == "exam" and exam_rules(lesson, practice_questions) is None:
                 raise HTTPException(422, "Provide a valid final exam question bank and settings.")
     return snapshot
@@ -294,7 +317,7 @@ def course_outline(course_id: str, version: dict, published_at, enrolled: bool =
     result.update(course_summary(course_id, version, published_at))
     result["curriculum"] = [
         {"id": module["id"], "title": module["title"], "lessons": [
-            lesson_content(lesson, enrolled) if enrolled or lesson["sample"] else lesson_summary(lesson)
+            lesson_content(lesson, enrolled) if enrolled or (lesson["sample"] and lesson["type"] == "video") else lesson_summary(lesson)
             for lesson in module["lessons"]
         ]}
         for module in version["curriculum"]
@@ -303,7 +326,9 @@ def course_outline(course_id: str, version: dict, published_at, enrolled: bool =
 
 
 def lesson_summary(lesson: dict) -> dict:
-    return {**{field: lesson[field] for field in ("id", "title", "type", "minutes", "sample")}, "description": lesson.get("description", "")}
+    return {**{field: lesson[field] for field in ("id", "title", "type", "minutes")},
+            "sample": bool(lesson.get("sample") and lesson["type"] == "video"),
+            "description": lesson.get("description", "")}
 
 
 def safe_url(value) -> str:
@@ -1061,7 +1086,7 @@ def load_lesson(course_id: str, lesson_id: str, user_id: str | None = None):
         for lesson in module["lessons"]:
             if lesson["id"] != lesson_id:
                 continue
-            if lesson["sample"] or enrolled:
+            if (lesson["sample"] and lesson["type"] == "video") or enrolled:
                 return lesson_content(lesson, enrolled)
             if user_id is None:
                 break

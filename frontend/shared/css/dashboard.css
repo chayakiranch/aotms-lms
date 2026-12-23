@@ -22,10 +22,10 @@
 .student-nav-label { padding: 4px 12px 7px; color: #98a1b2; font-size: 9px; font-weight: 800; letter-spacing: .14em; }
 .student-nav-link { display: flex; min-height: 42px; align-items: center; gap: 11px; padding: 0 12px; border-radius: 10px; color: #5d687c; font-size: 13px; font-weight: 600; transition: background .2s ease, color .2s ease, transform .2s ease; }
 .student-nav-link:hover { transform: translateX(2px); background: #f7f8fc; color: var(--brand-dark); }
-.student-nav-link.active { background: transparent; color: #5d687c; box-shadow: none; }
-.student-nav-link.active:hover { background: var(--brand-soft); color: var(--brand); box-shadow: inset 3px 0 var(--brand-fill); }
+.student-nav-link.active { background: #e3ebfa; color: #1d4ed8; box-shadow: inset 3px 0 #2563eb; }
+.student-nav-link.active:hover { background: #dbe7fb; color: #1d4ed8; box-shadow: inset 3px 0 #2563eb; }
 .nav-icon { display: inline-grid; width: 19px; place-items: center; color: #7a8496; font-size: 18px; line-height: 1; }
-.active .nav-icon { color: #a16207; }
+.student-nav-link.active .nav-icon { color: #2563eb; }
 .nav-count { display: inline-block; margin-left: auto; color: #8b5e0b; font-size: 11px; font-weight: 800; line-height: 1; }
 .sidebar-help { display: flex; min-height: 54px; align-items: center; gap: 10px; margin: auto 0 16px; padding: 9px; overflow: hidden; border: 1px solid #f3e8c6; border-radius: 13px; background: linear-gradient(145deg, var(--brand-soft), #fff8e4); }
 .help-spark { display: inline-grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 9px; background: #fff0bd; color: #a16207; }
@@ -292,9 +292,10 @@ body:not(.rebuilt-admin):not(.admin-body) .student-sidebar .student-nav-link[ari
 :root[data-theme="dark"] .student-nav-label, :root[data-theme="dark"] .topbar-overline, :root[data-theme="dark"] .today-label { color: #9aa9bf; }
 :root[data-theme="dark"] .student-nav-link { color: #b5c1d4; }
 :root[data-theme="dark"] .student-nav-link:hover { background: #19263a; color: #f4c85f; }
-:root[data-theme="dark"] .student-nav-link.active { background: transparent; color: #b5c1d4; box-shadow: none; }
-:root[data-theme="dark"] .student-nav-link.active:hover { background: var(--brand-soft); color: var(--brand); box-shadow: inset 3px 0 var(--brand-fill); }
+:root[data-theme="dark"] .student-nav-link.active { background: #1e304d; color: #a9c8ff; box-shadow: inset 3px 0 #4d8aff; }
+:root[data-theme="dark"] .student-nav-link.active:hover { background: #263c5e; color: #b8d2ff; box-shadow: inset 3px 0 #4d8aff; }
 :root[data-theme="dark"] .nav-icon { color: #9eacc1; }
+:root[data-theme="dark"] .student-nav-link.active .nav-icon { color: #a9c8ff; }
 :root[data-theme="dark"] .nav-count { color: #f4ca68; }
 :root[data-theme="dark"] .sidebar-help { border-color: #44371d; background: linear-gradient(145deg,#211d14,#191a20); }
 :root[data-theme="dark"] .help-spark, :root[data-theme="dark"] .achievement-spark { background: #3c3018; color: #ffd36a; }

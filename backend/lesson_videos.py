@@ -1,6 +1,9 @@
 """Private lesson media stored on a persistent volume outside the web root."""
 import os
 import hashlib
+import subprocess
+import tempfile
+import zipfile
 from collections import OrderedDict
 from threading import Lock
 from time import monotonic
@@ -15,6 +18,7 @@ from starlette.responses import FileResponse
 VIDEO_PREFIX = "/api/v1/private-video"
 VIDEO_COOKIE = "aotms_video_session"
 VIDEO_LIMIT = 100 * 1024 * 1024
+DOCUMENT_LIMIT = 25 * 1024 * 1024
 VIDEO_TYPES = {"video/mp4": ".mp4", "video/webm": ".webm"}
 BACKEND = Path(__file__).resolve().parent
 
@@ -54,6 +58,44 @@ def valid_container(prefix, content_type):
     if content_type == "video/mp4":
         return len(prefix) >= 16 and prefix[4:8] == b"ftyp"
     return prefix.startswith(b"\x1a\x45\xdf\xa3") and b"webm" in prefix[:4096]
+
+
+def prepare_document(content: bytes, kind: str) -> bytes:
+    if kind == "pdf":
+        if not content.startswith(b"%PDF-"):
+            raise HTTPException(422, "The file is not a valid PDF.")
+        return content
+    try:
+        from io import BytesIO
+        with zipfile.ZipFile(BytesIO(content)) as deck:
+            entries = deck.infolist()
+            if ("[Content_Types].xml" not in deck.namelist() or
+                "ppt/presentation.xml" not in deck.namelist() or len(entries) > 10000 or
+                sum(entry.file_size for entry in entries) > 150 * 1024 * 1024):
+                raise ValueError()
+    except (zipfile.BadZipFile, ValueError):
+        raise HTTPException(422, "The file is not a supported PowerPoint presentation.") from None
+    # A separate LibreOffice profile prevents concurrent conversions from sharing state.
+    executable = os.getenv("LIBREOFFICE_PATH", "soffice")
+    with tempfile.TemporaryDirectory(prefix="aotms-slides-") as folder:
+        root = Path(folder)
+        source = root / "slides.pptx"
+        source.write_bytes(content)
+        try:
+            result = subprocess.run(
+                [executable, "-env:UserInstallation=" + (root / "profile").as_uri(),
+                 "--headless", "--convert-to", "pdf", "--outdir", str(root), str(source)],
+                capture_output=True, timeout=90, check=False
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            raise HTTPException(503, "Slide conversion is unavailable. Upload a PDF export instead.") from None
+        output = root / "slides.pdf"
+        if result.returncode or not output.is_file() or output.stat().st_size > DOCUMENT_LIMIT:
+            raise HTTPException(422, "The slides could not be converted. Upload a PDF export instead.")
+        pdf = output.read_bytes()
+        if not pdf.startswith(b"%PDF-"):
+            raise HTTPException(422, "The converted document is invalid.")
+        return pdf
 
 
 # Browsers make several range requests for one video. Reuse a recently
@@ -180,7 +222,7 @@ def register_lesson_videos(app, current_user, require_admin, verify_user, check_
         version, _, _ = learning_version(course_id, None)
         for module in version["curriculum"]:
             for lesson in module["lessons"]:
-                if lesson["id"] == lesson_id and lesson.get("sample") and lesson.get("type") != "exam":
+                if lesson["id"] == lesson_id and lesson.get("sample") and lesson.get("type") == "video":
                     return lesson
         raise HTTPException(404, "Preview lesson not found.")
 
@@ -228,6 +270,40 @@ def register_lesson_videos(app, current_user, require_admin, verify_user, check_
             await run_in_threadpool(temporary.replace, target)
         except OSError:
             raise HTTPException(503, "Private lesson video storage is unavailable.") from None
+        finally:
+            with suppress(OSError):
+                await run_in_threadpool(temporary.unlink, missing_ok=True)
+        return {"id": asset_id}
+
+    @router.post("/documents/uploads", status_code=201, dependencies=[Depends(require_admin)])
+    async def upload_document(request: Request):
+        types = {
+            "application/pdf": "pdf",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+        }
+        kind = types.get(request.headers.get("content-type", "").split(";", 1)[0].lower())
+        if not kind:
+            raise HTTPException(415, "Choose a PDF or PowerPoint PPTX file.")
+        length = request.headers.get("content-length", "0")
+        if not length.isascii() or not length.isdecimal():
+            raise HTTPException(400, "Invalid document upload length.")
+        if int(length) > DOCUMENT_LIMIT:
+            raise HTTPException(413, "Documents must be 25 MB or smaller.")
+        content = bytearray()
+        async for chunk in request.stream():
+            if len(content) + len(chunk) > DOCUMENT_LIMIT:
+                raise HTTPException(413, "Documents must be 25 MB or smaller.")
+            content.extend(chunk)
+        pdf = await run_in_threadpool(prepare_document, bytes(content), kind)
+        asset_id = str(uuid4())
+        storage = video_directory()
+        temporary = storage / (asset_id + ".upload")
+        try:
+            await run_in_threadpool(storage.mkdir, parents=True, exist_ok=True)
+            await run_in_threadpool(temporary.write_bytes, pdf)
+            await run_in_threadpool(temporary.replace, storage / (asset_id + ".pdf"))
+        except OSError:
+            raise HTTPException(503, "Private document storage is unavailable.") from None
         finally:
             with suppress(OSError):
                 await run_in_threadpool(temporary.unlink, missing_ok=True)

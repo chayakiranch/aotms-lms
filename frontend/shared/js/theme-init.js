@@ -2,10 +2,10 @@
   const root = document.documentElement;
   const admin = location.pathname.startsWith('/admin');
   try {
-    root.dataset.portalSidebarPinned = String(localStorage.getItem(admin ?
-      'aotmsRebuiltAdminSidebarPinned' : 'aotmsSidebarPinned') === '1');
-  } catch { root.dataset.portalSidebarPinned = 'false'; }
-  let preference = 'dark';
+    const saved = localStorage.getItem(admin ? 'aotmsRebuiltAdminSidebarPinned' : 'aotmsStudentSidebarPinnedV2');
+    root.dataset.portalSidebarPinned = String(saved === null ? !admin : saved === '1');
+  } catch { root.dataset.portalSidebarPinned = String(!admin); }
+  let preference = 'light';
   try {
     const saved = localStorage.getItem('aotmsTheme');
     if (['light', 'dark', 'system'].includes(saved)) preference = saved;
