@@ -184,3 +184,21 @@
 .certificate-download-formats button:is(:hover, :focus-visible) { background: var(--brand-soft); color: var(--brand); }
 .certificate-preview img[hidden] { display: none; }
 .certificate-metadata dd { overflow-wrap: anywhere; }
+.certificate-celebration {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:4;
+}
+.certificate-celebration i {
+  position:absolute; left:var(--piece-x); top:0; width:7px; height:11px;
+  background:var(--brand-fill); border-radius:2px;
+  animation:certificate-confetti 850ms var(--piece-delay) ease-out both;
+}
+.certificate-celebration i:nth-child(3n) { background:var(--cyan); }
+.certificate-celebration i:nth-child(3n + 1) { background:#a394e8; }
+@keyframes certificate-confetti {
+  from { opacity:0; transform:translateY(-12px) rotate(0); }
+  15% { opacity:1; }
+  to { opacity:0; transform:translateY(180px) rotate(var(--piece-turn)); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .certificate-celebration { display:none; }
+}

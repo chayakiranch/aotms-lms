@@ -23,6 +23,29 @@ async function certificateFile(record, format) {
   return URL.createObjectURL(await response.blob());
 }
 
+const celebratedCertificates = new Set();
+function celebrateCertificate(record) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const age = Date.now() - Date.parse(record.completed);
+  if (!Number.isFinite(age) || age < 0 || age > 7 * 86400000 || celebratedCertificates.has(record.id)) return;
+  const key = 'aotmsCertificateCelebrated:' + record.id;
+  try { if (localStorage.getItem(key)) return; } catch {}
+  celebratedCertificates.add(record.id);
+  try { localStorage.setItem(key, '1'); } catch {}
+  const burst = document.createElement('div');
+  burst.className = 'certificate-celebration';
+  burst.setAttribute('aria-hidden','true');
+  for (let i=0; i<16; i++) {
+    const piece = document.createElement('i');
+    piece.style.setProperty('--piece-x', (6 + (i * 37 % 88)) + '%');
+    piece.style.setProperty('--piece-delay', (i % 5 * 35) + 'ms');
+    piece.style.setProperty('--piece-turn', (i % 2 ? 220 : -220) + 'deg');
+    burst.append(piece);
+  }
+  preview.append(burst);
+  setTimeout(() => burst.remove(), 1400);
+}
+
 async function openCertificate(record) {
   active = record;
   document.querySelector('#previewTitle').textContent = record.course;
@@ -45,12 +68,16 @@ async function openCertificate(record) {
     previewImage.alt = 'Certificate awarded to ' + record.recipient + ' for completing ' + record.course;
     previewImage.hidden = false;
     status.textContent = '';
+    previewImage.decode().then(() => {
+      if (active === record && preview.open) celebrateCertificate(record);
+    }).catch(() => {});
   } catch (error) {
     if (active === record) status.textContent = error.message;
   }
 }
 
 preview.addEventListener('close', () => {
+  preview.querySelectorAll('.certificate-celebration').forEach(node => node.remove());
   active = null;
   if (imageUrl) URL.revokeObjectURL(imageUrl);
   imageUrl = null;

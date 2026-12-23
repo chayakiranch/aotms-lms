@@ -728,6 +728,17 @@
         certBox.append(certToggle.wrap, quizToggle.wrap, examToggle.wrap);
       }
 
+      const collapsedSections = new Set();
+      function removeDraftItem(items, index, label, section = null) {
+        const restore = window.adminPhaseThree.takeDraftItem(items,index);
+        dirty(); draw();
+        window.adminPhaseThree?.offerUndo(label + ' removed from the draft.', () => {
+          if (!list.isConnected || (section && !working.curriculum.includes(section)))
+            throw new Error('Return to the curriculum to restore this item.');
+          restore();
+          dirty(); draw();
+        });
+      }
       function draw() {
         list.replaceChildren();
         const total = working.curriculum.reduce((sum, section) => sum + (section.lessons || []).length, 0);
@@ -738,6 +749,24 @@
           const group = el('section', '', 'workspace-section');
           const line = el('div', '', 'workspace-section-heading');
           const name = el('div'); name.append(el('h3', (index + 1) + '. ' + section.title), el('small', `${section.lessons.length} ${section.lessons.length === 1 ? 'lesson' : 'lessons'}`));
+          const body = el('div', '', 'workspace-section-body');
+          body.id = 'workspace-section-body-' + section.id;
+          const inner = el('div', '', 'workspace-section-inner');
+          body.append(inner);
+          const toggle = button('', () => {
+            if (collapsedSections.has(section.id)) collapsedSections.delete(section.id);
+            else collapsedSections.add(section.id);
+            syncExpanded();
+          }, 'workspace-section-toggle');
+          function syncExpanded() {
+            const open = !collapsedSections.has(section.id);
+            toggle.textContent = open ? 'Collapse' : 'Expand';
+            toggle.setAttribute('aria-expanded',String(open));
+            body.classList.toggle('is-collapsed',!open);
+            body.inert = !open;
+          }
+          toggle.setAttribute('aria-controls',body.id);
+          syncExpanded();
           const controls = moveControls(working.curriculum, index, draw, 'section');
           const add = button('+ Add lesson', () => editLesson(section, -1, draw)); add.disabled = readOnly;
           const edit = iconButton('✎', 'Rename section', () => dialog('Rename section', (body) => {
@@ -745,11 +774,11 @@
           }, (title) => { section.title = title.input.value.trim(); dirty(); draw(); }), readOnly);
           const remove = iconButton('×', 'Remove section', () => {
             if (window.confirm('Remove this section and its lessons from the draft?')) {
-              working.curriculum.splice(index, 1); dirty(); draw();
+              removeDraftItem(working.curriculum,index,'Section');
             }
           }, readOnly);
           add.setAttribute('aria-label', 'Add lesson to ' + (section.title || 'section'));
-          line.append(name, toolbar(controls, edit, remove)); group.append(line);
+          line.append(name, toolbar(toggle, controls, edit, remove)); group.append(line,body);
           section.lessons.forEach((lesson, lessonIndex) => {
             const row = el('div', '', 'workspace-lesson-row');
             const info = el('div', '', 'workspace-lesson-info');
@@ -759,11 +788,11 @@
             tools.append(iconButton('▷', 'Preview lesson', () => previewLesson(lesson)),
               iconButton('✎', 'Edit lesson', () => editLesson(section, lessonIndex, draw), readOnly),
               iconButton('×', 'Remove lesson', () => {
-                if (window.confirm('Remove this lesson from the draft?')) { section.lessons.splice(lessonIndex, 1); dirty(); draw(); }
+                if (window.confirm('Remove this lesson from the draft?')) removeDraftItem(section.lessons,lessonIndex,'Lesson',section);
               }, readOnly));
-            row.append(info, tools); group.append(row);
+            row.append(info, tools); inner.append(row);
           });
-          group.append(toolbar(add));
+          inner.append(toolbar(add));
           list.append(group);
         });
         drawPreviews();

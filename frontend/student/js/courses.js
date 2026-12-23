@@ -108,6 +108,7 @@ function loadCatalogue() {
     updateAccess();
   }).catch(() => {
     grid.querySelectorAll('.course-card-placeholder').forEach(item => item.remove());
+    grid.classList.add('catalogue-unavailable');
     grid.setAttribute('aria-busy', 'false');
     empty.textContent = 'The catalogue is temporarily unavailable. Refresh to try again.';
   });
@@ -185,7 +186,7 @@ function renderFacets(){
     }
   }
 }
-function updateCatalogue(){
+function updateCatalogue(animateSort = false){
   if(!loaded)return;
   const ordered=pick();
   const comparisons={
@@ -198,9 +199,11 @@ function updateCatalogue(){
   ordered.sort(comparisons[sort.value]||((a,b)=>Date.parse(b.dataset.published)-Date.parse(a.dataset.published)));
   const count=ordered.length,pages=Math.max(1,Math.ceil(count/pageSize));
   page=Math.max(1,Math.min(page,pages));
-  grid.replaceChildren(...ordered.slice((page-1)*pageSize,page*pageSize));
+  const update = () => grid.replaceChildren(...ordered.slice((page-1)*pageSize,page*pageSize));
+  if (animateSort && window.portalPolish) window.portalPolish.reorder(grid, update); else update();
   document.querySelector('#catalogueCount').textContent=count+(count===1?' course':' courses');
   empty.textContent=count?'':'No courses match your filters.';
+  window.portalPolish?.empty(empty);
   document.querySelector('.catalogue-pagination').hidden=pages<=1;
   document.querySelector('#cataloguePage').textContent=page+' / '+pages;
   document.querySelector('#cataloguePrev').disabled=page===1;
@@ -216,7 +219,7 @@ document.querySelector('#catalogueClearDrawer').addEventListener('click',()=>{
   for(const key of Object.keys(state)){if(state[key] instanceof Set)state[key].clear();else state[key]='';}
   page=1;updateCatalogue();
 });
-sort.addEventListener('change',()=>{page=1;updateCatalogue();});
+sort.addEventListener('change',()=>{page=1;updateCatalogue(true);});
 filters.elements.search.addEventListener('input',()=>{page=1;updateCatalogue();});
 filters.addEventListener('submit',event=>{event.preventDefault();page=1;updateCatalogue();});
 document.querySelector('#cataloguePrev').addEventListener('click',()=>{page--;updateCatalogue();});

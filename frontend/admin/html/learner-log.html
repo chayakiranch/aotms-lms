@@ -1,21 +1,23 @@
 <!doctype html>
 <html lang="en" data-page="learners">
 <head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Learner activity log | AOTMS Admin</title>
 <link rel="icon" href="/shared/assets/logo-icon.png">
 <script src="/shared/js/theme-init.js?v=stable-layout-20261218"></script>
 <link rel="stylesheet" href="/shared/css/common.css?v=signout-spinner-1">
 <link rel="stylesheet" href="/shared/css/dashboard.css?v=search-focus-1">
-<link rel="stylesheet" href="/admin/css/portal.css?v=learners-1">
+<link rel="stylesheet" href="/admin/css/portal.css?v=learners-2">
 <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
-<script defer src="/shared/js/portal-navigation.js?v=admin-primary-1"></script>
+<script defer src="/shared/js/portal-navigation.js?v=menu-morph-1"></script>
 <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
 <script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/student/js/auth-client.js"></script>
 <script defer src="/admin/js/learner-log.js?v=unified-2"></script>
-<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script></head>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
 <body class="dashboard-body rebuilt-admin">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="student-shell" id="studentShell" data-rebuilt-admin-shell="learners">
@@ -31,8 +33,10 @@
 <label>Through <input name="through" type="date"></label>
 <button type="submit">Apply</button><button type="button" id="reset-log">Clear filters</button>
 </form>
-<p id="log-status" class="course-list-message portal-loading-state" role="status">Loading activity...</p><div class="portal-layout-skeleton" data-skeleton-kind="audit" aria-hidden="true"><div class="sk-table sk-audit"><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:24px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:12px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:24px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:12px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:24px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:12px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:24px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:12px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:24px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:12px"></i></span></div></div></div>
+<p id="log-status" class="course-list-message portal-loading-state" role="status">Loading activity...</p><div class="portal-layout-skeleton" data-skeleton-kind="audit" aria-hidden="true"></div>
 <div id="log-table" class="course-list-table" hidden><table><thead><tr><th>Learner</th><th>Activity</th><th>Course</th><th>Lesson</th><th>Time</th></tr></thead><tbody id="log-rows"></tbody></table></div>
 <div class="learner-more"><button type="button" id="previous" hidden>Previous</button> <span id="page-label"></span> <button type="button" id="next" hidden>Next</button></div>
 </main></div></div>
 </body></html>
+
+

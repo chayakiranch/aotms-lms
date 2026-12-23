@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" data-page="coupons">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Coupons | AOTMS Admin</title>
 <link rel="icon" href="/shared/assets/logo-icon.png">
 <script src="/shared/js/theme-init.js?v=stable-layout-20261218"></script>
@@ -8,19 +9,22 @@
 <link rel="stylesheet" href="/shared/css/dashboard.css?v=search-focus-1">
 <link rel="stylesheet" href="/admin/css/portal.css?v=coupon-sheet-2">
 <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
-<script defer src="/shared/js/portal-navigation.js?v=admin-primary-1"></script>
+<script defer src="/shared/js/portal-navigation.js?v=menu-morph-1"></script>
 <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
 <script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/student/js/auth-client.js"></script>
-<script defer src="/shared/js/course-api.js"></script>
-<script defer src="/admin/js/remaining.js?v=inline-actions-2"></script><link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script></head>
+<script defer src="/shared/js/course-api.js?v=polish-1"></script>
+<script defer src="/admin/js/remaining.js?v=inline-actions-2"></script><link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
 <body class="dashboard-body rebuilt-admin"><a class="skip-link" href="#main">Skip to content</a>
 <div class="student-shell" id="studentShell" data-rebuilt-admin-shell="coupons">
 <div data-rebuilt-admin-sidebar></div><button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close admin menu" hidden></button>
 <div class="student-main"><div data-rebuilt-admin-topbar data-title="Coupons"></div>
 <main class="dashboard-content admin-content commerce-page remaining-page" id="main">
 <header class="courses-heading"><div><h1>Coupons</h1><p id="description"></p></div><button id="create" class="primary" hidden></button></header>
-<div id="content"></div><p id="message" role="status" class="portal-loading-state">Loading…</p><div class="portal-layout-skeleton" data-skeleton-kind="table" aria-hidden="true"><div class="sk-table sk-table"><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:22px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:22px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:22px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:22px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:22px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div></div></div>
+<div id="content"></div><p id="message" role="status" class="portal-loading-state">Loading…</p><div class="portal-layout-skeleton" data-skeleton-kind="table" aria-hidden="true"></div>
 <dialog id="edit-dialog" class="coupon-sheet" aria-labelledby="dialog-title"><form id="edit-form" class="coupon-editor"><header class="coupon-sheet-header"><div><h2 id="dialog-title"></h2><p>Configure the discount, eligible courses and redemption limits.</p></div><button id="coupon-close" type="button" aria-label="Close coupon editor">&times;</button></header><div class="coupon-sheet-body" id="fields"></div><footer class="coupon-sheet-footer"><p id="form-error" role="alert"></p><div class="coupon-sheet-actions"><button id="cancel" type="button">Cancel</button><button class="primary" type="submit">Save coupon</button></div></footer></form></dialog>
 </main></div></div></body></html>
+
+

@@ -1,0 +1,199 @@
+ATOMS LMS | SUPABASE LOGIN AND SIGNUP
+===================================
+
+1. WHAT EACH PART DOES
+
+Browser pages collect the email and password, show status messages, and
+open the correct portal. FastAPI serves the pages, verifies sessions,
+and decides which account can enter the admin portal. Supabase Auth
+stores and verifies account credentials in its managed PostgreSQL
+project. It also creates sessions and sends signup confirmation emails. FastAPI sends
+password recovery emails through Supabase Auth. The LMS does not have a custom password table.
+
+The local app runs at http://127.0.0.1:8001/. There is one Log in form for
+students and the administrator. Sign up is for student accounts only.
+The designated admin uses the same email-and-password form as everyone
+else. Their Supabase user ID is configured in the backend environment.
+
+2. SIGNUP AND EMAIL VERIFICATION
+
+1. The student opens frontend/student/html/signup.html and enters an
+   email address and password. The browser requires a valid email format
+   and a password of at least eight characters.
+2. signup.js calls Supabase signUp with the email, password, and the
+   URL of the shared login page as the email redirect.
+3. Confirm email is enabled in the Supabase project. Supabase creates
+   the account, generates a confirmation link, and handles email
+   delivery. Our page displays “Check your inbox for a confirmation link,
+   then log in.” This message means the signup request succeeded. It
+   does not confirm that a message arrived in the inbox.
+4. The student opens the link. Supabase verifies it and redirects the
+   browser to the allowed login URL. The student can then log in.
+5. Confirmation happens once when registering an email address. Normal
+   email-and-password logins do not send a verification email each time.
+   No administrator or supervisor needs to approve student signups.
+
+The signup page cannot grant admin access. FastAPI recognizes only the
+one Supabase user ID configured in ADMIN_USER_ID.
+
+3. SHARED LOGIN
+
+1. The browser loads frontend/student/html/login.html and requests
+   /api/v1/auth/config. FastAPI returns the Supabase project URL and
+   browser publishable key. The browser initializes the Supabase client.
+2. When the user submits the form, login.js calls signInWithPassword.
+   Supabase checks the email and password and returns a session if the
+   credentials are valid and the email satisfies its confirmation rules.
+3. The browser sends the session's access token to FastAPI in the
+   Authorization header on POST /api/v1/auth/session. FastAPI asks
+   Supabase to validate the token and looks up the user ID.
+4. If the ID matches ADMIN_USER_ID, FastAPI issues a protected admin
+   cookie and the browser opens Admin Overview. Otherwise FastAPI clears
+   any old admin cookie and the browser opens the Student Dashboard.
+5. The student dashboard checks GET /api/v1/auth/session before revealing
+   its content. The server independently verifies admin requests before
+   serving any page under /admin.
+
+An incorrect password stays on the login page and shows an error.
+The browser uses the email only as the login identifier. The admin
+decision is based on the verified Supabase user ID, rather than the
+email typed into the form or the contents of browser storage.
+
+4. FRONTEND CODE REFERENCE
+
+frontend/student/js/auth-client.js
+
+  createStudentAuthClient() fetches the browser configuration, validates
+    the publishable key prefix, and calls Supabase createClient. It
+    returns null if configuration or the SDK is unavailable.
+
+  window.studentAuthClient holds the promise for that shared client.
+
+frontend/student/js/signup.js
+
+  Client-ready callback enables the submit button once the browser
+    client is ready. It shows an unavailable message otherwise.
+
+  Signup submit handler prevents a normal form submission, disables
+    the button during the request, and calls Supabase signUp. It shows
+    the inbox instruction on success, clears the form, reports failed
+    requests, and re-enables the button when finished.
+
+frontend/student/js/login.js
+
+  showLoginStatus(message, isError) updates the message below the
+    login heading and applies the error style when needed.
+
+  Login submit handler calls signInWithPassword and then asks FastAPI
+    which portal to open. It clears the password after a successful
+    response. For the student dashboard it stores a display name in
+    sessionStorage. The name is for display, and is never used to grant
+    access.
+
+  Client-ready callback enables login and recovery after configuration
+    loads. It handles email-link errors, recovery URLs, and links that
+    request the reset dialog.
+
+  showResetMessage(element, message, isError) updates the relevant
+    recovery message and its error style.
+
+  openResetDialog() prefills the email field and opens the modal.
+    showRecoveryRequest() and showRecoverySent() switch between the
+    request form and the generic confirmation screen. showEmailError()
+    handles inline validation. sendResetLink() calls Supabase Auth and
+    updateCooldown() controls the resend countdown. The dialog restores
+    focus to Forgot password when closed.
+
+frontend/student/js/reset-password.js
+
+  verifyLink() opens a temporary Supabase recovery session using the
+    credentials in the URL fragment. The page clears the fragment from
+    the address bar. showLinkProblem() handles invalid links and outages.
+  updatePasswordRules() and updateMismatch() provide live validation
+    and strength feedback. The submit handler uses the Supabase recovery session and shows the success screen after the password changes.
+
+frontend/student/js/password-visibility.js
+
+  Password-button click handlers switch the associated field between
+    hidden and visible and update the accessible label. They do not send
+    or save the password.
+
+frontend/student/js/student-session.js
+
+  checkSession() gets the Supabase session and sends its token to
+    FastAPI before revealing a protected student page. It uses the
+    verified email for a display name and listens for sign-out events.
+
+  leave() clears demo display values and sends the browser to login.
+
+  Sign-out click handler clears the admin cookie if one exists, calls
+    Supabase signOut for the current browser, and returns to login.
+    The pageshow handler reloads cached protected pages so the session
+    is checked again when the user navigates back.
+
+frontend/admin/js/admin-session.js
+
+  Admin sign-out handler clears the admin cookie, signs out of Supabase
+    in the current browser, and returns to the shared login page. Its
+    pageshow handler forces a fresh server check when returning to a
+    cached admin page.
+
+5. FASTAPI CODE REFERENCE
+
+All functions below are in backend/main.py.
+
+  supabase_config() reads and validates SUPABASE_URL and
+    SUPABASE_PUBLISHABLE_KEY from the environment.
+  auth_config() serves those two public settings to the browser.
+  current_user() extracts the bearer token and passes it to verify_user.
+  verify_user() asks Supabase /auth/v1/user for the authenticated
+    account. It requires a valid session and a confirmed email.
+  is_admin() checks the verified user ID against ADMIN_USER_ID.
+  require_admin() allows the matching account and returns HTTP 403
+    for other accounts.
+  student_session() returns the verified ID and email for a session.
+  create_portal_session() handles the shared login's routing decision.
+    It sets the admin cookie for the configured admin or clears any old
+    admin cookie and identifies the student portal.
+  admin_session() reports an authenticated admin's session.
+  start_admin_session() offers an admin-only endpoint for setting an
+    admin cookie. The shared login uses create_portal_session instead.
+  set_admin_cookie() creates an HttpOnly, SameSite Strict cookie scoped
+    to /admin, marked Secure when the request is over HTTPS.
+  end_admin_session() deletes that cookie on sign-out.
+  protect_admin_pages() checks the cookie with Supabase and verifies the
+    admin ID on /admin requests. Access failures redirect to login.
+  open_login() sends the site root and the old admin-login address to
+    the shared form.
+  open_admin() sends an authorized request for /admin to Admin Overview.
+
+6. CONFIGURATION AND PUBLISHING
+
+backend/.env.example lists the three settings. Use backend/.env locally
+and deployment environment variables in production.
+
+  SUPABASE_URL                  Hosted project URL
+  SUPABASE_PUBLISHABLE_KEY      Supabase browser key
+  ADMIN_USER_ID                 UUID of the one designated admin account
+
+The browser can see the URL and publishable key because it uses them to
+talk to Supabase. The admin ID stays in the server configuration. The
+Supabase secret key, PostgreSQL password, and account passwords should
+never be copied into frontend code or this guide. Account passwords are
+managed by Supabase Auth.
+
+The Supabase project currently has Confirm email enabled. The local login URL is allowed. Before publishing, add the HTTPS login and password-reset URLs in Supabase Auth,
+and add the production login redirect URL in Supabase. Test these flows with a real inbox and a
+regular student account.
+
+  [ ] Signup email arrives and its link confirms the account.
+  [ ] An unconfirmed account cannot enter the student portal.
+  [ ] A confirmed student lands on the Student Dashboard.
+  [ ] The designated admin lands on Admin Overview.
+  [ ] A student opening /admin cannot access the admin pages.
+  [ ] Forgot password sends a link that opens the new-password form.
+      Test the new password, expired and used links, and session revocation.
+  [ ] Sign-out blocks direct access to the relevant protected pages.
+
+Student pages currently serve demo content. Private LMS records should
+be loaded through authenticated APIs with database access policies.

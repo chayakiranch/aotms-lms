@@ -12,6 +12,7 @@ RUN apt-get update \
     && install -d -o app -g app /data/lesson-videos
 
 COPY backend/*.py backend/
+COPY backend/supabase-db-ca.crt backend/supabase-db-ca.crt
 COPY frontend/ frontend/
 
 ENV APP_ENV=production PORT=8001 LESSON_VIDEO_DIR=/data/lesson-videos

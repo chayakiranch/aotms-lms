@@ -23,6 +23,7 @@
     const card = template.cloneNode(true);
     card.classList.add('my-course-feature-card');
     card.dataset.courseStatus = status;
+    card.dataset.motionKey = String(course.id);
     const art = card.querySelector('.course-art');
     art.className = 'course-art my-course-art';
     art.replaceChildren();
@@ -67,7 +68,7 @@
     });
     return card;
   }
-  function render() {
+  function render(animateSort = false) {
     const term = search.value.trim().toLocaleLowerCase();
     feature.replaceChildren(); feature.hidden = true;
     const visible = courses.filter(course => {
@@ -77,27 +78,27 @@
     }).sort((a, b) => sort.value === 'title' ? a.title.localeCompare(b.title) :
       sort.value === 'progress' ? details(b).percent - details(a).percent :
       (Date.parse(b.lastActivityAt) || 0) - (Date.parse(a.lastActivityAt) || 0));
-    list.replaceChildren(...visible.map(course => cardFor(course)));
+    const update = () => list.replaceChildren(...visible.map(course => cardFor(course)));
+    if (animateSort && window.portalPolish) window.portalPolish.reorder(list, update); else update();
     count.textContent = visible.length + (visible.length === 1 ? ' course' : ' courses');
     listTitle.hidden = !list.children.length;
     listTitle.textContent = 'Your courses';
     empty.hidden = visible.length > 0;
     empty.textContent = !courses.length ? 'You haven’t enrolled in a course yet. Browse courses to get started.' :
       'No courses match your filters.';
+    if (!empty.hidden) window.portalPolish?.empty(empty);
   }
   buttons.forEach(button => button.addEventListener('click', () => {
     selection = button.dataset.courseFilter;
     buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
     render();
   }));
-  search.addEventListener('input', render); sort.addEventListener('change', render);
+  search.addEventListener('input', () => render()); sort.addEventListener('change', () => render(true));
   document.addEventListener('DOMContentLoaded', async () => {
     try {
       courses = await courseApi.enrollments();
-      document.querySelector('.my-course-panel .portal-layout-skeleton')?.remove();
       filters.hidden = false; tools.hidden = false; render();
     } catch {
-      document.querySelector('.my-course-panel .portal-layout-skeleton')?.remove();
       count.textContent = 'Courses could not be loaded. Refresh to try again.';
     }
   });

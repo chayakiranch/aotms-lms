@@ -70,11 +70,14 @@
     const button = form.querySelector('[type=submit]');
     if (button.disabled) return;
     button.disabled = true;
-    message(target, '');
+    message(target, 'Saving…');
     button.setAttribute('aria-busy', 'true');
     try { await task(); }
     catch (error) { message(target, error.message, true); }
-    finally { button.removeAttribute('aria-busy'); button.disabled = false; }
+    finally {
+      if (target.textContent === 'Saving…') message(target, '');
+      button.removeAttribute('aria-busy'); button.disabled = false;
+    }
   }
 
   function wireSlug(form, titleField) {
@@ -132,7 +135,7 @@
       box.append(cover, label);
       return box;
     }
-    async function load() {
+    async function load(animateSort = false) {
       const current = ++generation;
       if (courseCtrl) courseCtrl.abort();
       courseCtrl = new AbortController();
@@ -144,7 +147,7 @@
       try {
         const result = await request('courses?' + query, { signal: courseCtrl.signal });
         if (current !== generation) return;
-        $('rows').replaceChildren(...result.courses.map((course) =>
+        const update = () => $('rows').replaceChildren(...result.courses.map((course) =>
           (() => {
             const badge = node('span', course.status);
             badge.className = 'course-status-badge'; badge.dataset.status = course.status;
@@ -153,9 +156,11 @@
             const updated = node('span', formatUpdated(course.updatedAt));
             const fullDate = new Date(course.updatedAt);
             if (!Number.isNaN(fullDate.getTime())) updated.title = date.format(fullDate);
-            return tableRow(courseCell(course), badge, course.access === 'paid' ? 'Paid' : 'Free',
+            const row = tableRow(courseCell(course), badge, course.access === 'paid' ? 'Paid' : 'Free',
               String(course.lessonCount), String(course.learnerCount), rating, price, updated);
+            row.dataset.motionKey = course.id; return row;
           })()));
+        if (animateSort && window.portalPolish) window.portalPolish.reorder($('rows'), update); else update();
         $('listing').hidden = result.courses.length === 0;
         $('pagination').hidden = result.total <= 25;
         $('previous').disabled = page <= 1;
@@ -163,6 +168,7 @@
         $('page-count').textContent = 'Page ' + page;
         message(status, result.total ? '' : 'No courses match these filters.');
         status.hidden = result.total > 0;
+        if (!status.hidden) window.portalPolish?.empty(status);
       } catch (error) {
         if (error?.name !== 'AbortError' && current === generation) message(status, error.message, true);
       }
@@ -170,7 +176,7 @@
     headings.forEach(th => {
       const button = action(th.textContent, () => {
         direction = sort === th.dataset.sort && direction === 'asc' ? 'desc' : 'asc';
-        sort = th.dataset.sort; page = 1; load();
+        sort = th.dataset.sort; page = 1; load(true);
       });
       button.append(node('span', ' ↕')); th.replaceChildren(button);
     });
@@ -392,15 +398,39 @@
     form.elements.certificateEnabled.checked = Boolean(values.completion?.certificate);
     form.elements.featured.checked = Boolean(values.featured);
     resetSlug(Boolean(id));
+    const categoryOrder = [...(values.categoryIds || [])];
+    const categorySummary = document.createElement('p');
+    categorySummary.className = 'category-selection-summary';
+    categorySummary.setAttribute('role','status');
+    $('category-options').after(categorySummary);
+    function syncCategories() {
+      const inputs = [...$('category-options').querySelectorAll('input')];
+      inputs.forEach(input => {
+        input.disabled = !input.checked && categoryOrder.length >= 10;
+        input.closest('label').classList.toggle('is-selected',input.checked);
+        input.closest('label').classList.toggle('is-primary',input.value === categoryOrder[0]);
+      });
+      categorySummary.textContent = categoryOrder.length
+        ? categoryOrder.length + ' of 10 selected · First category sets the cover colours.'
+        : 'No categories selected.';
+    }
     $('category-options').replaceChildren(...(categories.length ? categories.map((category) => {
       const label = node('label', '');
       label.className = 'check';
       const input = Object.assign(document.createElement('input'), {
         type: 'checkbox', name: 'categoryIds', value: category.id, checked: values.categoryIds?.includes(category.id)
       });
+      input.addEventListener('change', () => {
+        const index = categoryOrder.indexOf(input.value);
+        if (input.checked && index < 0 && categoryOrder.length < 10) categoryOrder.push(input.value);
+        else if (!input.checked && index >= 0) categoryOrder.splice(index,1);
+        else if (input.checked && index < 0) input.checked = false;
+        syncCategories();
+      });
       label.append(input, category.name);
       return label;
     }) : [node('p', 'No categories yet.')]));
+    syncCategories();
 
     const repeat = (key, list, fieldName) => {
       const source = Array.isArray(values[key]) ? values[key] : typeof values[key] === 'string' ? values[key].split('\n') : [];
@@ -704,7 +734,7 @@
         featured: form.elements.featured.checked,
         coverChanged,
         coverPosition: `${posX.value}% ${posY.value}%`,
-        categoryIds: data.getAll('categoryIds'),
+        categoryIds: categoryOrder.filter(id => data.getAll('categoryIds').includes(id)),
         description: form.elements.description.value,
         outcomes: outcomes.get(),
         requirements: requirements.get(),
@@ -957,7 +987,7 @@
           sectionVisibility,
           completion: values.completion || { quizzes: true, exam: true, certificate: false },
           featured: form.elements.featured.checked,
-          categoryIds: data.getAll('categoryIds'),
+          categoryIds: categoryOrder.filter(id => data.getAll('categoryIds').includes(id)),
           accessDays: data.get('accessDays') ? Number(data.get('accessDays')) : null
         };
         const saved = await request(id ? 'courses/' + encodeURIComponent(id) + '/information' : 'courses',
@@ -1194,6 +1224,7 @@
     let dragging = null;
     const paths = {
       grip: ['M9 5h.01 M15 5h.01 M9 12h.01 M15 12h.01 M9 19h.01 M15 19h.01'],
+      up: ['M6 15l6-6 6 6'], down: ['M6 9l6 6 6-6'],
       edit: ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z'],
       remove: ['M3 6h18 M9 6V4h6v2 M6 6l1 14h10l1-14 M10 10v6 M14 10v6']
     };
@@ -1227,24 +1258,38 @@
         : records;
       async function moveTo(from, to) {
           if (pendingMove) return;
+          const focusId = document.activeElement?.closest('.category-row')?.dataset.categoryId;
           pendingMove = true;
           try {
-            const order=records.map(record=>record.id);
+            const previous=records.map(record=>record.id);
+            const order=[...previous];
             const [moved]=order.splice(from,1);order.splice(to,0,moved);
-            await request('categories/reorder/all',{method:'PUT',body:JSON.stringify({ids:order})});
+            await request('categories/reorder/all',{method:'PUT',body:JSON.stringify({ids:order,expectedIds:previous})});
             await load('Category moved.');
+            if (focusId) [...document.querySelectorAll('.category-row')].find(row=>row.dataset.categoryId===focusId)?.querySelector('.category-grip')?.focus();
+            window.adminPhaseThree?.offerUndo('Category order changed.', async () => {
+              if (pendingMove) throw new Error('A category move is still saving.');
+              const latest = await request('categories');
+              if (latest.map(record=>record.id).join(',') !== order.join(','))
+                throw new Error('Category order has changed. Refresh before reordering.');
+              pendingMove = true;
+              try {
+                await request('categories/reorder/all',{method:'PUT',body:JSON.stringify({ids:previous,expectedIds:order})});
+                await load('Category order restored.');
+              } finally { pendingMove = false; }
+            });
           } catch (error) { await load(); message(status, error.message, true); status.hidden = false; }
           finally { pendingMove = false; }
       }
-      $('rows').replaceChildren(...visible.map((item) => {
+      const updateRows = () => $('rows').replaceChildren(...visible.map((item) => {
         const index = records.indexOf(item);
         const row = node('div', ''); row.className = 'category-row'; row.setAttribute('role', 'listitem');
         const grip = iconButton('grip', 'Reorder ' + item.name + ' with up or down arrow keys', () => {});
         grip.classList.add('category-grip'); grip.draggable = !term;
         grip.addEventListener('dragstart', event => {
-          dragging = index; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', item.id);
+          dragging = index; row.classList.add('is-dragging'); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', item.id);
         });
-        grip.addEventListener('dragend', () => { dragging = null; row.classList.remove('drag-target'); });
+        grip.addEventListener('dragend', () => { dragging = null; row.classList.remove('drag-target','is-dragging'); document.querySelectorAll('.category-row.drag-target').forEach(el=>el.classList.remove('drag-target')); });
         grip.addEventListener('keydown', event => {
           if (!term && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
             event.preventDefault();
@@ -1253,7 +1298,7 @@
           }
         });
         row.addEventListener('dragover', event => {
-          if (!term && dragging !== null && dragging !== index) { event.preventDefault(); row.classList.add('drag-target'); }
+          if (!term && dragging !== null && dragging !== index) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; row.classList.add('drag-target'); }
         });
         row.addEventListener('dragleave', () => row.classList.remove('drag-target'));
         row.addEventListener('drop', event => {
@@ -1268,6 +1313,12 @@
         const total=link(`${item.courseCount} ${item.courseCount===1?'course':'courses'}`,href);total.className='category-count-link';count.append(total);
         const breakdown=node('small','');breakdown.append(link(`${item.publishedCount} published`,href+'&status=published'),' · ',link(`${item.draftCount} draft`,href+'&status=draft'));if(item.archivedCount)breakdown.append(' · ',link(`${item.archivedCount} archived`,href+'&status=archived'));count.append(breakdown);
         const controls = node('div', ''); controls.className = 'category-actions';
+        if (!term) {
+          const up = iconButton('up', 'Move ' + item.name + ' up', () => moveTo(index,index-1));
+          const down = iconButton('down', 'Move ' + item.name + ' down', () => moveTo(index,index+1));
+          up.disabled = index === 0; down.disabled = index === records.length - 1;
+          controls.append(up,down);
+        }
         controls.append(iconButton('edit', 'Edit ' + item.name, () => edit(item)), iconButton('remove', 'Remove ' + item.name, () => {
           removing = item;
           $('remove-title').textContent = 'Remove ' + item.name + '?';
@@ -1275,8 +1326,10 @@
           message($('remove-status'), '');
           remove.showModal();
         }));
-        row.append(grip, name, count, controls); return row;
+        row.dataset.categoryId = item.id; row.dataset.motionKey = item.id; row.append(grip, name, count, controls); return row;
       }));
+      if (['Category moved.','Category order restored.'].includes(announcement) && window.portalPolish) window.portalPolish.reorder($('rows'),updateRows);
+      else updateRows();
       $('listing').hidden = visible.length === 0;
       $('category-empty').hidden=visible.length>0;
       $('category-empty-title').textContent=records.length?'No matching categories':'No categories yet';

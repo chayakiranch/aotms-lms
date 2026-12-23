@@ -230,7 +230,7 @@
   }
 
   // [CHANGED] Browsing weeks is read-only. Save only the current week or a student action.
-  async function loadPlan({ announcement = '', focus = false, preserveView = false } = {}) {
+  async function loadPlan({ announcement = '', focus = false, preserveView = false, direction = 0 } = {}) {
     const requestId = ++loading;
     if (!preserveView) {
       settings.hidden = content.hidden = true;
@@ -253,6 +253,7 @@
         render();
         settings.hidden = true;
         content.hidden = false;
+        if (direction) window.portalPolish?.slide(content, direction);
         if (focus) get('planWeekHeading').focus();
       } else showSettings();
       return true;
@@ -331,8 +332,9 @@
   get('planRetry').addEventListener('click', () => courseSelect.value ? loadPlan({focus: true}) : configure());
   function goTo(day) {
     if (saving) return;
+    const direction = Math.sign(day - week);
     week = day;
-    loadPlan({ focus: true });
+    loadPlan({ focus: true, direction });
   }
   get('planPrevious').addEventListener('click', () => goTo(offsetDate(week, -7)));
   get('planFollowing').addEventListener('click', () => goTo(offsetDate(week, 7)));

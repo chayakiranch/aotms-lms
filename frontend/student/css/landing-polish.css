@@ -1,0 +1,41 @@
+.landing .stage { isolation:isolate; }
+.landing .stage::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:radial-gradient(360px circle at var(--spot-x,50%) var(--spot-y,50%),
+    color-mix(in srgb,var(--brand) 12%,transparent),transparent 72%);
+  opacity:0;
+}
+.landing :is(.study-card,.showcase) { position:relative; }
+.landing :is(.study-card,.showcase)::before {
+  content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+  border-radius:inherit;
+  background:radial-gradient(230px circle at var(--spot-x,50%) var(--spot-y,50%),
+    color-mix(in srgb,var(--brand) 13%,transparent),transparent 75%);
+  opacity:0;
+}
+.landing :is(.stage,.study-card,.showcase).spotlight-active::before { opacity:1; }
+.landing .actions .action:not(.primary)::after {
+  content:"→"; display:inline-block; max-width:0; overflow:hidden; opacity:0; margin-left:0;
+}
+.landing .actions .action:not(.primary) { gap:0; }
+.landing .actions .action:not(.primary) svg { margin-right:8px; }
+.landing .actions .action:not(.primary):focus-visible::after {
+  max-width:1.25em; opacity:1; margin-left:6px;
+}
+@media(hover:hover) and (pointer:fine) {
+  .landing .actions .action:not(.primary):hover::after { max-width:1.25em; opacity:1; margin-left:6px; }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .landing :is(.stage,.study-card,.showcase)::before { transition:opacity 180ms ease; }
+  .landing .landing-magnetic {
+    translate:var(--mag-x,0px) var(--mag-y,0px);
+    transition:translate 130ms ease,background-color 150ms ease,border-color 150ms ease;
+  }
+  .landing .actions .action:not(.primary)::after {
+    transition:max-width 180ms ease,opacity 140ms ease,margin-left 180ms ease;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .landing :is(.stage,.study-card,.showcase)::before { opacity:0; }
+  .landing .landing-magnetic { translate:none; }
+}

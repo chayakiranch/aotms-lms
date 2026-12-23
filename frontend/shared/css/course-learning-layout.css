@@ -247,3 +247,43 @@ course-assessment-player fieldset input { width: auto; }
 .course-progress-dialog { position:fixed; }
 .course-progress-dialog > .course-progress-close { position:absolute; inset-block-start:12px; inset-inline-end:12px; margin:0; width:34px; height:34px; padding:0; font-size:23px; line-height:1; display:grid; place-items:center; }
 .course-progress-dialog > h2 { padding-inline-end:36px; }
+
+.classroom-workspace .v2-prog[hidden] { display:none; }
+.classroom-progress-menu { position:relative; flex:0 0 auto; }
+.classroom-progress-menu > summary { cursor:pointer; list-style:none; white-space:nowrap; }
+.classroom-progress-menu > summary::-webkit-details-marker { display:none; }
+.classroom-progress-menu > summary::after { content:' ▾'; }
+.classroom-progress-menu > summary { display:flex; align-items:center; gap:8px; }
+.classroom-progress-ring {
+  --progress:0%;
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  flex:none;
+  border-radius:50%;
+  background:conic-gradient(var(--brand-fill, #2563eb) var(--progress), var(--line, #cbd5e1) 0);
+}
+.classroom-progress-ring svg {
+  width:28px;
+  height:28px;
+  padding:6px;
+  border-radius:50%;
+  background:var(--surface, Canvas);
+  color:var(--brand-fill, #2563eb);
+}
+.classroom-progress-panel {
+  position:absolute;
+  inset-block-start:calc(100% + 8px);
+  inset-inline-end:0;
+  z-index:20;
+  width:min(300px, 75vw);
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface, Canvas);
+  color:var(--text, CanvasText);
+  box-shadow:0 8px 24px rgb(0 0 0 / .15);
+}
+.classroom-progress-panel progress { display:block; width:100%; height:8px; margin-block:10px; accent-color:var(--brand-fill); }
+.classroom-progress-panel p { color:var(--muted); font-size:.875rem; margin-block:10px; }

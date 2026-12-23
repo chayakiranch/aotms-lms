@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" data-page="settings">
 <head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Settings | AOTMS Admin</title>
@@ -10,16 +11,17 @@
   <link rel="stylesheet" href="/shared/css/dashboard.css?v=search-focus-1">
   <link rel="stylesheet" href="/admin/css/portal.css?v=settings-field-alignment-1">
   <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
-  <script defer src="/shared/js/portal-navigation.js?v=admin-primary-1"></script>
+  <script defer src="/shared/js/portal-navigation.js?v=menu-morph-1"></script>
   <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
   <script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="/student/js/auth-client.js"></script>
   <script defer src="/admin/js/settings.js?v=inline-actions-3"></script>
-  <link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4">
-  <script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script>
-  <script src="/shared/js/portal-loading.js?v=layout-3" defer></script>
+  <link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6">
+  <script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script>
+  <script src="/shared/js/portal-loading.js?v=layout-5" defer></script>
   <script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script>
+<link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
 </head>
 <body class="dashboard-body rebuilt-admin">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -51,13 +53,7 @@
           </nav>
 
           <div class="settings-panels" id="settingsPanels">
-            <div class="settings-skeleton" id="settingsSkeleton" aria-hidden="true">
-              <div class="dash-skel-line" style="width:36%;height:20px"></div>
-              <div class="dash-skel-line" style="width:68%;height:13px"></div>
-              <div class="dash-skel-tile" style="height:54px"></div>
-              <div class="dash-skel-tile" style="height:54px"></div>
-              <div class="dash-skel-tile" style="height:54px"></div>
-            </div>
+            <div class="settings-skeleton" id="settingsSkeleton" aria-hidden="true"><div class="sk-panel"><i class="sk-bar " style="--sk-w:35%;--sk-h:22px"></i><div class="sk-field"><i class="sk-bar " style="--sk-w:30%;--sk-h:12px"></i><i class="sk-bar sk-input" style="--sk-w:100%;--sk-h:42px"></i></div><div class="sk-field"><i class="sk-bar " style="--sk-w:30%;--sk-h:12px"></i><i class="sk-bar sk-input" style="--sk-w:100%;--sk-h:42px"></i></div><div class="sk-field"><i class="sk-bar " style="--sk-w:30%;--sk-h:12px"></i><i class="sk-bar sk-input" style="--sk-w:100%;--sk-h:42px"></i></div><i class="sk-bar sk-input" style="--sk-w:110px;--sk-h:38px"></i></div></div>
           </div>
         </div>
 
@@ -88,3 +84,5 @@
   </div>
 </body>
 </html>
+
+

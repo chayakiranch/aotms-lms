@@ -1244,3 +1244,21 @@ html:not([data-theme=dark]) .grading-page .course-status-badge[data-status=paid]
 }
 .student-qa-reply-form { display:grid; justify-items:start; gap:.7rem; margin:1rem 0; }
 .student-qa-reply-form .workspace-field { width:100%; }
+
+/* Keep activity filters within the available content width. */
+.learners-page #log-filters {
+  display:flex; flex-wrap:wrap; align-items:end; justify-content:flex-start;
+  gap:.75rem; padding-bottom:.75rem;
+}
+.learners-page #log-filters label {
+  display:grid; gap:.35rem; flex:1 1 145px; min-width:0;
+}
+.learners-page #log-filters label:first-child { flex:1.5 1 190px; }
+.learners-page #log-filters :is(input,select) {
+  box-sizing:border-box; width:100%; min-width:0; max-width:100%;
+}
+.learners-page #log-filters button { flex:0 0 auto; }
+@media(max-width:560px) {
+  .learners-page #log-filters label { flex-basis:calc(50% - .75rem); }
+  .learners-page #log-filters label:first-child { flex-basis:100%; }
+}

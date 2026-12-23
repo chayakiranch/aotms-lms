@@ -4,7 +4,7 @@ coursePageLayout.innerHTML = `  <main class="dashboard-content" id="courseFallba
       <a class="text-link" href="my-courses.html">← Back to My Courses</a>
       <h1 id="courseTitle">Loading course…</h1>
       <p id="courseStatus" role="status">Getting the course details.</p>
-      <div class="course-detail-placeholder" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="portal-layout-skeleton" data-skeleton-kind="course-info" aria-hidden="true"></div>
     </section>
   </main>
   <template id="courseShell">

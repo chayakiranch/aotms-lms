@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" data-page="orders">
 <head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orders | AOTMS Admin</title><link rel="icon" href="/shared/assets/logo-icon.png">
 <script src="/shared/js/theme-init.js?v=stable-layout-20261218"></script>
@@ -8,13 +9,14 @@
 <link rel="stylesheet" href="/shared/css/dashboard.css?v=search-focus-1">
 <link rel="stylesheet" href="/admin/css/portal.css?v=orders-row-4">
 <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
-<script defer src="/shared/js/portal-navigation.js?v=admin-primary-1"></script>
+<script defer src="/shared/js/portal-navigation.js?v=menu-morph-1"></script>
 <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
 <script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/student/js/auth-client.js"></script>
-<script defer src="/admin/js/commerce.js?v=inline-actions-5"></script>
-<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script></head>
+<script defer src="/admin/js/commerce.js?v=polish-1"></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
 <body class="dashboard-body rebuilt-admin">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="student-shell" id="studentShell" data-rebuilt-admin-shell="orders">
@@ -47,8 +49,10 @@
 </div>
 </form>
 <div class="order-list-meta"><span id="order-count" role="status"></span><button type="button" id="clear-order-filters">Clear filters</button></div>
-<p id="notice" class="course-list-message portal-loading-state" role="status">Loading orders…</p><div class="portal-layout-skeleton" data-skeleton-kind="table" aria-hidden="true"><div class="sk-table sk-table"><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:22px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:22px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:22px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:22px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div><div class="sk-row"><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:22px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span><span class="sk-cell"><i class="sk-bar" style="--sk-w:85%;--sk-h:14px"></i></span></div></div></div>
+<p id="notice" class="course-list-message portal-loading-state" role="status">Loading orders…</p><div class="portal-layout-skeleton" data-skeleton-kind="table" aria-hidden="true"></div>
 <div id="listing" class="course-list-table" hidden><table><thead><tr><th>Order</th><th>Learner</th><th>Item</th><th><button id="sort-total" type="button">Total ↕</button></th><th>Refunded</th><th>Gateway</th><th>Status</th><th>Time</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="learner-more"><button type="button" id="more" hidden>Load more</button></div>
 <dialog id="order-dialog" class="order-sheet" aria-labelledby="order-detail-title"><header class="order-sheet-header"><div><h2 id="order-detail-title">Order details</h2><p id="order-detail-subtitle">Payment and access information</p></div><button type="button" id="close-order" aria-label="Close order details">×</button></header><div id="order-detail" class="order-sheet-body"></div><p id="dialog-status" class="order-sheet-status" role="status"></p></dialog>
 </main></div></div></body></html>
+
+

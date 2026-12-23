@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" data-page="course">
 <head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Course Editor | AOTMS Admin</title>
@@ -10,17 +11,20 @@
   <link rel="stylesheet" href="/shared/css/dashboard.css?v=search-focus-1">
   <link rel="stylesheet" href="/admin/css/portal.css?v=qa-compact-5">
   <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
-  <script defer src="/shared/js/portal-navigation.js?v=admin-primary-1"></script>
+  <script defer src="/shared/js/portal-navigation.js?v=menu-morph-1"></script>
   <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
   <script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="/student/js/auth-client.js"></script>
-  <script defer src="/admin/js/course-workspace.js?v=qa-compact-5"></script>
-  <script defer src="/admin/js/authoring.js?v=announcements-1"></script>
-  <link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4">
-  <script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script>
-  <script src="/shared/js/portal-loading.js?v=layout-3" defer></script>
+  <script defer src="/admin/js/course-workspace.js?v=phase3-2"></script>
+  <script defer src="/admin/js/authoring.js?v=phase3-3"></script>
+  <link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6">
+  <script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script>
+  <script src="/shared/js/portal-loading.js?v=layout-5" defer></script>
   <script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script>
+<link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+  <script defer src="/admin/js/phase-three.js?v=2"></script>
+  <link rel="stylesheet" href="/admin/css/phase-three.css?v=1">
 </head>
 <body class="dashboard-body rebuilt-admin">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -39,12 +43,7 @@
         </nav>
 
         <p class="portal-loading-state sr-only" id="status" role="status"></p>
-        <div class="portal-layout-skeleton" data-skeleton-kind="editor" aria-hidden="true">
-          <i class="sk-bar" style="--sk-w:23%;--sk-h:15px"></i>
-          <i class="sk-bar" style="--sk-w:44%;--sk-h:32px"></i>
-          <div class="sk-tabs"><i class="sk-bar" style="--sk-w:12%;--sk-h:24px"></i><i class="sk-bar" style="--sk-w:15%;--sk-h:24px"></i><i class="sk-bar" style="--sk-w:12%;--sk-h:24px"></i><i class="sk-bar" style="--sk-w:14%;--sk-h:24px"></i><i class="sk-bar" style="--sk-w:12%;--sk-h:24px"></i><i class="sk-bar" style="--sk-w:12%;--sk-h:24px"></i><i class="sk-bar" style="--sk-w:12%;--sk-h:24px"></i></div>
-          <div class="sk-editor"><div class="sk-panel"><i class="sk-bar" style="--sk-w:25%;--sk-h:22px"></i><div class="sk-field"><i class="sk-bar" style="--sk-w:100%;--sk-h:40px"></i></div><div class="sk-field"><i class="sk-bar" style="--sk-w:100%;--sk-h:40px"></i></div><i class="sk-bar" style="--sk-w:100%;--sk-h:90px"></i></div><div class="sk-panel"><i class="sk-bar" style="--sk-w:42%;--sk-h:20px"></i><i class="sk-bar" style="--sk-w:100%;--sk-h:36px"></i><i class="sk-bar" style="--sk-w:75%;--sk-h:28px"></i></div></div>
-        </div>
+        <div class="portal-layout-skeleton" data-skeleton-kind="editor" aria-hidden="true"></div>
 
         <div id="course-editor" hidden>
           <header class="course-editor-heading">
@@ -391,3 +390,5 @@
   </div>
 </body>
 </html>
+
+

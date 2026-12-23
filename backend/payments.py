@@ -81,7 +81,7 @@ class Refund(BaseModel):
 def test_enabled(course_id):
     """Allow simulated checkout only for configured development courses."""
     course_ids = os.getenv("PAYMENT_TEST_COURSES", "").split(",")
-    return os.getenv("APP_ENV", "development") == "development" and course_id in {
+    return os.getenv("APP_ENV", "production") == "development" and course_id in {
         item.strip() for item in course_ids if item.strip()
     }
 

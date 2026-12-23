@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" data-session-pending data-progressive-session data-requires-student>
 <head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
   <link rel="stylesheet" href="../css/session-loading.css?v=progressive-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,16 +17,17 @@
   <script src="../js/dashboard.js?v=real-account-1" defer></script>
 <!-- [CHANGED] Load the updated Study Plan labels. -->
   <script src="../js/dashboard-search.js?v=nav-20261221" defer></script>
-  <link rel="stylesheet" href="../css/certificates.css?v=preview-cards-1">
+  <link rel="stylesheet" href="../css/certificates.css?v=celebration-1">
   <script src="../js/certificate-records.js?v=gallery-2" defer></script>
-  <script src="../js/certificates.js?v=inline-actions-2" defer></script>
+  <script src="../js/certificates.js?v=celebration-1" defer></script>
 <!-- [CHANGED] Load the updated Study Plan labels. -->
-  <script src="../../shared/js/portal-navigation.js?v=nav-20261221"></script>
+  <script src="../../shared/js/portal-navigation.js?v=menu-morph-1"></script>
   <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
   <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
   <script src="../js/student-session.js?v=signout-spinner-1" defer></script>
-  <script src="../../shared/js/course-api.js?v=admin-student-preview-2"></script>
-<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script></head>
+  <script src="../../shared/js/course-api.js?v=polish-1"></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
 <body class="dashboard-body">
   <section class="student-session-loading" aria-labelledby="sessionLoadingTitle">
     <img class="student-session-logo" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd." fetchpriority="high">
@@ -63,7 +65,7 @@
           <button class="btn btn-primary btn-sm filter-action" type="submit" disabled>Apply filters</button>
         </form>
         <div class="certificate-grid" id="certificateGrid"></div>
-        <p class="certificate-empty portal-loading-state" id="certificateEmpty">Loading certificates…</p><div class="portal-layout-skeleton" data-skeleton-kind="cards" aria-hidden="true"><div class="sk-cards"><div class="sk-panel"><div class="sk-cover"></div><i class="sk-bar" style="--sk-w:70%;--sk-h:18px"></i><i class="sk-bar" style="--sk-w:94%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:52%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:32%;--sk-h:23px"></i></div><div class="sk-panel"><div class="sk-cover"></div><i class="sk-bar" style="--sk-w:70%;--sk-h:18px"></i><i class="sk-bar" style="--sk-w:94%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:52%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:32%;--sk-h:23px"></i></div><div class="sk-panel"><div class="sk-cover"></div><i class="sk-bar" style="--sk-w:70%;--sk-h:18px"></i><i class="sk-bar" style="--sk-w:94%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:52%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:32%;--sk-h:23px"></i></div></div></div>
+        <p class="certificate-empty portal-loading-state" id="certificateEmpty">Loading certificates…</p><div class="portal-layout-skeleton" data-skeleton-kind="cards" aria-hidden="true"></div>
         <p class="sr-only" id="certificateResults" role="status"></p>
         <noscript><p>Enable JavaScript to view the certificate gallery.</p></noscript>
       </main>
@@ -96,3 +98,5 @@
   <script>PortalNavigation.mount();</script>
 </body>
 </html>
+
+

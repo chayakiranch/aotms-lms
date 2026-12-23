@@ -306,6 +306,7 @@ function mountCourseLearning(root, id, version, options = {}) {
     page.addEventListener('classroom-layout', updateWorkspace);
     updateWorkspace();
   }
+  let updateProgressMenu;
   if (!admin && trackProgress) {
     const dialog = courseNode('dialog', '', 'course-progress-dialog');
     const heading = courseNode('h2', 'Your progress');
@@ -359,9 +360,48 @@ function mountCourseLearning(root, id, version, options = {}) {
       }
       dialog.showModal();
     });
+    open.textContent = 'View detailed progress';
     open.setAttribute('aria-haspopup', 'dialog');
-    dialog.addEventListener('close', () => open.focus());
-    info.before(open);
+    const menu = courseNode('details', '', 'classroom-progress-menu');
+    const trigger = courseNode('summary', '', 'l-btn');
+    const ring = courseNode('span', '', 'classroom-progress-ring');
+    ring.setAttribute('aria-hidden', 'true');
+    ring.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8m-6-3h4"/></svg>';
+    trigger.append(ring, courseNode('span', 'Your progress'));
+    const panel = courseNode('div', '', 'classroom-progress-panel');
+    const count = courseNode('strong');
+    const meter = courseNode('progress');
+    meter.max = 100;
+    meter.setAttribute('aria-label', 'Lesson completion');
+    const message = courseNode('p', version.completion?.certificate
+      ? 'Complete the required lessons and assessments to earn your certificate.'
+      : 'Track your lesson completion here.');
+    panel.append(count, meter, message, open);
+    menu.append(trigger, panel);
+    info.before(menu);
+    progressLabel.hidden = true;
+    const updateMenu = () => {
+      const entries = all();
+      const completed = entries.filter(({lesson}) => progress[lesson.id]?.done).length;
+      count.textContent = completed + ' of ' + entries.length + ' lessons complete';
+      meter.value = entries.length ? Math.round(completed / entries.length * 100) : 0;
+      ring.style.setProperty('--progress', meter.value + '%');
+      trigger.setAttribute('aria-label', 'Your progress, ' + meter.value + '% complete');
+    };
+    updateProgressMenu = updateMenu;
+    menu.addEventListener('toggle', updateMenu);
+    updateMenu();
+    menu.addEventListener('focusout', event => {
+      if (!menu.contains(event.relatedTarget)) menu.open = false;
+    });
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        trigger.focus();
+      }
+    });
+    open.addEventListener('click', () => { if (dialog.open) menu.open = false; });
+    dialog.addEventListener('close', () => trigger.focus());
   }
   function refreshProblems() {
     const problems = courseCurriculumIssues(normalizeCourseCurriculum(modules), false);
@@ -422,6 +462,7 @@ function mountCourseLearning(root, id, version, options = {}) {
     status.textContent = '';
   }
   function syncCompletionUI() {
+    updateProgressMenu?.();
     const entries = all();
     const completed = entries.filter(({lesson}) => progress[lesson.id]?.done).length;
     progressLabel.textContent = completed + ' of ' + entries.length + ' lessons completed';
@@ -556,8 +597,10 @@ function mountCourseLearning(root, id, version, options = {}) {
       for (const name of tabNames) {
         const selectTab = value => {
           if (value === tab || page.querySelector('course-assessment-player[data-running]')) return;
+          const direction = Math.sign(tabNames.indexOf(value) - tabNames.indexOf(tab));
           tab = value;
           syncTabs(true);
+          window.portalPolish?.slide(panel, direction);
         };
         const control = button(name, () => selectTab(name), 'v2-tab' + (tab === name ? ' on' : ''));
         control.id = tabId(name);

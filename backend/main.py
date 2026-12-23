@@ -169,13 +169,17 @@ def _verify_user_remote(token: str | None) -> dict[str, str]:
 
     if not isinstance(user, dict) or not user.get("id") or not user.get("email_confirmed_at"):
         raise unauthorized
-    # Existing access tokens must also respect administrative suspension.
-    if not is_admin({"id":user["id"]}):
-        with course_cursor() as cursor:
-            cursor.execute("select banned_until>now() from auth.users where id=%s::uuid and deleted_at is null",(user["id"],))
-            account=cursor.fetchone()
-            if not account or account[0]:
-                raise HTTPException(403,"Your account is suspended.")
+    # Legacy-token verification must enforce the same account checks for
+    # administrators and students as the local signature-verification path.
+    with course_cursor() as cursor:
+        cursor.execute("""select email_confirmed_at is not null,
+            coalesce(banned_until > now(), false)
+            from auth.users where id=%s::uuid and deleted_at is null""", (user["id"],))
+        account = cursor.fetchone()
+        if not account or not account[0]:
+            raise unauthorized
+        if account[1]:
+            raise HTTPException(403, "Your account is suspended.")
     return {"id": user["id"], "email": user.get("email") or ""}
 
 
@@ -313,14 +317,20 @@ async def protect_admin_pages(request: FastAPIRequest, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def security_headers(request: FastAPIRequest, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Content-Security-Policy", "object-src 'none'; base-uri 'self'; frame-ancestors 'self'")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    return response
+
+
 @app.get("/", include_in_schema=False)
 def open_landing() -> RedirectResponse:
     return RedirectResponse("/student/html/index.html")
-
-
-@app.get("/favicon.ico", include_in_schema=False)
-def open_favicon() -> RedirectResponse:
-    return RedirectResponse("/shared/assets/logo-icon.png")
 
 
 @app.get("/student/html/admin-login.html", include_in_schema=False)
@@ -331,6 +341,11 @@ def open_login() -> RedirectResponse:
 @app.get("/admin", include_in_schema=False)
 def open_admin() -> RedirectResponse:
     return RedirectResponse("/admin/html/index.html")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def open_favicon() -> RedirectResponse:
+    return RedirectResponse("/shared/assets/logo-icon.png")
 
 
 # Keep existing bookmarks and open tabs working through the admin migration.
@@ -384,6 +399,9 @@ class PublicFiles(StaticFiles):
     compressible = (".html", ".css", ".js", ".svg", ".glb")
 
     async def get_response(self, path, scope):
+        normalized = os.path.normpath(path).replace("\\", "/").casefold()
+        if normalized == "assets/certificates" or normalized.startswith("assets/certificates/"):
+            raise HTTPException(404, "Not found.")
         response = await super().get_response(path, scope)
         url = scope["path"]
         if response.status_code in (200, 206, 304):

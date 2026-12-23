@@ -10,8 +10,27 @@ if (url.protocol !== 'https:' || url.username || url.password || url.pathname !=
 const output = path.join(root, '.vercel', 'output');
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
-fs.cpSync(path.join(root, 'frontend'), path.join(output, 'static'), { recursive: true });
+const frontend = path.join(root, 'frontend');
+fs.cpSync(frontend, path.join(output, 'static'), {
+  recursive: true,
+  filter(source) {
+    const relative = path.relative(frontend, source).split(path.sep).join('/').toLowerCase();
+    // Legacy certificates can contain recipient information. They are served
+    // through authenticated API endpoints and must never enter static output.
+    return relative !== 'shared/assets/certificates' &&
+      !relative.startsWith('shared/assets/certificates/') &&
+      !relative.split('/').some(part => part.startsWith('.env') || /\.(pem|key|log|bak)$/.test(part));
+  }
+});
 const routes = [
+  { src: '^/.*$', headers: {
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Content-Security-Policy': "object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+  }, continue: true },
+  { src: '^/shared/assets/certificates(?:/.*)?$', status: 404 },
   { src: '^/favicon\\.ico$', status: 307, headers: { Location: '/shared/assets/logo-icon.png' } },
   { src: '^/api/(.*)$', dest: url.origin + '/api/$1' },
   { src: '^/$', status: 307, headers: { Location: '/student/html/index.html' } },

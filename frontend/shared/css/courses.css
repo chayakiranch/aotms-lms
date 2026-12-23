@@ -83,6 +83,16 @@
 .catalogue-pagination {display:flex;align-items:center;justify-content:center;gap:14px;margin:24px 0;}
 .catalogue [hidden] {display:none!important;}
 .catalogue-skeleton {min-height:330px;display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);}
+.catalogue .course-grid.catalogue-unavailable { min-height:330px; }
+@media (max-width:600px) {
+  .catalogue .course-grid[aria-busy="true"] > .catalogue-skeleton:nth-child(n+2) { display:none; }
+}
+@media (min-width:601px) and (max-width:1000px) {
+  .catalogue .course-grid[aria-busy="true"] > .catalogue-skeleton:nth-child(n+3) { display:none; }
+}
+@media (min-width:1001px) and (max-width:1499px) {
+  .catalogue .course-grid[aria-busy="true"] > .catalogue-skeleton:nth-child(n+4) { display:none; }
+}
 .catalogue-skeleton span {background:var(--brand-soft);border-radius:6px;height:16px;}
 .catalogue-skeleton span:first-child {height:auto;aspect-ratio:16/9;}
 @media(min-width:1500px){.catalogue .course-grid {grid-template-columns:repeat(4,minmax(0,1fr));}}

@@ -94,7 +94,7 @@ const PortalNavigation = (() => {
     topbar: `<header class="student-topbar">
         <div class="topbar-leading">
           <button class="sidebar-toggle icon-btn" id="sidebarToggle" type="button" aria-label="Open dashboard menu" aria-controls="studentSidebar" aria-expanded="false">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="menu-line-top" d="M4 6h16"/><path class="menu-line-middle" d="M4 12h16"/><path class="menu-line-bottom" d="M4 18h16"/></svg>
           </button>
           <div><span class="topbar-overline">YOUR LEARNING SPACE</span><h1></h1></div>
         </div>
@@ -210,7 +210,7 @@ const PortalNavigation = (() => {
       </a>
       <div class="admin-sidebar-controls">
         <button type="button" class="icon-btn" data-sidebar-toggle aria-label="Close admin menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="menu-line-top" d="M4 6h16"/><path class="menu-line-middle" d="M4 12h16"/><path class="menu-line-bottom" d="M4 18h16"/></svg>
         </button>
         <button type="button" class="icon-btn" data-sidebar-pin aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l-1 5 4 4v2H5v-2l4-4-1-5Z M12 15v6"/></svg>
@@ -357,7 +357,7 @@ const PortalNavigation = (() => {
   const adminTopbarMarkup = `<header class="student-topbar admin-topbar">
         <div class="topbar-leading">
           <button class="icon-btn admin-mobile-menu" type="button" data-admin-mobile-menu aria-controls="adminSidebar" aria-expanded="false" aria-label="Open admin menu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="menu-line-top" d="M4 6h16"/><path class="menu-line-middle" d="M4 12h16"/><path class="menu-line-bottom" d="M4 18h16"/></svg>
           </button>
           <div><span class="topbar-overline">AOTMS ADMINISTRATION</span><h1 id="pageTitle">Overview</h1></div>
         </div>

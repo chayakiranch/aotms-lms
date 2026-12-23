@@ -137,7 +137,7 @@
         };const refund=btn(o.refundRequest?.status==='pending'?'Approve refund':'Refund test order',()=>act(false));refund.className='commerce-danger';actions.append(refund);if(o.refundRequest?.status==='pending')actions.append(btn('Reject request',()=>act(true)));section.append(actions);box.append(section);
       }
     }
-    async function load(append = false) {
+    async function load(append = false, animateSort = false) {
       if (fromInput.value && toInput.value && fromInput.value > toInput.value) {
         error('Start date must be on or before end date.');
         return;
@@ -153,6 +153,7 @@
           $('ord-attention').textContent = String(result.summary.attention);
           $('ord-collected').textContent = money(result.summary.collected);
         }
+        const update = () => {
         if (!append) $('rows').replaceChildren();
         for (const o of result.items) {
           const open = btn(o.id.slice(0,8).toUpperCase(),()=>detail(o.id)); open.className = 'commerce-serial';
@@ -164,12 +165,14 @@
             statusWrap.append(reqBadge);
           }
           const orderRow = row([open,identity(o.student,o.email),o.course,money(o.amount),o.status === 'refunded' ? money(o.amount) : 'None','Test',statusWrap,date(o.createdAt)]);
-          orderRow.classList.add('order-clickable-row');
+          orderRow.classList.add('order-clickable-row'); orderRow.dataset.motionKey = o.id;
           orderRow.addEventListener('click', event => {
             if (!event.target.closest('button, a, input, select, textarea')) detail(o.id);
           });
           $('rows').append(orderRow);
         }
+        };
+        if (animateSort && window.portalPolish) window.portalPolish.reorder($('rows'), update); else update();
         $('listing').hidden = !result.total; $('more').hidden = !result.hasNext; $('order-count').textContent = `${result.total} ${result.total===1?'order':'orders'}`;
         hasLoaded = true; notice.hidden = result.total > 0; notice.textContent = 'No orders found.';
       } catch (e) { if (e?.name !== 'AbortError' && current === generation) error(e.message); }
@@ -178,7 +181,7 @@
     $('order-filters').onsubmit = e => { e.preventDefault(); page = 1; load(); };
     $('sort-total').onclick = () => {
       sortDirection = sortDirection === 'asc' ? 'desc' : 'asc'; page = 1;
-      $('sort-total').textContent = 'Total ' + (sortDirection === 'asc' ? '↑' : '↓'); load();
+      $('sort-total').textContent = 'Total ' + (sortDirection === 'asc' ? '↑' : '↓'); load(false, true);
     };
     document.querySelectorAll('[data-filter]').forEach(tab => tab.onclick = () => {
       filter = tab.dataset.filter; page = 1;

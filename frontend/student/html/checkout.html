@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Checkout | AOTMS</title>
@@ -11,9 +12,10 @@
   <link rel="stylesheet" href="../css/checkout.css?v=coupon-layout-1">
   <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
   <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
-  <script src="../../shared/js/course-api.js" defer></script>
+  <script src="../../shared/js/course-api.js?v=polish-1" defer></script>
   <script src="../js/checkout.js?v=coupon-layout-1" defer></script>
-<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-4"><script src="/shared/js/portal-skeleton-templates.js?v=2" defer></script><script src="/shared/js/portal-loading.js?v=layout-3" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script></head>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
 <body class="checkout-body">
   <a class="skip-link" href="#checkoutMain">Skip to checkout</a>
   <header class="checkout-header">
@@ -83,7 +85,7 @@
           <div><dt>Course price</dt><dd id="checkoutPrice"></dd></div>
           <div class="checkout-total"><dt>Total</dt><dd id="checkoutTotal"></dd></div>
         </dl>
-        <p class="portal-loading-state" id="checkoutStatus" role="status">Loading checkout…</p><div class="portal-layout-skeleton" data-skeleton-kind="course-info" aria-hidden="true"><div class="sk-course-info"><div class="sk-panel"><i class="sk-bar" style="--sk-w:70%;--sk-h:30px"></i><i class="sk-bar" style="--sk-w:92%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:75%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:40%;--sk-h:30px"></i></div><div class="sk-panel"><div class="sk-video"></div><i class="sk-bar" style="--sk-w:45%;--sk-h:25px"></i><i class="sk-bar" style="--sk-w:100%;--sk-h:38px"></i></div></div><div class="sk-panel"><i class="sk-bar" style="--sk-w:30%;--sk-h:25px"></i><i class="sk-bar" style="--sk-w:95%;--sk-h:12px"></i><i class="sk-bar" style="--sk-w:80%;--sk-h:12px"></i></div></div>
+        <p class="portal-loading-state" id="checkoutStatus" role="status">Loading checkout…</p><div class="portal-layout-skeleton" data-skeleton-kind="course-info" aria-hidden="true"></div>
         <div id="checkoutProceedArea" class="checkout-actions">
           <button class="btn btn-primary" id="checkoutProceed" type="submit" form="checkoutMethodForm" aria-describedby="checkoutStatus" disabled>Proceed</button>
         </div>
@@ -94,3 +96,5 @@
   </main>
 </body>
 </html>
+
+

@@ -270,7 +270,8 @@ function mountCourseLists(event) {
           const lp = inProgress && target.nextLessonId ? '&lessonId=' + encodeURIComponent(target.nextLessonId) : '';
           card.href = 'learning.html?course=' + encodeURIComponent(target.id) + lp;
           card.querySelector('[data-progress-title]').textContent = target.title;
-          card.querySelector('[data-progress-percent]').textContent = percent;
+          if (window.portalPolish) window.portalPolish.count(card.querySelector('[data-progress-percent]'), percent);
+          else card.querySelector('[data-progress-percent]').textContent = percent;
           card.querySelector('[data-percent-unit]').hidden = false;
           card.querySelector('[data-progress-caption]').textContent = percent >= 100
             ? 'All ' + target.lessonCount + ' lessons completed'

@@ -73,6 +73,7 @@ class CategoryInput(BaseModel):
 
 class CategoryOrder(BaseModel):
     ids: list[UUID] = Field(max_length=10000)
+    expectedIds: list[UUID] | None = Field(default=None, max_length=10000)
 
 
 class CategoryMove(BaseModel):
@@ -574,6 +575,8 @@ def register_admin_authoring(app, require_admin, course_cursor, invalidate_publi
             lock_categories(cursor)
             cursor.execute("select id::text from lms.course_categories order by position,id")
             previous=[r[0] for r in cursor.fetchall()]
+            if body.expectedIds is not None and [str(id) for id in body.expectedIds] != previous:
+                raise HTTPException(409,"Category order changed. Refresh and reorder again.")
             if len(ids)!=len(previous) or set(ids)!=set(previous):
                 raise HTTPException(409,"Categories changed. Refresh and reorder again.")
             if ids!=previous:

@@ -1,0 +1,456 @@
+{
+  "desktop": {
+    "date": "2026-12-15T14:37:05.815Z",
+    "version": "13.0.1",
+    "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "settings": {
+      "rttMs": 40,
+      "throughputKbps": 10240,
+      "requestLatencyMs": 0,
+      "downloadThroughputKbps": 0,
+      "uploadThroughputKbps": 0,
+      "cpuSlowdownMultiplier": 1
+    },
+    "stats": {
+      "score": 72,
+      "fcp": 295.0238,
+      "lcp": 1223.0528,
+      "cls": 0,
+      "tbt": 571,
+      "speedIndex": 1426.1874,
+      "js": 963.42,
+      "mainThread": 1492.753,
+      "requests": 35,
+      "bytes": 911072,
+      "load": 362,
+      "observedLCP": 471
+    },
+    "resources": [
+      {
+        "resource": "/student/html/index.html",
+        "bytes": 4104,
+        "status": 200,
+        "end": 12
+      },
+      {
+        "resource": "/shared/js/platform-info.js",
+        "bytes": 1166,
+        "status": 200,
+        "end": 105
+      },
+      {
+        "resource": "/student/assets/landing/workstation-1536.avif",
+        "bytes": 94809,
+        "status": 200,
+        "end": 117
+      },
+      {
+        "resource": "/shared/js/theme-init.js",
+        "bytes": 752,
+        "status": 200,
+        "end": 112
+      },
+      {
+        "resource": "/shared/js/platform-branding.js",
+        "bytes": 1203,
+        "status": 200,
+        "end": 153
+      },
+      {
+        "resource": "/student/assets/landing/inter.woff2",
+        "bytes": 48638,
+        "status": 200,
+        "end": 108
+      },
+      {
+        "resource": "/student/assets/landing/space-grotesk.woff2",
+        "bytes": 22558,
+        "status": 200,
+        "end": 142
+      },
+      {
+        "resource": "/shared/css/common-base.css",
+        "bytes": 13767,
+        "status": 200,
+        "end": 112
+      },
+      {
+        "resource": "/student/css/index.css",
+        "bytes": 4147,
+        "status": 200,
+        "end": 117
+      },
+      {
+        "resource": "/student/css/landing.css",
+        "bytes": 5934,
+        "status": 200,
+        "end": 139
+      },
+      {
+        "resource": "/shared/js/portal-navigation.js",
+        "bytes": 6749,
+        "status": 200,
+        "end": 162
+      },
+      {
+        "resource": "/shared/js/course-api.js",
+        "bytes": 3727,
+        "status": 200,
+        "end": 160
+      },
+      {
+        "resource": "/student/js/navigation.js",
+        "bytes": 949,
+        "status": 200,
+        "end": 172
+      },
+      {
+        "resource": "/shared/js/theme-toggle.js",
+        "bytes": 1430,
+        "status": 200,
+        "end": 169
+      },
+      {
+        "resource": "/student/js/index.js",
+        "bytes": 1648,
+        "status": 200,
+        "end": 174
+      },
+      {
+        "resource": "/student/js/page-loader.js",
+        "bytes": 1153,
+        "status": 200,
+        "end": 185
+      },
+      {
+        "resource": "/shared/js/course-authoring.js",
+        "bytes": 11340,
+        "status": 200,
+        "end": 187
+      },
+      {
+        "resource": "/shared/js/course-cards.js",
+        "bytes": 1022,
+        "status": 200,
+        "end": 190
+      },
+      {
+        "resource": "/student/js/landing-courses.js",
+        "bytes": 1743,
+        "status": 200,
+        "end": 193
+      },
+      {
+        "resource": "/student/vendor/gsap-3.13.0/gsap.min.js",
+        "bytes": 29344,
+        "status": 200,
+        "end": 200
+      },
+      {
+        "resource": "/student/vendor/gsap-3.13.0/ScrollTrigger.min.js",
+        "bytes": 18526,
+        "status": 200,
+        "end": 208
+      },
+      {
+        "resource": "/student/js/landing-media.js",
+        "bytes": 3002,
+        "status": 200,
+        "end": 209
+      },
+      {
+        "resource": "/student/js/landing-motion.js",
+        "bytes": 4852,
+        "status": 200,
+        "end": 212
+      },
+      {
+        "resource": "/shared/assets/aotms-logo.png",
+        "bytes": 29048,
+        "status": 200,
+        "end": 141
+      },
+      {
+        "resource": "/api/v1/platform/settings",
+        "bytes": 219,
+        "status": 200,
+        "end": 1000
+      },
+      {
+        "resource": "/api/v1/platform/branding",
+        "bytes": 203,
+        "status": 200,
+        "end": 1072
+      },
+      {
+        "resource": "/api/v1/courses",
+        "bytes": 890,
+        "status": 200,
+        "end": 1566
+      },
+      {
+        "resource": "/npm/@supabase/supabase-js@2",
+        "bytes": 49263,
+        "status": 200,
+        "end": 437
+      },
+      {
+        "resource": "/student/assets/landing/favicon.png",
+        "bytes": 7936,
+        "status": 200,
+        "end": 379
+      },
+      {
+        "resource": "/student/js/auth-client.js",
+        "bytes": 822,
+        "status": 200,
+        "end": 460
+      },
+      {
+        "resource": "/api/v1/auth/config",
+        "bytes": 283,
+        "status": 200,
+        "end": 466
+      },
+      {
+        "resource": "/student/js/landing-scenes.js",
+        "bytes": 6697,
+        "status": 200,
+        "end": 1137
+      },
+      {
+        "resource": "/student/vendor/three-r180/studio.js",
+        "bytes": 150715,
+        "status": 200,
+        "end": 1160
+      },
+      {
+        "resource": "/student/assets/landing/laptop.glb",
+        "bytes": 326838,
+        "status": 200,
+        "end": 1215
+      },
+      {
+        "resource": "/student/assets/landing/covers-960.avif",
+        "bytes": 55595,
+        "status": 200,
+        "end": 1933
+      }
+    ]
+  },
+  "mobile": {
+    "date": "2026-12-15T14:37:22.029Z",
+    "version": "13.0.1",
+    "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "settings": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "stats": {
+      "score": 86,
+      "fcp": 971.2687,
+      "lcp": 4214.811,
+      "cls": 0,
+      "tbt": 31,
+      "speedIndex": 2167.2592,
+      "js": 436.292,
+      "mainThread": 1760.38,
+      "requests": 31,
+      "bytes": 312561,
+      "load": 262,
+      "observedLCP": 517
+    },
+    "resources": [
+      {
+        "resource": "/student/html/index.html",
+        "bytes": 4104,
+        "status": 200,
+        "end": 9
+      },
+      {
+        "resource": "/shared/js/platform-info.js",
+        "bytes": 1166,
+        "status": 200,
+        "end": 64
+      },
+      {
+        "resource": "/student/assets/landing/workstation-768.avif",
+        "bytes": 36143,
+        "status": 200,
+        "end": 66
+      },
+      {
+        "resource": "/shared/js/theme-init.js",
+        "bytes": 752,
+        "status": 200,
+        "end": 71
+      },
+      {
+        "resource": "/shared/js/platform-branding.js",
+        "bytes": 1203,
+        "status": 200,
+        "end": 101
+      },
+      {
+        "resource": "/student/assets/landing/inter.woff2",
+        "bytes": 48638,
+        "status": 200,
+        "end": 77
+      },
+      {
+        "resource": "/student/assets/landing/space-grotesk.woff2",
+        "bytes": 22558,
+        "status": 200,
+        "end": 77
+      },
+      {
+        "resource": "/shared/css/common-base.css",
+        "bytes": 13767,
+        "status": 200,
+        "end": 64
+      },
+      {
+        "resource": "/student/css/index.css",
+        "bytes": 4147,
+        "status": 200,
+        "end": 71
+      },
+      {
+        "resource": "/student/css/landing.css",
+        "bytes": 5934,
+        "status": 200,
+        "end": 75
+      },
+      {
+        "resource": "/shared/js/portal-navigation.js",
+        "bytes": 6749,
+        "status": 200,
+        "end": 106
+      },
+      {
+        "resource": "/shared/js/course-api.js",
+        "bytes": 3727,
+        "status": 200,
+        "end": 105
+      },
+      {
+        "resource": "/student/js/navigation.js",
+        "bytes": 949,
+        "status": 200,
+        "end": 109
+      },
+      {
+        "resource": "/shared/js/theme-toggle.js",
+        "bytes": 1430,
+        "status": 200,
+        "end": 109
+      },
+      {
+        "resource": "/student/js/index.js",
+        "bytes": 1648,
+        "status": 200,
+        "end": 108
+      },
+      {
+        "resource": "/student/js/page-loader.js",
+        "bytes": 1153,
+        "status": 200,
+        "end": 121
+      },
+      {
+        "resource": "/shared/js/course-authoring.js",
+        "bytes": 11340,
+        "status": 200,
+        "end": 125
+      },
+      {
+        "resource": "/shared/js/course-cards.js",
+        "bytes": 1022,
+        "status": 200,
+        "end": 121
+      },
+      {
+        "resource": "/student/js/landing-courses.js",
+        "bytes": 1743,
+        "status": 200,
+        "end": 121
+      },
+      {
+        "resource": "/student/vendor/gsap-3.13.0/gsap.min.js",
+        "bytes": 29344,
+        "status": 200,
+        "end": 129
+      },
+      {
+        "resource": "/student/vendor/gsap-3.13.0/ScrollTrigger.min.js",
+        "bytes": 18526,
+        "status": 200,
+        "end": 138
+      },
+      {
+        "resource": "/student/js/landing-media.js",
+        "bytes": 3002,
+        "status": 200,
+        "end": 134
+      },
+      {
+        "resource": "/student/js/landing-motion.js",
+        "bytes": 4852,
+        "status": 200,
+        "end": 134
+      },
+      {
+        "resource": "/shared/assets/aotms-logo.png",
+        "bytes": 29048,
+        "status": 200,
+        "end": 83
+      },
+      {
+        "resource": "/api/v1/platform/settings",
+        "bytes": 219,
+        "status": 200,
+        "end": 905
+      },
+      {
+        "resource": "/api/v1/platform/branding",
+        "bytes": 203,
+        "status": 200,
+        "end": 989
+      },
+      {
+        "resource": "/api/v1/courses",
+        "bytes": 890,
+        "status": 200,
+        "end": 271
+      },
+      {
+        "resource": "/npm/@supabase/supabase-js@2",
+        "bytes": 49263,
+        "status": 200,
+        "end": 333
+      },
+      {
+        "resource": "/student/assets/landing/favicon.png",
+        "bytes": 7936,
+        "status": 200,
+        "end": 274
+      },
+      {
+        "resource": "/student/js/auth-client.js",
+        "bytes": 822,
+        "status": 200,
+        "end": 347
+      },
+      {
+        "resource": "/api/v1/auth/config",
+        "bytes": 283,
+        "status": 200,
+        "end": 352
+      }
+    ]
+  }
+}

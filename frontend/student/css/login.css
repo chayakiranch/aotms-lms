@@ -1,4 +1,4 @@
-@import url("./auth.css?v=dark-theme-2");
+@import url("./auth.css?v=responsive-3");
 
 .forgot-password {
   display: block;
@@ -52,3 +52,4 @@ html:has(.password-dialog[open]) { overflow: hidden; }
 :root[data-theme="dark"] .recovery-card { background: var(--card); border-color: #344258; }
 :root[data-theme="dark"] .reset-message.is-error { color: #ff9a94; }
 :root[data-theme="dark"] .password-dialog::backdrop { background: rgba(0,0,0,.66); }
+

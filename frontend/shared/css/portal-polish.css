@@ -1,0 +1,31 @@
+.portal-field-error {
+  display:block; color:var(--red,#b42318); font-size:.8rem; line-height:1.4; margin-top:.3rem;
+}
+@media(prefers-reduced-motion:no-preference) {
+  :is(button,.btn):not(:disabled):not([aria-busy="true"]):active { scale:.98; }
+  :is(.menu-line-top,.menu-line-middle,.menu-line-bottom) {
+    transition:transform 180ms ease,opacity 140ms ease;
+    transform-box:view-box;
+  }
+}
+.menu-line-top,.menu-line-bottom { transform-box:view-box; }
+.menu-line-top { transform-origin:12px 6px; }
+.menu-line-bottom { transform-origin:12px 18px; }
+[aria-expanded="true"] .menu-line-top { transform:translateY(6px) rotate(45deg); }
+[aria-expanded="true"] .menu-line-middle { opacity:0; }
+[aria-expanded="true"] .menu-line-bottom { transform:translateY(-6px) rotate(-45deg); }
+:root[data-theme="dark"] .portal-field-error { color:#ffaaa5; }
+form :is(input,select,textarea)[data-polish-error] { border-color:var(--red,#b42318); }
+
+@media(prefers-reduced-motion:no-preference) {
+  :is(.progress-track span,.welcome-progress-track i,.profile-progress-track i) {
+    transform-origin:left center;
+    animation:portal-progress-in 350ms ease-out both;
+    transition:width 320ms ease-out;
+  }
+  :is(.my-courses-empty,.catalogue-empty,.chart-empty-state,.achievement-empty) {
+    animation:portal-empty-in 180ms ease-out;
+  }
+}
+@keyframes portal-progress-in { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes portal-empty-in { from { opacity:0; } to { opacity:1; } }

@@ -104,43 +104,43 @@
     }
     shell.setAdminIdentity(admin?.name, admin?.email);
     $('adminWelcomeName').textContent = admin?.name || 'Administrator';
-    $('heroNetRevenue').textContent = shell.formatMoney(kpis.totalRevenue.valueMinor);
+    window.portalPolish.count($('heroNetRevenue'), kpis.totalRevenue.valueMinor, n => shell.formatMoney(n));
     const tz = period.timezone || 'UTC';
     const presetLabels = { today: `Today (${tz})`, '7d': `Last 7 days (${tz})`, '30d': `Last 30 days (${tz})`, custom: `Custom range (${tz})` };
     $('heroPeriodLabel').textContent = presetLabels[period.range] || 'Selected period';
     $('heroRevenueBreakdown').textContent =
       `Gross ${shell.formatMoney(kpis.totalRevenue.grossMinor)} · Refunds ${shell.formatMoney(kpis.totalRevenue.refundMinor)} · All-time net ${shell.formatMoney(kpis.totalRevenue.allTimePaidMinor)}`;
 
-    $('kpiTotalLearners').textContent = num.format(kpis.totalLearners.value);
+    window.portalPolish.count($('kpiTotalLearners'), kpis.totalLearners.value, n => num.format(n));
     const learnersFoot = $('kpiTotalLearnersFoot');
     learnersFoot.className = 'stat-foot ' + deltaClass(kpis.totalLearners.changePercent);
     learnersFoot.textContent = `+${num.format(kpis.totalLearners.newInPeriod)} new · ${formatDelta(kpis.totalLearners.changePercent)}`;
 
-    $('kpiActiveToday').textContent = num.format(kpis.activeLearnersToday.value);
+    window.portalPolish.count($('kpiActiveToday'), kpis.activeLearnersToday.value, n => num.format(n));
     const activeFoot = $('kpiActiveTodayFoot');
     activeFoot.className = 'stat-foot ' + deltaClass(kpis.activeLearnersToday.changePercent);
     activeFoot.textContent = `${num.format(kpis.activeLearnersToday.previousValue)} yesterday · ${formatDelta(kpis.activeLearnersToday.changePercent, 'vs yesterday')}`;
 
-    $('kpiTotalCourses').textContent = num.format(kpis.totalCourses.value);
+    window.portalPolish.count($('kpiTotalCourses'), kpis.totalCourses.value, n => num.format(n));
     $('kpiTotalCoursesFoot').textContent = kpis.totalCourses.archived
       ? `${num.format(kpis.totalCourses.archived)} archived`
       : 'Across published & draft';
 
-    $('kpiPublishedCourses').textContent = num.format(kpis.publishedCourses.value);
+    window.portalPolish.count($('kpiPublishedCourses'), kpis.publishedCourses.value, n => num.format(n));
     const pubFoot = $('kpiPublishedCoursesFoot');
     pubFoot.className = 'stat-foot ' + deltaClass(kpis.publishedCourses.changePercent);
     pubFoot.textContent = `${num.format(kpis.publishedCourses.newInPeriod)} published in period`;
 
-    $('kpiDraftCourses').textContent = num.format(kpis.draftCourses.value);
+    window.portalPolish.count($('kpiDraftCourses'), kpis.draftCourses.value, n => num.format(n));
     $('kpiDraftCoursesFoot').textContent = kpis.draftCourses.value ? 'Unpublished drafts' : 'No pending drafts';
 
-    $('kpiRevenue').textContent = shell.formatMoney(kpis.totalRevenue.valueMinor);
+    window.portalPolish.count($('kpiRevenue'), kpis.totalRevenue.valueMinor, n => shell.formatMoney(n));
     const revFoot = $('kpiRevenueFoot');
     revFoot.className = 'stat-foot ' + deltaClass(kpis.totalRevenue.changePercent);
     revFoot.textContent =
       `Gross ${shell.formatMoney(kpis.totalRevenue.grossMinor)} · Refunds ${shell.formatMoney(kpis.totalRevenue.refundMinor)} · ${formatDelta(kpis.totalRevenue.changePercent)}`;
 
-    $('kpiPendingRefunds').textContent = num.format(kpis.pendingRefunds.value);
+    window.portalPolish.count($('kpiPendingRefunds'), kpis.pendingRefunds.value, n => num.format(n));
     $('kpiPendingRefundsFoot').textContent = kpis.pendingRefunds.value
       ? `${shell.formatMoney(kpis.pendingRefunds.amountMinor)} awaiting review`
       : 'No pending refund requests';
