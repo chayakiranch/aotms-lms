@@ -17,12 +17,13 @@ REVIEW_OFFSETS = (1, 3, 7)
 
 class StudyPreferences(BaseModel):
     days: Annotated[set[Annotated[int, Field(strict=True, ge=0, le=6)]], Field(min_length=1, max_length=7)]
-    minutes: Annotated[int, Field(strict=True, ge=10, le=180)]
+    minutes: Annotated[int, Field(strict=True, ge=5, le=180)]
 
 
 class SessionUpdate(BaseModel):
-    action: Literal["reschedule", "carry", "review"]
+    action: Literal["reschedule", "carry", "review", "study"]
     day: date | None = None
+    elapsedSeconds: Annotated[int, Field(strict=True, ge=0, le=10800)] | None = None
 
 
 def monday(day):
@@ -94,7 +95,11 @@ def status_for(item, today, completed, history):
     if item["kind"] == "review":
         done = item.get("reviewDone") or item.get("stage") in history.get(item["lessonId"], {})
     else:
-        done = item["lessonId"] in completed
+        partial = (item.get("parts", 1) > 1 or
+                   item.get("lessonMinutes", item["minutes"]) > item["minutes"])
+        done = item.get("studyDone", False) or (
+            "offsetMinutes" not in item and not partial and item["lessonId"] in completed
+        )
     if item.get("carried"):
         return "missed"
     if done:
@@ -112,15 +117,19 @@ def compose_week(week, today, days, minutes, lessons, completed, history, reserv
     pending = [lesson_id for lesson_id in lessons if lesson_id not in completed and lesson_id not in blocked]
     reviews = {item["lessonId"] for item in [*sessions, *reserved] if item["kind"] == "review"
                and not item.get("carried") and status_for(item, today, completed, history) != "completed"}
-    occupied = {date.fromisoformat(item["day"]) for item in [*sessions, *reserved] if not item.get("carried")}
-    slots = [day for day in slots if day not in occupied]
+    capacity = {day: minutes for day in slots}
+    for item in [*sessions, *reserved]:
+        day = date.fromisoformat(item["day"])
+        if day in capacity and not item.get("carried"):
+            capacity[day] = max(0, capacity[day] - item["minutes"])
 
     def add(lesson_id, kind, day, duration, **extra):
-        suffix = extra.get("stage", extra.get("part", 1))
+        suffix = extra.get("stage", extra.get("offsetMinutes", 0) + 1)
         sessions.append({"id": f"{kind}:{lesson_id}:{suffix}", "lessonId": lesson_id,
                          "kind": kind, "day": day.isoformat(), "minutes": duration, **extra})
+        capacity[day] -= duration
 
-    # [NEW] Put due reviews on available days and spread long lessons over study days.
+    # Reserve time for a due review on the latest eligible day.
     for lesson_id in lessons:
         if lesson_id in reviews:
             continue
@@ -128,30 +137,30 @@ def compose_week(week, today, days, minutes, lessons, completed, history, reserv
         if not review:
             continue
         stage, due = review
-        slot = next((day for day in reversed(slots) if day >= due), None)
+        duration = min(10, minutes)
+        slot = next((day for day in reversed(slots) if day >= due and capacity[day] >= duration), None)
         if slot is not None:
-            slots.remove(slot)
-            add(lesson_id, "review", slot, min(10, minutes), stage=stage, due=due.isoformat())
+            add(lesson_id, "review", slot, duration, stage=stage, due=due.isoformat())
             break
+    # Fill each study day in curriculum order. Offsets describe the portion of
+    # a lesson assigned to each session, including across week boundaries.
     for lesson_id in pending:
-        if not slots:
+        if not any(capacity.values()):
             break
         lesson = lessons[lesson_id]
-        previous = [item for item in earlier if item["lessonId"] == lesson_id
-                    and not item.get("carried") and item.get("parts", 1) > 1]
-        latest = max(previous, key=lambda item: item["part"], default=None)
         total = lesson.get("minutes") or minutes
-        part = 1
-        block_size = minutes
-        if latest and latest["part"] < latest["parts"]:
-            part = latest["part"] + 1
-            total = latest["lessonMinutes"]
-            block_size = latest["minutes"]
-        parts = (total + block_size - 1) // block_size
-        while slots and part <= parts:
-            add(lesson_id, KINDS.get(lesson.get("type"), "learn"), slots.pop(0),
-                min(block_size, total - (part - 1) * block_size), part=part, parts=parts, lessonMinutes=total)
-            part += 1
+        previous = [item for item in earlier if item["lessonId"] == lesson_id
+                    and item["kind"] != "review" and not item.get("carried")]
+        offset = sum(item["minutes"] for item in previous)
+        if previous:
+            total = previous[-1].get("lessonMinutes", total)
+        for day in slots:
+            duration = min(capacity[day], total - offset)
+            if duration <= 0:
+                continue
+            add(lesson_id, KINDS.get(lesson.get("type"), "learn"), day, duration,
+                offsetMinutes=offset, lessonMinutes=total)
+            offset += duration
     return sessions
 
 
@@ -171,8 +180,7 @@ def get_history(cursor, key):
 
 
 def get_weeks(cursor, key, week, today):
-    cursor.execute("""select week, sessions from lms.study_weeks where user_id = %s::uuid and course_id = %s
-                      and (week = %s or week >= %s)""", (*key, week, monday(today) - timedelta(weeks=4)))
+    cursor.execute("""select week, sessions from lms.study_weeks where user_id = %s::uuid and course_id = %s""", key)
     return dict(cursor.fetchall())
 
 
@@ -198,9 +206,9 @@ def build_week(week, today, settings, lessons, completed, history, weeks):
     reserved = [item for other_week, items in weeks.items() if other_week != week and other_week >= monday(today)
                 for item in items if item["lessonId"] in lessons]
     earlier = [item for other_week, items in weeks.items() if other_week < week for item in items]
-    continuing = {item["lessonId"] for item in earlier if item.get("part", 1) < item.get("parts", 1)}
-    # Allow a lesson to continue across weeks only as its next numbered part.
-    reserved = [item for item in reserved if item["lessonId"] not in continuing
+    # A lesson already reserved in another week must not be scheduled twice.
+    earlier_ids = {item["lessonId"] for item in earlier if item["kind"] != "review" and not item.get("carried")}
+    reserved = [item for item in reserved if item["lessonId"] not in earlier_ids
                 or monday(date.fromisoformat(item["day"])) > week or item["kind"] == "review"]
     # Refill deleted slots, but retain the original plan after ordinary completion.
     if existing and all(item["lessonId"] in lessons for item in existing):
@@ -215,7 +223,7 @@ def serialize(week, today, bounds, settings, lessons, completed, history, sessio
     for item in visible:
         if item["kind"] == "review":
             item["prompt"] = f'Explain {item["title"]} from memory, then open the lesson and check your answer.'
-    visible.sort(key=lambda item: (item["day"], item["title"], item.get("part", 1)))
+    visible.sort(key=lambda item: item["day"])
     reason = None
     if not visible:
         if not lessons:
@@ -248,7 +256,7 @@ def register_study_planner(app, current_user):
                 """select task->>'day', task->>'lessonId', c.published, w.course_id
                    from lms.study_weeks w join lms.enrollments e using (user_id, course_id)
                    join lms.courses c on c.id = w.course_id
-                   cross join lateral jsonb_array_elements(w.sessions) task
+                   cross join lateral jsonb_array_elements(w.sessions) with ordinality as entry(task, position)
                    left join lms.lesson_progress p on p.user_id=w.user_id and p.course_id=w.course_id
                        and p.lesson_id=task->>'lessonId'
                    left join lms.study_review_history h on h.user_id=w.user_id and h.course_id=w.course_id
@@ -257,8 +265,13 @@ def register_study_planner(app, current_user):
                        and (e.expires_at is null or e.expires_at > now())
                        and not coalesce((task->>'carried')::boolean, false)
                        and case when task->>'kind' = 'review' then h.stage is null
-                           and not coalesce((task->>'reviewDone')::boolean, false) else not coalesce(p.done,false) end
-                   order by task->>'day', w.course_id""", (user["id"], monday(today), today.isoformat()),
+                           and not coalesce((task->>'reviewDone')::boolean, false)
+                           else not coalesce((task->>'studyDone')::boolean, false)
+                             and not (not (task ? 'offsetMinutes') and coalesce(p.done,false)
+                               and coalesce((task->>'parts')::int,1) <= 1
+                               and coalesce((task->>'lessonMinutes')::int,(task->>'minutes')::int) <= (task->>'minutes')::int)
+                           end
+                   order by task->>'day', w.course_id, entry.position""", (user["id"], monday(today), today.isoformat()),
             )
             for day, lesson_id, version, course_id in cursor.fetchall():
                 lessons, _ = lesson_catalogue(course_id, version)
@@ -273,6 +286,7 @@ def register_study_planner(app, current_user):
         key = (user["id"], course_id)
         with course_cursor() as cursor:
             _, completed, _ = load_course(cursor, *key)
+            previous_settings = get_settings(cursor, key, lock=True)
             cursor.execute("""insert into lms.study_preferences (user_id, course_id, days, minutes)
                               values (%s::uuid, %s, %s::jsonb, %s)
                               on conflict (user_id, course_id) do update
@@ -282,30 +296,17 @@ def register_study_planner(app, current_user):
             for scheduled_week, items in get_weeks(cursor, key, bounds[0], today).items():
                 if scheduled_week < bounds[0]:
                     continue
-                available = study_dates(scheduled_week, today, body.days)
-                if not available:
-                    continue
-                usage = {day.isoformat(): 0 for day in available}
-                open_items = []
-                for item in items:
-                    state = status_for(item, today, completed, history)
-                    if state in ("today", "scheduled"):
-                        open_items.append(item)
-                    elif state == "completed" and item["day"] in usage:
-                        usage[item["day"]] += item["minutes"]
-                changed = False
-                for item in sorted(open_items, key=lambda entry: entry["day"]):
-                    eligible = [day for day in usage if day >= item.get("due", today.isoformat())
-                                and usage[day] + item["minutes"] <= body.minutes]
-                    if eligible:
-                        day = item["day"] if item["day"] in eligible else eligible[0]
-                        changed |= item["day"] != day
-                        item["day"] = day
-                        usage[day] += item["minutes"]
-                    elif item["day"] in usage:
-                        usage[item["day"]] += item["minutes"]
-                if changed:
-                    save_week(cursor, key, scheduled_week, items)
+                # Rebuild untouched upcoming weeks when settings are saved.
+                # Keep weeks with study time, completions or missed sessions intact.
+                untouched = all(
+                    item["day"] >= today.isoformat() and not item.get("elapsedSeconds")
+                    and not item.get("studyDone") and not item.get("carried")
+                    and status_for(item, today, completed, history) != "completed"
+                    for item in items
+                )
+                legacy = any("offsetMinutes" not in item and item["kind"] != "review" for item in items)
+                if untouched and (legacy or previous_settings != (sorted(body.days), body.minutes)):
+                    save_week(cursor, key, scheduled_week, [])
         return {"saved": True}
 
     def week_result(course_id, week, today, response, user, persist):
@@ -320,9 +321,8 @@ def register_study_planner(app, current_user):
                 (select jsonb_agg(jsonb_build_array(lesson_id,stage,reviewed_on))
                  from lms.study_review_history where user_id=%s::uuid and course_id=%s),
                 (select jsonb_agg(jsonb_build_array(week,sessions))
-                 from lms.study_weeks where user_id=%s::uuid and course_id=%s
-                   and (week=%s or week >= %s))""",
-                (*key, *key, week, monday(today) - timedelta(weeks=4)))
+                 from lms.study_weeks where user_id=%s::uuid and course_id=%s)""",
+                (*key, *key))
             history_rows, week_rows = cursor.fetchone()
             history = {}
             for lesson_id, stage, reviewed in history_rows or []:
@@ -372,9 +372,17 @@ def register_study_planner(app, current_user):
                          and monday(date.fromisoformat(entry["day"])) == week), None)
             if item is None or item["lessonId"] not in lessons:
                 raise HTTPException(404, "Study session unavailable.")
-            if item.get("carried") or status_for(item, today, completed, history) == "completed":
+            if item.get("carried"):
                 raise HTTPException(409, "This session has already been completed or moved.")
-            if body.action == "review":
+            if body.action == "study":
+                if item["kind"] == "review" or body.elapsedSeconds is None:
+                    raise HTTPException(422, "Study time is only available for lesson sessions.")
+                limit = item["minutes"] * 60
+                item["elapsedSeconds"] = max(item.get("elapsedSeconds", 0), min(limit, body.elapsedSeconds))
+                item["studyDone"] = item["elapsedSeconds"] >= limit
+            elif status_for(item, today, completed, history) == "completed":
+                raise HTTPException(409, "This session has already been completed or moved.")
+            elif body.action == "review":
                 mark_review(cursor, key, item, completed, history, today)
             else:
                 move_session(item, body, week, today, bounds[2], settings, sessions, weeks)
@@ -382,7 +390,8 @@ def register_study_planner(app, current_user):
                 if destination != week:
                     items = [*weeks.get(destination, []), *items]
                 save_week(cursor, key, destination, items)
-        return {"saved": True, "day": item.get("movedTo", item["day"])}
+        return {"saved": True, "day": item.get("movedTo", item["day"]),
+                "elapsedSeconds": item.get("elapsedSeconds", 0), "studyDone": item.get("studyDone", False)}
 
     app.include_router(router)
 

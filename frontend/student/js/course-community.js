@@ -1,3 +1,17 @@
+document.addEventListener('pointerdown', event => {
+  document.querySelectorAll('.question-filter-menu[open]').forEach(menu => {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const menu = event.target.closest?.('.question-filter-menu[open]');
+  if (!menu) return;
+  event.preventDefault();
+  menu.open = false;
+  menu.querySelector('summary')?.focus();
+});
+
 function createCourseCommunity(courseId, enrolled, curriculum = [], supportUrl = '') {
   const endpoint = 'courses/' + encodeURIComponent(courseId) + '/community';
   let request;
@@ -168,18 +182,137 @@ function createCourseCommunity(courseId, enrolled, curriculum = [], supportUrl =
       line.append(input, label); menu.append(line); checks[key] = input;
     }
     filters.append(menu);
-    controls.append(searchLabel, find, lessonLabel, sortLabel, filters);
-    const count = make('h3', 'Questions');
+    const filterControl = make('div', '', 'question-filter-control');
+    filterControl.append(make('span', 'More filters'), filters);
+    controls.append(searchLabel, find, lessonLabel, sortLabel, filterControl, compose);
+    const count = make('h3', '', 'question-feed-heading');
+    const countNumber = make('span', '', 'question-feed-total');
+    count.append(make('span', 'All questions in this course'), countNumber);
     const status = make('p'); status.setAttribute('role', 'status');
     const list = make('div', '', 'lesson-question-list');
     host.classList.add('question-reference-layout');
     const questionListView = make('div', '', 'question-list-view');
-    questionListView.append(controls, count, status, list, compose);
+    questionListView.append(controls, count, status, list);
     const heading = host.querySelector(':scope > h2');
     const backHeader = make('button', 'Back', 'btn btn-outline question-back-header');
     backHeader.type = 'button'; backHeader.hidden = true;
-    host.append(backHeader, questionListView, editor);
+    const thread = make('section', '', 'question-inline-thread');
+    thread.hidden = true;
+    host.append(backHeader, questionListView, editor, thread);
     let offset = 0, generation = 0;
+    let threadGeneration = 0, threadTrigger = null;
+    function closeThread() {
+      threadGeneration++; thread.hidden = true; thread.replaceChildren(); questionListView.hidden = false;
+      threadTrigger?.focus();
+    }
+    function threadAvatar(name) {
+      const avatar = make('span', (name || 'Learner').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase(), 'question-avatar');
+      avatar.setAttribute('aria-hidden', 'true'); return avatar;
+    }
+    async function openThread(question, trigger) {
+      const current = ++threadGeneration;
+      threadTrigger = trigger; questionListView.hidden = true; thread.hidden = false;
+      const back = make('button', 'Back to All Questions', 'question-thread-back'); back.type = 'button'; back.onclick = closeThread;
+      const original = make('div', '', 'question-thread-post');
+      const originalContent = make('div', '', 'question-thread-content');
+      const title = make('h3', question.title || question.question);
+      const meta = make('div', '', 'question-feed-meta');
+      meta.append(make('span', question.author || 'Learner'));
+      if (question.lessonId && titles.has(question.lessonId)) meta.append(make('span', titles.get(question.lessonId)));
+      meta.append(make('time', textDate(question.createdAt)));
+      const description = make('div', '', 'question-thread-description');
+      if (question.title && question.question !== question.title) description.append(formattedText(question.question));
+      originalContent.append(title, meta, description); original.append(threadAvatar(question.author), originalContent);
+      const vote = make('button', '', 'question-icon-action'); vote.type = 'button'; vote.title = 'Mark as helpful';
+      const voteCount = make('span', String(question.votes || 0));
+      const voteIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      voteIcon.setAttribute('viewBox', '0 0 24 24'); voteIcon.setAttribute('aria-hidden', 'true');
+      const votePath = document.createElementNS(voteIcon.namespaceURI, 'path');
+      votePath.setAttribute('d', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12l4-4 4 4m-4-4v8');
+      votePath.setAttribute('fill', 'none'); votePath.setAttribute('stroke', 'currentColor'); votePath.setAttribute('stroke-width', '1.8');
+      voteIcon.append(votePath); vote.append(voteCount, voteIcon);
+      vote.setAttribute('aria-label', 'Helpful votes'); vote.setAttribute('aria-pressed', String(!!question.voted));
+      vote.onclick = async () => {
+        vote.disabled = true;
+        try {
+          const data = await courseApi.request(endpoint + '/questions/' + question.id + '/vote', {signedIn:true, method:'PUT', body:{helpful:vote.getAttribute('aria-pressed') !== 'true'}});
+          voteCount.textContent = String(data.votes); vote.setAttribute('aria-pressed', String(data.voted));
+          question.votes = data.votes; question.voted = data.voted;
+        } catch (error) { message.textContent = error.message || 'Could not save vote.'; }
+        finally { vote.disabled = false; }
+      };
+      original.append(vote);
+      const replyHeading = make('h4', '', 'question-thread-reply-heading');
+      const message = make('p'); message.setAttribute('role', 'status'); message.textContent = 'Loading discussion…';
+      const replies = make('div', '', 'question-thread-replies');
+      const form = make('form', '', 'question-reply-composer');
+      const composerAvatar = threadAvatar('You');
+      const composerBody = make('div', '', 'question-reply-composer-body');
+      const label = make('label', '', 'question-reply-editor');
+      const toolbar = make('span', '', 'question-reply-toolbar'); toolbar.setAttribute('role', 'toolbar'); toolbar.setAttribute('aria-label', 'Format reply');
+      const input = make('textarea'); input.maxLength = 2000; input.rows = 1; input.placeholder = 'Add reply'; input.setAttribute('aria-label', 'Add reply');
+      const submit = make('button', 'Add an answer', 'btn btn-primary'); submit.type = 'submit'; submit.hidden = true;
+      const updateComposer = () => { submit.hidden = !input.value.trim(); };
+      const expandComposer = () => { form.classList.add('is-expanded'); input.rows = 4; input.placeholder = 'Write your response'; };
+      const collapseComposer = () => { if (!input.value.trim()) { form.classList.remove('is-expanded'); input.rows = 1; input.placeholder = 'Add reply'; } };
+      for (const [name, symbol, before, after] of [
+        ['Bold', 'B', '**', '**'], ['Italic', 'I', '_', '_'], ['Link', '↗', '[', '](https://example.com)'],
+        ['Image link', '▧', '![', '](https://example.com/image.png)'], ['Code', '‹›', '`', '`'], ['Quote', '❞', '> ', '']
+      ]) {
+        const tool = make('button', symbol); tool.type = 'button'; tool.title = name; tool.setAttribute('aria-label', name);
+        tool.onclick = () => {
+          const start = input.selectionStart, end = input.selectionEnd;
+          const selected = input.value.slice(start, end) || (name === 'Link' ? 'link text' : name === 'Image link' ? 'image description' : 'text');
+          const replacement = before + selected + after;
+          if (input.value.length - (end - start) + replacement.length > input.maxLength) return;
+          input.setRangeText(replacement, start, end, 'select'); input.focus(); updateComposer();
+        };
+        toolbar.append(tool);
+      }
+      input.addEventListener('focus', expandComposer); input.addEventListener('input', updateComposer);
+      form.addEventListener('focusout', event => { if (!form.contains(event.relatedTarget)) collapseComposer(); });
+      label.append(toolbar, input); composerBody.append(label, submit); form.append(composerAvatar, composerBody); form.hidden = true;
+      const more = make('button', 'Load more replies', 'btn btn-outline'); more.type = 'button'; more.hidden = true;
+      thread.replaceChildren(back, original, replyHeading, message, replies, more, form); back.focus();
+      let replyOffset = 0;
+      async function fetchThread(append = false) {
+        more.disabled = true;
+        try {
+          const data = await courseApi.request(endpoint + '/questions/' + question.id + '?offset=' + (append ? replyOffset : 0), {signedIn:true});
+          if (current !== threadGeneration) return;
+          if (!append) {
+            replies.replaceChildren(); replyOffset = 0;
+            const total = Number(question.replies) || 0;
+            replyHeading.textContent = total + (total === 1 ? ' reply' : ' replies');
+            if (data.previousAnswer) replies.append(make('p', data.previousAnswer, 'question-thread-reply'));
+          }
+          for (const reply of data.replies) {
+            const row = make('div', '', 'question-thread-reply');
+            const author = reply.author || (reply.fromAdmin ? 'Administrator' : 'Learner');
+            const copy = make('div', '', 'question-thread-content');
+            copy.append(make('strong', author, 'question-thread-author'), make('small', textDate(reply.createdAt)), formattedText(reply.body));
+            row.append(threadAvatar(author), copy);
+            replies.append(row);
+          }
+          replyOffset += data.replies.length; more.hidden = !data.hasMore; form.hidden = !data.canReply;
+          message.textContent = ''; if (!data.replies.length && !data.previousAnswer) message.textContent = 'No replies yet.';
+        } catch (error) { if (current === threadGeneration) message.textContent = error.message || 'Could not load discussion.'; }
+        finally { more.disabled = false; }
+      }
+      more.onclick = () => fetchThread(true);
+      form.onsubmit = async event => {
+        event.preventDefault(); if (!input.value.trim() || submit.disabled) return;
+        submit.disabled = true;
+        try {
+          await courseApi.request(endpoint + '/questions/' + question.id + '/replies', {signedIn:true, method:'POST', body:{answer:input.value.trim()}});
+          question.replies = (Number(question.replies) || 0) + 1;
+          input.value = ''; updateComposer(); collapseComposer(); await fetchThread(); message.textContent = 'Reply posted.';
+          await load();
+        } catch (error) { message.textContent = error.message || 'Could not post reply.'; }
+        finally { submit.disabled = false; }
+      };
+      await fetchThread();
+    }
     const close = () => {
       backHeader.onclick = close; editor.hidden = true; questionListView.hidden = false; backHeader.hidden = true; if (heading) heading.hidden = false; compose.setAttribute('aria-expanded', 'false'); compose.focus();
     };
@@ -290,48 +423,62 @@ function createCourseCommunity(courseId, enrolled, curriculum = [], supportUrl =
     controls.addEventListener('submit', refresh);
     for (const field of [lessonFilter, sort, ...Object.values(checks)]) field.addEventListener('change', refresh);
     async function load(message = '') {
-      const current = ++generation; status.textContent = 'Loading questions…';
+      const current = ++generation; status.textContent = '';
       const query = new URLSearchParams({ search: search.value, lesson: lessonFilter.value, sort: sort.value,
         unanswered: String(checks.unanswered.checked), mine: String(checks.mine.checked),
         following: String(checks.following.checked), offset: String(offset) });
       try {
         const result = await courseApi.request(endpoint + '/questions?' + query, { signedIn: true });
         if (current !== generation || !host.isConnected) return;
-        count.textContent = 'Questions (' + result.total.toLocaleString() + ')'; status.textContent = message;
+        countNumber.textContent = '(' + result.total.toLocaleString() + ')'; status.textContent = message;
         list.replaceChildren();
-        if (!result.questions.length) { count.textContent = 'No results'; list.append(make('p', 'Try searching different keywords or adjusting your filters')); }
+        if (!result.questions.length) { list.append(make('p', 'No questions found. Try searching different keywords or adjusting your filters.')); }
         for (const question of result.questions) {
-          const card = entry(question.title || question.question, question.title ? question.question : '', question.createdAt);
-          if (question.category === 'support') card.append(make('small', 'Private · Administrator support' + (question.supportTopic ? ' · ' + ({certificates:'Certificates', media:'Audio and video', downloads:'Downloads', other:'Other issue'}[question.supportTopic] || '') : '')));
-          if (question.author) card.append(make('small', 'Asked by ' + question.author));
-          if (question.lessonId && titles.has(question.lessonId)) card.append(make('p', titles.get(question.lessonId)));
-          if (question.videoSeconds != null) card.append(make('small', 'Video time ' + Math.floor(question.videoSeconds / 60) + ':' + String(question.videoSeconds % 60).padStart(2, '0')));
-          const actions = make('div', '', 'lesson-question-actions');
-          const vote = make('button', 'Helpful · ' + question.votes, 'btn btn-outline'); vote.type = 'button';
+          const card = make('section', '', 'lesson-community-entry question-feed-card');
+          const author = question.author || 'Learner';
+          const avatar = make('span', author.trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase(), 'question-avatar');
+          avatar.setAttribute('aria-hidden', 'true');
+          const content = make('div', '', 'question-feed-content');
+          const title = make('a', question.title || question.question, 'question-feed-title');
+          const discussionUrl = 'course-discussion.html?' + new URLSearchParams({ course: courseId, question: question.id });
+          title.href = discussionUrl;
+          title.onclick = event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey) { event.preventDefault(); openThread(question, title); } };
+          content.append(title);
+          if (question.title && question.question && question.title !== question.question) content.append(formattedText(question.question));
+          const meta = make('div', '', 'question-feed-meta');
+          meta.append(make('span', author));
+          if (question.lessonId && titles.has(question.lessonId)) meta.append(make('span', titles.get(question.lessonId)));
+          meta.append(make('time', textDate(question.createdAt)));
+          content.append(meta);
+          if (question.category === 'support') content.append(make('small', 'Private · Administrator support'));
+          if (question.videoSeconds != null) content.append(make('small', 'Video time ' + Math.floor(question.videoSeconds / 60) + ':' + String(question.videoSeconds % 60).padStart(2, '0')));
+          const actions = make('div', '', 'question-feed-actions');
+          function actionIcon(kind) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS(svg.namespaceURI, 'path');
+            path.setAttribute('d', kind === 'vote' ? 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12l4-4 4 4m-4-4v8' : 'M20 11a8 8 0 0 1-8 8H8l-4 3v-6a8 8 0 1 1 16-5Z');
+            path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'currentColor'); path.setAttribute('stroke-width', '1.8');
+            path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round'); svg.append(path); return svg;
+          }
+          const vote = make('button', '', 'question-icon-action'); vote.type = 'button';
+          const voteCount = make('span', String(question.votes || 0));
+          vote.append(voteCount, actionIcon('vote')); vote.title = 'Mark as helpful'; vote.setAttribute('aria-label', 'Helpful votes');
           vote.setAttribute('aria-pressed', String(question.voted));
           vote.onclick = async () => {
             vote.disabled = true;
             try {
               const data = await courseApi.request(endpoint + '/questions/' + question.id + '/vote',
                 { signedIn: true, method: 'PUT', body: { helpful: vote.getAttribute('aria-pressed') !== 'true' } });
-              vote.textContent = 'Helpful · ' + data.votes; vote.setAttribute('aria-pressed', String(data.voted));
+              voteCount.textContent = String(data.votes); vote.setAttribute('aria-pressed', String(data.voted));
             } catch (error) { status.textContent = error.message; } finally { vote.disabled = false; }
           };
-          const follow = make('button', question.following ? 'Following' : 'Follow', 'btn btn-outline'); follow.type = 'button';
-          follow.setAttribute('aria-pressed', String(question.following));
-          follow.onclick = async () => {
-            follow.disabled = true;
-            try {
-              const data = await courseApi.request(endpoint + '/questions/' + question.id + '/follow',
-                { signedIn: true, method: 'PUT', body: { helpful: follow.getAttribute('aria-pressed') !== 'true' } });
-              follow.textContent = data.following ? 'Following' : 'Follow'; follow.setAttribute('aria-pressed', String(data.following));
-            } catch (error) { status.textContent = error.message; } finally { follow.disabled = false; }
-          };
-          const discussion = make('a', 'Discussion · ' + question.replies + ' replies', 'btn btn-outline');
-          discussion.href = 'course-discussion.html?' + new URLSearchParams({ course: courseId, question: question.id });
-          actions.append(vote, follow, discussion);
-          if (enrolled) actions.append(communityReportButton(courseId, 'question', question.id));
-          card.append(actions); list.append(card);
+          const discussion = make('a', '', 'question-icon-action');
+          discussion.append(make('span', String(question.replies || 0)), actionIcon('comment'));
+          discussion.href = discussionUrl; discussion.title = 'Open discussion'; discussion.setAttribute('aria-label', 'Open discussion, ' + (question.replies || 0) + ' replies');
+          discussion.onclick = event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey) { event.preventDefault(); openThread(question, discussion); } };
+          actions.append(vote, discussion);
+          card.append(avatar, content, actions); list.append(card);
         }
         for (const [label, step, enabled] of [['Previous questions', -20, offset > 0], ['Next questions', 20, offset + 20 < result.total]]) {
           if (!enabled) continue;
@@ -402,14 +549,22 @@ function createCourseCommunity(courseId, enrolled, curriculum = [], supportUrl =
       make('span', count + (count === 1 ? ' course review' : ' course reviews')));
     feedback.append(total);
     const bars = make('div', '', 'course-review-bars');
+    bars.setAttribute('aria-label', 'Filter reviews by star rating');
+    const ratingRows = [];
     for (let rating = 5; rating >= 1; rating--) {
-      const row = make('div');
+      const row = make('button'); row.type = 'button'; row.setAttribute('aria-pressed', 'false');
       const percent = count ? Math.round((breakdown[rating] || 0) / count * 100) : 0;
       const bar = make('meter');
       bar.max = 100;
       bar.value = percent;
       bar.setAttribute('aria-label', 'Share of ' + rating + '-star reviews');
       row.append(make('span', rating + ' ★'), bar, make('span', percent + '%'));
+      row.setAttribute('aria-label', 'Filter by ' + rating + ' stars, ' + percent + '%');
+      ratingRows.push([rating, row]);
+      row.onclick = () => {
+        filter.value = filter.value === String(rating) ? '' : String(rating);
+        filterReviews();
+      };
       bars.append(row);
     }
     feedback.append(bars);
@@ -442,17 +597,34 @@ function createCourseCommunity(courseId, enrolled, curriculum = [], supportUrl =
     filterLabel.append(filter);
     controls.append(searchLabel, filterLabel);
     const list = make('div');
-    function filterReviews() {
-      const term = search.value.trim().toLowerCase();
-      const matches = room.reviews.filter(item =>
-        (!filter.value || item.rating === Number(filter.value)) && item.body.toLowerCase().includes(term));
-      list.replaceChildren(...matches.map(reviewCard));
-      if (!matches.length) list.append(make('p', room.reviews.length ? 'No recent reviews match your filters.' : 'No reviews yet.'));
+    const more = make('button', 'Load more reviews', 'btn btn-outline'); more.type = 'button'; more.hidden = true;
+    const feedbackStatus = make('p'); feedbackStatus.setAttribute('role', 'status');
+    let reviewGeneration = 0, offset = 0, timer;
+    const identity = Promise.all([courseApi.session(), courseApi.request('courses/' + encodeURIComponent(courseId) + '/reviews/my-votes', {signedIn:true})]).catch(() => [null, {}]);
+    async function filterReviews(append = false) {
+      const generation = ++reviewGeneration;
+      if (!append) { offset = 0; list.replaceChildren(); }
+      ratingRows.forEach(([rating, row]) => row.setAttribute('aria-pressed', String(filter.value === String(rating))));
+      feedbackStatus.textContent = 'Loading reviews…'; more.disabled = true;
+      try {
+        const query = new URLSearchParams({rating:filter.value || '0', search:search.value.trim(), offset:String(offset)});
+        const [result, [session, votes]] = await Promise.all([
+          courseApi.request('courses/' + encodeURIComponent(courseId) + '/reviews?' + query), identity
+        ]);
+        if (generation !== reviewGeneration) return;
+        for (const item of result.reviews) {
+          list.append(reviewCard({...item, author:item.name, canVote:!!session && item.id !== session.user.id, myVote:votes[item.id]}));
+        }
+        offset += result.reviews.length; more.hidden = !result.hasMore;
+        feedbackStatus.textContent = result.total ? '' : count ? 'No reviews match your filters.' : 'No reviews yet.';
+      } catch (error) { if (generation === reviewGeneration) feedbackStatus.textContent = error.message || 'Could not load reviews.'; }
+      finally { if (generation === reviewGeneration) more.disabled = false; }
     }
-    search.addEventListener('input', filterReviews);
-    filter.addEventListener('change', filterReviews);
+    more.onclick = () => filterReviews(true);
+    search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => filterReviews(), 220); });
+    filter.addEventListener('change', () => filterReviews());
     filterReviews();
-    host.append(feedback, write, editor, make('h3', 'Recent reviews', 'course-review-list-heading'), controls, list);
+    host.append(feedback, write, editor, make('h3', 'Course reviews', 'course-review-list-heading'), controls, feedbackStatus, list, more);
   }
 
   function form(host, { label, fieldLabel, fieldName, limit, value = '', rating, submit, path, method,
@@ -520,7 +692,6 @@ function createCourseCommunity(courseId, enrolled, curriculum = [], supportUrl =
       const links = make('ul', '', 'lesson-community-links');
       for (const [title, href, description] of [
         ['Study Plan', 'study-planner.html', 'Plan lesson, practice, and review sessions.'],
-        ['My Results', 'my-results.html', 'See your assessment results.'],
         ['Certificates', 'certificates.html', 'View your earned certificates.']
       ]) {
         const item = make('li');

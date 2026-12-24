@@ -1,10 +1,10 @@
 .compiler-page {
-  --workspace-bg: #131c2c;
-  --workspace-bar: #202c40;
-  --workspace-edge: #3a4a62;
-  --workspace-text: #eef4ff;
-  --workspace-muted: #b5c3d8;
-  --workspace-accent: #ffc34c;
+  --workspace-bg: var(--card);
+  --workspace-bar: var(--surface);
+  --workspace-edge: var(--line-strong);
+  --workspace-text: var(--ink);
+  --workspace-muted: var(--muted);
+  --workspace-accent: var(--brand-fill);
 }
 .compiler-page-grid {
   display: grid;
@@ -56,8 +56,8 @@
   margin: 0;
   padding: 7px 13px;
   border-bottom: 1px solid var(--workspace-edge);
-  background: #2b2822;
-  color: #f2d497;
+  background: var(--brand-soft);
+  color: var(--brand);
   font-size: .78rem;
 }
 .compiler-runner-badge {
@@ -80,7 +80,7 @@
 .compiler-pane-bar .compiler-run {
   background: var(--workspace-accent);
   border-color: transparent;
-  color: #28200f;
+  color: var(--brand-ink);
 }
 .compiler-run:disabled { opacity: .65; cursor: default; }
 .compiler-source {
@@ -110,7 +110,7 @@
 #compilerGutter {
   position: relative;
   overflow: hidden;
-  background: #192336;
+  background: var(--surface);
   border-right: 1px solid var(--workspace-edge);
 }
 #compilerGutter pre {

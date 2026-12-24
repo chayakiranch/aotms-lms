@@ -8,15 +8,15 @@
   <link rel="icon" href="/shared/assets/logo-icon.png">
   <script src="/shared/js/theme-init.js?v=light-default-1"></script>
   <link rel="stylesheet" href="/shared/css/common.css?v=signout-spinner-1">
-  <link rel="stylesheet" href="/shared/css/dashboard.css?v=active-sidebar-blue-1">
-  <link rel="stylesheet" href="/admin/css/portal.css?v=audit-rebuild-2">
+  <link rel="stylesheet" href="/shared/css/dashboard.css?v=responsive-ui-2">
+  <link rel="stylesheet" href="/admin/css/portal.css?v=audit-roles-1-admin-sidebar-bottom">
   <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
-  <script defer src="/shared/js/portal-navigation.js?v=sidebar-default-3"></script>
+  <script defer src="/shared/js/portal-navigation.js?v=sidebar-accounts-3"></script>
   <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
-  <script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
+  <script defer src="/admin/js/shell.js?v=sidebar-accounts-3"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="/student/js/auth-client.js"></script>
-  <script defer src="/admin/js/audit.js?v=inline-actions-4"></script>
+  <script defer src="/admin/js/audit.js?v=audit-roles-1"></script>
   <link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6">
   <script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script>
   <script src="/shared/js/portal-loading.js?v=layout-5" defer></script>
@@ -39,6 +39,15 @@
           <button type="button" id="audit-refresh">↻ Refresh</button>
         </header>
 
+        <nav class="audit-view-switcher" aria-label="Log views">
+          <button type="button" data-audit-view="all" aria-pressed="true">All events</button>
+          <button type="button" data-audit-view="learners" aria-pressed="false">Learner logs</button>
+          <button type="button" data-audit-view="admins" aria-pressed="false">Admin logs</button>
+        </nav>
+        <div class="audit-view-description">
+          <p id="audit-view-help">All recorded audit events, including system events.</p>
+          <a id="audit-learner-activity" class="text-link" href="/admin/html/learners.html?view=activity" hidden>Full learner activity →</a>
+        </div>
         <nav class="audit-tabs-bar" id="filters" aria-label="Audit categories"></nav>
 
         <section class="audit-filters-panel" aria-label="Audit filters">

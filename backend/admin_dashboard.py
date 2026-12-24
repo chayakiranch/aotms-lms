@@ -234,6 +234,11 @@ def _bucket_label(dt: datetime, granularity: str) -> str:
     return dt.strftime("%b %Y")
 
 
+def _daily_chart_period(period: DashboardPeriod) -> DashboardPeriod:
+    """Seven daily buckets ending on the selected range's final date."""
+    return resolve_period("custom", period.end_date - timedelta(days=6), period.end_date)
+
+
 def _bucket_bounds_sql(granularity: str, start_dt: datetime, end_dt: datetime) -> tuple[str, tuple]:
     if granularity == "hour":
         step = "1 hour"
@@ -549,8 +554,9 @@ def fetch_learner_analytics(cursor, admin_id: str, period: DashboardPeriod) -> d
         certs_cur, certs_prev, total_active_certs,
     ) = cursor.fetchone()
 
-    step, (cur_s, cur_e) = _bucket_bounds_sql(period.granularity, period.start_dt, period.end_dt)
-    _, (prev_s, prev_e) = _bucket_bounds_sql(period.granularity, period.prev_start_dt, period.prev_end_dt)
+    chart_period = _daily_chart_period(period) if period.granularity == "day" else period
+    step, (cur_s, cur_e) = _bucket_bounds_sql(period.granularity, chart_period.start_dt, chart_period.end_dt)
+    _, (prev_s, prev_e) = _bucket_bounds_sql(period.granularity, chart_period.prev_start_dt, chart_period.prev_end_dt)
 
     cursor.execute(
         f"""with cur_buckets as (
@@ -584,8 +590,8 @@ def fetch_learner_analytics(cursor, admin_id: str, period: DashboardPeriod) -> d
         (
             cur_s, cur_e, step,
             prev_s, prev_e, step,
-            period.granularity, admin_id, period.start_dt, period.end_dt,
-            period.granularity, admin_id, period.prev_start_dt, period.prev_end_dt,
+            period.granularity, admin_id, chart_period.start_dt, chart_period.end_dt,
+            period.granularity, admin_id, chart_period.prev_start_dt, chart_period.prev_end_dt,
         ),
     )
     growth_series = [
@@ -634,6 +640,7 @@ def fetch_learner_analytics(cursor, admin_id: str, period: DashboardPeriod) -> d
             "changePercent": pct_change(certs_cur, certs_prev),
         },
         "growthSeries": growth_series,
+        "chartPeriod": _period_payload(chart_period) if period.granularity == "day" else None,
     }
 
 
@@ -672,7 +679,8 @@ def fetch_revenue_analytics(
     week_start_dt = period.today_dt - timedelta(days=6)
     month_start_dt = period.today_dt - timedelta(days=29)
 
-    step, (cur_s, cur_e) = _bucket_bounds_sql(granularity, period.start_dt, period.end_dt)
+    chart_period = _daily_chart_period(period) if granularity == "day" else period
+    step, (cur_s, cur_e) = _bucket_bounds_sql(granularity, chart_period.start_dt, chart_period.end_dt)
     cursor.execute(
         """with summary(gross_cur,refund_cur,gross_prev,refund_prev,successful_purchases,refunded_orders,failed_payments,pending_orders,daily_net,weekly_net,monthly_net) as (
 select
@@ -775,8 +783,8 @@ select o.course_id,
             month_start_dt, period.tomorrow_dt, month_start_dt, period.tomorrow_dt,
         ), *(
             cur_s, cur_e, step,
-            granularity, period.start_dt, period.end_dt,
-            granularity, period.start_dt, period.end_dt,
+            granularity, chart_period.start_dt, chart_period.end_dt,
+            granularity, chart_period.start_dt, chart_period.end_dt,
         ), *(
             period.start_dt, period.end_dt,
             period.start_dt, period.end_dt,
@@ -849,6 +857,7 @@ select o.course_id,
             "monthlyNetMinor": int(monthly_net),
         },
         "series": series,
+        "chartPeriod": _period_payload(chart_period) if granularity == "day" else None,
         "topSellingCourses": top_selling,
     }
 
@@ -1004,7 +1013,7 @@ def fetch_recent_activities(
     admin_id: str,
     *,
     kind: ActivityKind = "all",
-    limit: int = 12,
+    limit: int = 10,
 ) -> dict:
     has_events = _has_table(cursor, "lms.learner_events")
     kind_filters = {
@@ -1072,10 +1081,14 @@ def fetch_recent_activities(
             })
 
     cursor.execute(
-        """select id, actor, category, action, target, created_at
-        from lms.admin_events
-        order by created_at desc, id desc
-        limit 6"""
+        """select e.id, e.actor, e.category, e.action, e.target, e.created_at
+        from lms.admin_events e
+        where e.actor_role = 'admin' and
+          (e.actor_id = %s::uuid or lower(e.actor) =
+            (select lower(email) from auth.users where id = %s::uuid))
+        order by e.created_at desc, e.id desc
+        limit %s""",
+        (admin_id, admin_id, limit),
     )
     audit_events = [
         {
@@ -1565,7 +1578,7 @@ def register_admin_dashboard(app, require_admin, course_cursor):
     def dashboard_recent_activities(
         response: Response,
         kind: ActivityKind = "all",
-        limit: int = Query(12, ge=1, le=50),
+        limit: int = Query(10, ge=1, le=50),
         refresh: bool = False,
         admin=Depends(require_admin),
     ):

@@ -9,7 +9,7 @@
   const status=el('select'), search=el('input'), list=el('div'), tabs=el('div','','course-status-tabs');
   status.setAttribute('aria-label','Filter status');
   for(const [v,l] of [['all','All statuses'],['active','Active'],['inactive','Inactive'],['scheduled','Scheduled'],['expired','Expired']])status.add(new Option(l,v));
-  search.type='search';search.placeholder='Search by name or code';search.setAttribute('aria-label','Search coupons');
+  search.type='search';search.placeholder='Search by name or code';search.setAttribute('aria-label',coupons?'Search coupons':'Search plans and bundles');
   const controls=el('div','','course-list-filters');const filters=el('div','','rebuild-inline-filters');filters.append(status,search);controls.append(tabs,filters);$('content').append(controls,list);
   $('description').textContent=coupons?'Create and manage course discount codes.':'Manage plan and bundle definitions.';
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -53,9 +53,66 @@
     $('edit-dialog').showModal();
   }
   function render(){list.replaceChildren();const found=items.filter(i=>(status.value==='all'||state(i).toLowerCase()===status.value)&&`${i.name} ${i.code}`.toLowerCase().includes(search.value.trim().toLowerCase()));$('message').textContent=found.length?'':items.length?'No records match these filters.':`No ${kind} records yet.`;if(!found.length)return;const wrap=el('div','','course-list-table-wrap'), table=el('table','','course-list-table');const head=table.createTHead().insertRow();for(const title of coupons?['Code / Name','Status','Discount','Scope','Expires','Uses','']:['Code / Name','Status','Price',''])head.append(el('th',title));const body=table.createTBody();for(const i of found){const id=el('div');id.append(el('strong',i.code.toUpperCase()),el('small',i.name));const st=el('span',state(i),'course-status-badge');st.dataset.status=state(i)==='Active'?'paid':'archived';const cells=coupons?[id,st,i.discountType==='fixed'?'₹'+i.discount:i.discount+'%',i.courseIds?.length?`${i.courseIds.length} courses`:'All courses',i.expiresAt||'No expiry',`${i.redemptionCount||0}${i.maxUses?' / '+i.maxUses:''}`,btn('Edit',()=>edit(i))]:[id,st,'₹'+i.price,btn('Edit',()=>edit(i))];const tr=body.insertRow();for(const v of cells)tr.insertCell().append(v instanceof Node?v:String(v));}wrap.append(table);list.append(wrap);}
-  async function reload(){items=await api('admin/commerce/'+kind);render();}
+  let generation=0, coursesReady=false, listReady=false, courseLoad=null, courseFailure=null;
+  const updateCreate=()=>{$('create').disabled=!(coursesReady&&listReady);};
+  const retry=btn('Retry',()=>initialize());
+  retry.hidden=true;
+  $('message').after(retry);
+  async function reload(){
+    const current=++generation, requestedKind=kind;
+    listReady=false; updateCreate(); retry.hidden=true;
+    items=[]; list.replaceChildren(); $('message').textContent='Loading '+requestedKind+' records…';
+    try {
+      const result=await api('admin/commerce/'+requestedKind);
+      if(current!==generation)return;
+      items=result; listReady=true; render();
+    } catch(error) {
+      if(current!==generation)return;
+      $('message').textContent=error.message; retry.hidden=false;
+    } finally {
+      if(current===generation){
+        updateCreate();
+        if(courseFailure){retry.hidden=false;if(listReady)$('message').textContent='Courses could not be loaded. '+courseFailure.message;}
+      }
+    }
+  }
   $('cancel').onclick=()=>$('edit-dialog').close();if($('coupon-close'))$('coupon-close').onclick=()=>$('edit-dialog').close();$('create').textContent=coupons?'New coupon':'New '+kind;$('create').onclick=()=>edit();$('create').hidden=false;$('create').disabled=true;status.onchange=search.oninput=render;
-  if(!coupons)for(const k of ['plan','bundle'])tabs.append(btn(k,()=>{kind=k;$('create').textContent='New '+kind;reload().catch(e=>$('message').textContent=e.message);}));
-  const loadCourses=async()=>{let page=1,result;do{result=await api('admin/authoring/courses?page='+page++);courses.push(...result.courses);}while(result.courses.length&&courses.length<result.total);};
-  Promise.all([reload(),loadCourses()]).then(()=>{$('create').disabled=false;}).catch(e=>$('message').textContent=e.message);
+  if(!coupons)for(const k of ['plan','bundle']){
+    const tab=btn(k,()=>{
+      if(kind===k)return;
+      kind=k; $('create').textContent='New '+kind;
+      for(const other of tabs.children)other.setAttribute('aria-pressed',String(other===tab));
+      return reload();
+    });
+    tab.setAttribute('aria-pressed',String(k===kind)); tabs.append(tab);
+  }
+  const loadCourses=()=>{
+    if(coursesReady)return Promise.resolve();
+    if(courseLoad)return courseLoad;
+    courseFailure=null;
+    courseLoad=(async()=>{
+      let page=1,result; const loaded=[];
+      do {result=await api('admin/authoring/courses?page='+page++);loaded.push(...result.courses);}
+      while(result.courses.length&&loaded.length<result.total);
+      courses=loaded; coursesReady=true;
+    })().catch(error=>{courseFailure=error;throw error;}).finally(()=>{courseLoad=null;});
+    return courseLoad;
+  };
+  async function initialize(){
+    retry.hidden=true;
+    let courseError;
+    await Promise.all([reload(),loadCourses().catch(error=>{courseError=error;})]);
+    if(courseError)$('message').textContent='Courses could not be loaded. '+courseError.message;
+    updateCreate();
+    if(!coursesReady||!listReady)retry.hidden=false;
+  }
+  const dialog=$('edit-dialog');
+  let outside=false;
+  const isOutside=event=>{
+    const r=dialog.getBoundingClientRect();
+    return event.target===dialog&&(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom);
+  };
+  dialog.addEventListener('pointerdown',event=>{outside=isOutside(event);});
+  dialog.addEventListener('click',event=>{if(outside&&isOutside(event))dialog.close();outside=false;});
+  initialize();
 })();

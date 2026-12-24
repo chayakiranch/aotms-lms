@@ -140,6 +140,7 @@ function reviewStars(rating) {
 }
 function reviewReport(root,courseId,item) {
   const dialog=courseNode('dialog','','information-review-report');
+  enableCourseDialogDismiss(dialog);
   const form=document.createElement('form');form.className='information-report-form';
   const heading=courseNode('h2','Report review');heading.id='reviewReportTitle';dialog.setAttribute('aria-labelledby',heading.id);
   const category=document.createElement('select');category.setAttribute('aria-label','Report reason');
@@ -210,6 +211,7 @@ async function loadInformationReviews(root,course,state){
     const preview=courseNode('div','','information-review-grid');section.append(preview);
     let modalRecords=[];let filter=0,offset=0,moreAvailable=false,generation=0;
     const dialog=courseNode('dialog','','information-reviews-dialog');dialog.setAttribute('aria-labelledby','allReviewsTitle');
+    enableCourseDialogDismiss(dialog);
     const header=courseNode('header','','information-review-dialog-header');const modalTitle=courseNode('h2',heading.textContent);modalTitle.id='allReviewsTitle';
     const close=courseNode('button','×');close.type='button';close.setAttribute('aria-label','Close reviews');close.addEventListener('click',()=>dialog.close());header.append(modalTitle,close);
     const layout=courseNode('div','','information-review-dialog-layout');const sidebar=courseNode('aside','','information-review-filters');
@@ -253,7 +255,7 @@ async function loadInformationReviews(root,course,state){
     let timer;search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>load(false),220);});sort.addEventListener('change',()=>load(false));
     const show=courseNode('button','Show all reviews','btn btn-outline');show.type='button';show.addEventListener('click',()=>{dialog.showModal();load(false);});section.append(show);
     renderPreview();
-    if(state.enrolled){const link=courseNode('a','Write a review','btn btn-outline');link.href='learning.html?course='+encodeURIComponent(slug);section.append(link);}
+
   }catch{status.textContent='Reviews are temporarily unavailable.';}
 }
 
@@ -371,7 +373,7 @@ function addInformationSections(page,course,source,preview){
   }
 }
 function installCoursePreview(page,source,adminPreview){
-  const rawSamples=(source.curriculum||[]).flatMap((module,mi)=>(module.lessons||[]).map((lesson,li)=>({lesson,mi,li}))).filter(item=>item.lesson.sample&&item.lesson.type!=='exam');
+  const rawSamples=(source.curriculum||[]).flatMap((module,mi)=>(module.lessons||[]).map((lesson,li)=>({lesson,mi,li}))).filter(item=>item.lesson.sample&&item.lesson.type==='video');
   const orderList=Array.isArray(source.previewOrder)?source.previewOrder:[];
   const samples=[...rawSamples].sort((a,b)=>{
     if(source.primaryPreviewId){
@@ -393,6 +395,24 @@ function installCoursePreview(page,source,adminPreview){
   const player=courseNode('div','','information-preview-player');player.setAttribute('aria-live','polite');
   const list=courseNode('div','','information-preview-list');list.append(courseNode('h3','Free sample lessons'));
   body.append(player,list);dialog.append(header,body);page.querySelector('main').append(dialog);
+  if(!adminPreview){
+    const footer=courseNode('footer','','information-preview-footer');
+    const action=courseNode('button','Continue learning','btn btn-primary');action.type='button';
+    // FIX: QA-001 — retain the elements before the template fragment is consumed.
+    const start=page.querySelector('#courseStart'), buy=page.querySelector('#courseBuy');
+    const sync=()=>{
+      const target=!start.hidden?start:!buy.hidden?buy:null;
+      action.hidden=!target || target.disabled; if(target)action.textContent=target.textContent;
+    };
+    action.onclick=()=>{
+      const target=!start.hidden?start:!buy.hidden?buy:null;
+      if(target&&!target.disabled){dialog.close();target.click();}
+    };
+    footer.append(action);dialog.append(footer);dialog.addEventListener('show',sync);
+    dialog.addEventListener('toggle',sync);sync();
+    const observer=new MutationObserver(sync);
+    for(const target of [start,buy])observer.observe(target,{attributes:true,childList:true,subtree:true,characterData:true});
+  }
   let sequence=0;
   const buttons=[];
   async function openLesson(index){
@@ -445,6 +465,9 @@ function installCoursePreview(page,source,adminPreview){
     const row=page.querySelectorAll('.python-modules > details')[item.mi]?.querySelectorAll('li')[item.li];
     if(row){for(const link of row.querySelectorAll('a[href*="learning.html"]'))link.remove();const preview=courseNode('button','Preview');preview.type='button';preview.addEventListener('click',()=>{dialog.showModal();openLesson(index);});row.append(preview);}
   }
-  const trigger=courseNode('button','▶ Preview course','information-preview-trigger');trigger.type='button';trigger.addEventListener('click',()=>{dialog.showModal();openLesson(0);});cover.append(trigger);
+  const trigger=courseNode('button','','information-preview-trigger');trigger.type='button';trigger.setAttribute('aria-haspopup','dialog');
+  const play=courseNode('span','▶','information-preview-play');play.setAttribute('aria-hidden','true');
+  trigger.append(play,courseNode('span','Preview this course'));
+  trigger.addEventListener('click',()=>{dialog.showModal();openLesson(0);});cover.classList.add('has-video-preview');cover.append(trigger);
   dialog.addEventListener('close',()=>{sequence++;player.replaceChildren();});
 }

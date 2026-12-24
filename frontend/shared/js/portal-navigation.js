@@ -40,6 +40,7 @@ const PortalNavigation = (() => {
     button.setAttribute('aria-label', (open ? 'Close ' : 'Open ') + label);
   }
 
+  // FIX: UI-001 — the student account button has no decorative chevron.
   const studentLayouts = {
     public: `<header class="site-header"><div class="site-header-inner">
     <a class="brand" href="index.html" aria-label="AOTMS home"><span class="nav-brand-logo"><img class="brand-wordmark" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd."><span class="nav-brand-emblem" aria-hidden="true"></span></span></a>
@@ -80,17 +81,17 @@ const PortalNavigation = (() => {
         <a class="student-nav-link" href="courses.html" aria-label="Browse courses"><span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-label-copy">Browse courses</span></a>
         <!-- [CHANGED] Standard Study Plan label. -->
         <a class="student-nav-link" href="study-planner.html"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label-copy">Study Plan</span></a>
-        <a class="student-nav-link" href="my-results.html"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label-copy">My Results</span></a>
         <a class="student-nav-link" href="certificates.html"><span class="nav-icon" aria-hidden="true">✧</span><span class="nav-label-copy">Certificates</span></a>
         <a class="student-nav-link" href="my-purchases.html"><span class="nav-icon" aria-hidden="true">₹</span><span class="nav-label-copy">My Purchases</span></a>
         <a class="student-nav-link" href="compiler.html"><span class="nav-icon" aria-hidden="true">⌘</span><span class="nav-label-copy">Compiler</span></a>
+        <a class="student-nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label-copy">Settings</span></a>
 
       </nav>
 
       <div class="sidebar-help">
-        <span class="help-spark" aria-hidden="true">✦</span>
-        <span class="streak-rail-track" aria-label="Weekly learning streak"><i></i></span>
-        <div class="sidebar-help-copy"><b>Keep your streak going</b><span class="streak-track" aria-label="Weekly learning streak"><i></i></span><a href="study-planner.html" aria-label="View your study plan">View your plan <span aria-hidden="true">→</span></a></div>
+        <a class="help-spark" href="study-planner.html" aria-label="View your study plan" title="View your study plan">✦</a>
+        <span class="streak-rail-track" aria-hidden="true"><i></i></span>
+        <div class="sidebar-help-copy"><b data-streak-label>Learning streak</b><span class="streak-track" aria-hidden="true"><i></i></span><a class="streak-plan-link" href="study-planner.html">View your plan <span aria-hidden="true">→</span></a></div>
       </div>
       <a class="student-signout" id="signOutLink" href="login.html"><span class="signout-icon" aria-hidden="true">↪</span><span class="signout-label">Sign out</span></a>
     </aside>`,
@@ -107,7 +108,7 @@ const PortalNavigation = (() => {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
             </button>
             <section class="site-search-panel" id="siteSearchPanel" aria-label="Search the website" hidden>
-              <label class="site-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="siteSearchInput" type="search" placeholder="Search courses, pages, and tools" autocomplete="off"><kbd>ESC</kbd></label>
+              <label class="site-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="siteSearchInput" type="search" aria-label="Search courses, pages, and tools" placeholder="Search courses, pages, and tools" autocomplete="off"><kbd aria-hidden="true">ESC</kbd></label>
               <p class="site-search-caption" id="siteSearchCaption">QUICK LINKS</p>
               <div class="site-search-results" id="siteSearchResults" role="list" aria-label="Search results"></div>
               <p class="site-search-empty" id="siteSearchEmpty" hidden>No matches yet. Try a course or page name.</p>
@@ -137,7 +138,6 @@ const PortalNavigation = (() => {
             <button class="topbar-user" id="profileButton" type="button" aria-label="Open account menu" aria-controls="profilePanel" aria-expanded="false">
               <span class="student-avatar small" id="topbarAvatar" aria-hidden="true">S</span>
               <span class="topbar-user-meta"><b id="topbarName">Student</b><small>Student account</small></span>
-              <span class="profile-chevron" aria-hidden="true">⌄</span>
             </button>
             <section class="profile-panel" id="profilePanel" aria-labelledby="profilePanelTitle" hidden>
               <div class="profile-panel-head">
@@ -183,7 +183,6 @@ const PortalNavigation = (() => {
         'dashboard.html': 'M3 4h8v7H3z M13 4h8v7h-8z M3 13h8v7H3z M13 13h8v7h-8z',
         'my-courses.html': 'M4 5h16v14H4z M8 5v14 M11 9h6 M11 13h6',
         'courses.html': 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M16 16l5 5',
-        'my-results.html': 'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5',
         'study-planner.html': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l4 2',
         'certificates.html': 'M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10z M8 13l-2 8 6-3 6 3-2-8',
         'my-purchases.html': 'M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h8',
@@ -436,7 +435,11 @@ const PortalNavigation = (() => {
     sidebar.querySelector('#sidebarName').textContent = 'Administrator';
     sidebar.querySelector('.student-profile-copy small').textContent = 'Admin portal';
     sidebar.querySelector('.sidebar-help').remove();
-    sidebar.querySelector('.student-signout').remove();
+    // FIX: UI-002 — use the same sidebar sign-out presentation for administrators.
+    const sidebarSignOut = sidebar.querySelector('.student-signout');
+    sidebarSignOut.id = 'adminSidebarSignout';
+    sidebarSignOut.href = '/student/html/login.html';
+    sidebarSignOut.setAttribute('aria-label', 'Sign out');
 
     const nav = sidebar.querySelector('.student-nav');
     nav.setAttribute('aria-label', 'Admin sections');
@@ -489,6 +492,37 @@ const PortalNavigation = (() => {
   }
 
   const studentControls = new WeakMap();
+  const streakCards = new WeakSet();
+
+  function connectStreak(card) {
+    if (!card || streakCards.has(card)) return;
+    streakCards.add(card);
+    const label = card.querySelector('[data-streak-label]');
+    let lastRequest = 0;
+    let pending = false;
+    async function refresh() {
+      if (pending || Date.now() - lastRequest < 60000) return;
+      pending = true;
+      lastRequest = Date.now();
+      try {
+        if (typeof courseApi === 'undefined') throw new Error('Study activity unavailable');
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+        const data = await courseApi.request('me/dashboard/streak?tz=' + encodeURIComponent(tz), { signedIn: true });
+        const days = Math.max(0, Math.floor(Number(data.days) || 0));
+        label.textContent = days ? days + ' day learning streak' : 'Start your learning streak';
+        card.style.setProperty('--streak-progress', Math.min(days / 7 * 100, 100) + '%');
+        card.dataset.streakState = 'ready';
+      } catch {
+        label.textContent = 'Learning streak unavailable';
+        card.dataset.streakState = 'unavailable';
+      } finally {
+        pending = false;
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh, { once: true });
+    else refresh();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  }
 
   function connectStudent(root = document, pinKey = 'aotmsStudentSidebarPinnedV2') {
     const shell = root.querySelector('#studentShell');
@@ -497,6 +531,7 @@ const PortalNavigation = (() => {
     const toggle = shell?.querySelector('#sidebarToggle');
     const backdrop = root.querySelector('#sidebarBackdrop');
     if (!pin || !toggle || !backdrop || !shell.isConnected) return;
+    connectStreak(sidebar.querySelector('.sidebar-help'));
     if (studentControls.has(shell)) {
       studentControls.get(shell)();
       return;
@@ -535,7 +570,7 @@ const PortalNavigation = (() => {
     });
     backdrop.addEventListener('click', () => closeDrawer(true));
     sidebar.addEventListener('click', (event) => {
-      if (event.target.closest('a[href]')) closeDrawer(false);
+      if (!event.defaultPrevented && event.target.closest('a[href]')) closeDrawer(false);
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeDrawer(true);

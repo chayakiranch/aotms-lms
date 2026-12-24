@@ -55,7 +55,7 @@ function simulate(page, admin = false) {
   return {status,skeleton,editor,classes,change:()=>callback([{target:{nodeType:1,closest:()=>null}}])};
 }
 test('loading ends on success and errors remain visible', () => {
-  const state=simulate('my-results');
+  const state=simulate('study-planner');
   assert.equal(state.skeleton.dataset.active,'true');
   state.status.textContent='Results could not be loaded.';
   state.change();

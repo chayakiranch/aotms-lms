@@ -31,7 +31,7 @@ const courseApi = {
     return data.session;
   },
 
-  async request(path, { method = 'GET', body, signedIn = false, timeout = 15000 } = {}) {
+  async request(path, { method = 'GET', body, signedIn = false, timeout = 15000, signal } = {}) {
     const headers = {};
     const context = signedIn && window.studentPortalContext ? await window.studentPortalContext : null;
     if (context?.redirecting) throw Object.assign(new Error('Opening the administrator portal.'), {status: 403});
@@ -40,6 +40,7 @@ const courseApi = {
       if (route === 'me/account' && method === 'GET') return { ...context.demoProfile };
       if (route === 'me/dashboard/certificates') return { count: 0, typeCount: 0, latest: null, achievements: [] };
       if (route === 'me/dashboard/activity') return { totalMinutes: 0, days: [] };
+      if (route === 'me/dashboard/streak') return { days: 0, activeToday: false };
       if (route === 'me/dashboard/goals') return { goals: [], completedCount: 0, totalCount: 0 };
       if (route === 'me/dashboard') return { account: { ...context.demoProfile }, courses: [], certificates: { count: 0, typeCount: 0, latest: null } };
       if (route === 'me/study-plans/next') return null;
@@ -58,7 +59,7 @@ const courseApi = {
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     const response = await fetch('/api/v1/' + path, {
       method, headers, body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(timeout)
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout)
     });
     if (!response.ok) {
       const result = await response.json().catch(() => ({}));
@@ -155,7 +156,7 @@ document.addEventListener('click', async (event) => {
     document.querySelector('[data-profile-course-total]').textContent = courses.length;
     document.querySelector('[data-profile-lesson-total]').textContent = completed;
     document.querySelector('[data-profile-active]').textContent = courses.filter(course => course.active).length + ' active';
-    list.replaceChildren(...rows);
+    list.replaceChildren(...rows.slice(0, 3));
     if (!rows.length) list.textContent = 'No enrolled courses yet.';
   } catch {
     list.textContent = 'Course progress could not be loaded.';
@@ -178,7 +179,7 @@ function mountCourseLists(event) {
     const visibleCourses = featured ? courses : courses.slice(0, 3);
     for (const course of visibleCourses) {
       const link = document.createElement('a');
-      link.className = featured ? 'course-preview' : 'learning-item';
+      link.className = featured ? 'course-preview' : 'learning-item dashboard-course-card';
       const lessonParam = course.nextLessonId && course.active ? '&lessonId=' + encodeURIComponent(course.nextLessonId) : '';
       link.href = (featured || !course.active ? 'course.html?course=' : 'learning.html?course=') + encodeURIComponent(course.id) + lessonParam;
       const title = document.createElement('h3');
@@ -194,33 +195,36 @@ function mountCourseLists(event) {
         const { completed, percent } = courseApi.progress(course);
         const python = /python/i.test(course.title);
         const art = document.createElement('div');
-        art.className = 'course-art ' + (python ? 'python-art' : 'web-art');
+        art.className = 'course-art my-course-art';
         art.setAttribute('aria-hidden', 'true');
-        if (course.cover) {
+        if (course.cover || course.catalogueImage) {
           const img = new Image();
           img.className = 'course-cover-img';
           img.alt = '';
           img.loading = 'lazy';
-          img.src = course.cover;
+          img.src = course.cover || course.catalogueImage;
           img.addEventListener('error', () => img.remove());
           art.append(img);
         } else {
-          if (python) art.append(document.createElement('i'), document.createElement('b'));
-          art.append(Object.assign(document.createElement('span'), { textContent: python ? 'Py' : '▤' }));
+          art.append(Object.assign(document.createElement('span'), { textContent: (course.title || 'Course').split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase() }));
         }
         const info = document.createElement('div');
         info.className = 'learning-info';
         const meta = document.createElement('div');
         meta.className = 'learning-meta';
         const category = document.createElement('span');
-        category.className = 'course-tag' + (python ? ' lilac-tag' : '');
-        category.textContent = (course.facts?.[2] || 'Course').toUpperCase();
-        meta.append(category, document.createTextNode(course.active ? completed + ' of ' + course.lessonCount + ' lessons' : 'Access expired'));
+        category.className = 'course-tag';
+        category.textContent = completed > 0 && percent < 100 ? 'Continue learning' : 'Course';
+        const state = document.createElement('span');
+        state.textContent = !course.active ? 'Access expired' : percent >= 100 ? 'Completed' : completed || course.lastViewedLessonId ? 'In progress' : 'Not started';
+        meta.append(category, state);
+        const caption = document.createElement('p'); caption.className = 'my-course-progress-caption';
+        caption.textContent = completed + ' of ' + course.lessonCount + ' lessons complete';
         const nextLine = document.createElement('p');
         nextLine.className = 'learning-next';
         nextLine.textContent = !course.active ? 'Renew enrollment to continue'
           : percent >= 100 ? 'Course completed'
-          : course.nextLessonTitle ? 'Next: ' + course.nextLessonTitle
+          : course.nextLessonTitle ? 'Next lesson · ' + course.nextLessonTitle
           : 'Ready to start';
         const row = document.createElement('div');
         row.className = 'progress-row';
@@ -236,8 +240,8 @@ function mountCourseLists(event) {
         const actionBtn = document.createElement('span');
         actionBtn.className = 'learning-resume-btn';
         actionBtn.setAttribute('aria-hidden', 'true');
-        actionBtn.textContent = !course.active ? 'View' : percent >= 100 ? 'Review' : completed > 0 ? 'Resume' : 'Start';
-        info.append(meta, title, nextLine, row);
+        actionBtn.textContent = !course.active ? 'View access' : percent >= 100 ? 'Review course' : completed > 0 || course.lastViewedLessonId ? 'Continue learning' : 'Start learning';
+        info.append(meta, title, caption, row, nextLine);
         link.append(art, info, actionBtn);
       }
       list.append(link);

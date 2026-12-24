@@ -2,7 +2,7 @@
 <html lang="en" data-session-pending data-progressive-session data-requires-student>
 <head>
   <script defer src="/shared/js/portal-polish.js?v=2"></script>
-  <link rel="stylesheet" href="../css/session-loading.css?v=progressive-1">
+  <link rel="stylesheet" href="../css/session-loading.css?v=student-theme-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/png" href="../../shared/assets/logo-icon.png">
@@ -11,21 +11,23 @@
   <script src="../../shared/js/theme-init.js?v=light-default-1"></script>
   <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
   <link rel="stylesheet" href="../../shared/css/common.css?v=signout-spinner-1">
-  <link rel="stylesheet" href="../../shared/css/dashboard.css?v=active-sidebar-blue-1">
+  <link rel="stylesheet" href="../../shared/css/dashboard.css?v=responsive-ui-2">
   <script src="../js/navigation.js?v=motion-scope-1" defer></script>
   <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
   <script src="../js/dashboard.js?v=real-account-1" defer></script>
 <!-- [CHANGED] Load the updated Study Plan labels. -->
-  <script src="../js/dashboard-search.js?v=nav-20261221" defer></script>
-  <link rel="stylesheet" href="../css/settings.css?v=profile-colors-1">
-  <script src="../js/password-visibility.js" defer></script>
-  <script src="../js/settings.js?v=inline-actions-3" defer></script>
+  <script src="../js/dashboard-search.js?v=notifications-2" defer></script>
+  <link rel="stylesheet" href="../css/settings.css?v=appearance-responsive-1">
+  <link rel="stylesheet" href="/shared/css/unsaved-changes.css?v=1">
+  <script src="../js/password-visibility.js?v=1" defer></script>
+  <script src="/shared/js/unsaved-changes.js?v=1" defer></script>
+  <script src="../js/settings.js?v=unsaved-1" defer></script>
 <!-- [CHANGED] Load the updated Study Plan labels. -->
-  <script src="../../shared/js/portal-navigation.js?v=sidebar-default-3"></script>
+  <script src="../../shared/js/portal-navigation.js?v=sidebar-accounts-3"></script>
   <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
   <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
-  <script src="../js/student-session.js?v=signout-spinner-1" defer></script>
-  <script src="../../shared/js/course-api.js?v=polish-1"></script>
+  <script src="../js/student-session.js?v=unsaved-1" defer></script>
+  <script src="../../shared/js/course-api.js?v=learning-streak-1"></script>
 <link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
 </head>
 <body class="dashboard-body">
@@ -43,76 +45,80 @@
     <div class="student-main">
       <div data-student-navigation="topbar" data-current="settings.html" data-title="Settings"></div>
 
-      <main class="dashboard-content settings-content" id="view" tabindex="-1">
+      <main class="dashboard-content settings-page" id="view" tabindex="-1">
+        <header class="courses-heading"><div><h1>Settings</h1><p>Manage your student profile, account security, and preferences.</p></div></header>
         <div class="settings-layout">
-          <header class="settings-intro">
-            <p class="settings-kicker">Account</p>
-            <h2>Account settings</h2>
-            <p>Manage your profile, appearance and security.</p>
-          </header>
-          <div class="settings-grid">
-            <nav class="settings-nav" aria-label="Account settings">
-              <button type="button" data-settings-section="profile" aria-current="true" aria-controls="settings-profile">Profile</button>
-              <button type="button" data-settings-section="appearance" aria-controls="settings-appearance">Appearance</button>
-              <button type="button" data-settings-section="security" aria-controls="settings-security">Security</button>
-            </nav>
-            <div class="settings-section settings-profile" id="settings-profile">
-              <section class="panel settings-card" aria-labelledby="photoTitle">
-                <header class="settings-card-heading">
-                  <div><h2 id="photoTitle">Profile photo</h2><p>Shown on your profile and sidebar.</p></div>
-                </header>
-                <form id="photoForm">
-                  <div class="settings-field-row"><div><strong>Current photo</strong><p id="photoHint" class="settings-hint">JPG, PNG, or WebP, up to 1 MB.</p></div><div class="settings-photo-row">
-                  <div class="settings-avatar">
-                    <img id="photoPreview" alt="Profile photo preview" hidden>
-                    <span id="photoInitial" aria-hidden="true">S</span>
-                  </div>
-                  <div>
+          <nav class="settings-nav" aria-label="Settings sections">
+            <button type="button" data-settings-section="profile" aria-current="page" aria-controls="settings-profile">My Profile</button>
+            <button type="button" data-settings-section="security" aria-controls="settings-security">Account Security</button>
+            <button type="button" data-settings-section="preferences" aria-controls="settings-preferences">Preferences</button>
+          </nav>
+          <div class="settings-panels">
+            <section class="settings-card" id="settings-profile" aria-labelledby="profileTitle">
+              <div class="settings-card-head"><h2 id="profileTitle">My Profile</h2><p>Update your full name, profile photo, mobile number, and sign-in details.</p></div>
+              <form id="personalForm" class="settings-card-form">
+                <div class="settings-card-body">
+                  <div class="settings-avatar-row">
+                    <div class="settings-avatar-preview"><img id="photoPreview" alt="Profile photo preview" hidden><span id="photoInitial" aria-hidden="true">S</span></div>
                     <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-                    <button class="btn btn-outline btn-sm" id="uploadPhoto" type="button" aria-describedby="photoHint">Upload image</button>
+                    <button type="button" id="uploadPhoto">Upload photo</button>
+                    <button type="button" id="removePhoto" class="quiet-action" hidden>Remove</button>
+                    <small>JPG, PNG or WebP, up to 1 MB.</small>
+                  </div>
+                  <div class="settings-fields">
+                    <label class="settings-field"><span>Full name</span><input id="fullName" name="name" autocomplete="name" maxlength="100" required></label>
+                    <label class="settings-field"><span>Mobile number (optional)</span><input id="mobileNumber" name="mobile" type="tel" autocomplete="tel" maxlength="25"></label>
+                  </div>
+                  <div class="settings-field">
+                    <label for="emailAddress">Registered email</label>
+                    <div class="settings-email-actions">
+                      <input id="emailAddress" type="email" autocomplete="email" maxlength="254">
+                      <button id="updateEmail" type="button" hidden>Update email</button>
+                    </div>
+                    <input id="emailPassword" type="password" autocomplete="current-password" placeholder="Current password to verify your identity" aria-label="Current password for email change" hidden>
+                    <small id="emailStatus" role="status">Checking verification…</small>
                   </div>
                 </div>
-                </div><div class="settings-save-bar"><button class="btn btn-primary btn-sm" id="savePhoto" disabled>Save changes</button>
-                  <p class="settings-feedback" id="photoFeedback" role="status"></p></div>
-                </form>
-              </section>
-            <section class="panel settings-card" aria-labelledby="personalTitle">
-              <header class="settings-card-heading">
-                <div><h2 id="personalTitle">Personal information</h2><p>Your name and contact details.</p></div>
-              </header>
-              <form id="personalForm">
-                  <div class="form-field"><div><label for="fullName">Full name</label><small id="nameHint">As shown on certificates.</small></div><input id="fullName" aria-describedby="nameHint personalFeedback" name="fullName" autocomplete="name" placeholder="e.g. Maya Patel" required maxlength="100"></div>
-                  <div class="form-field"><div><label for="emailAddress">Email address</label><small id="emailHint">Used for login and notices.</small></div><input id="emailAddress" aria-describedby="emailHint" name="email" readonly type="email" autocomplete="email" placeholder="maya.patel@example.com" required maxlength="254"></div>
-                  <div class="form-field"><div><label for="mobileNumber">Mobile number</label><small id="mobileHint">Saved as your contact number.</small></div><input id="mobileNumber" name="mobile" type="tel" autocomplete="tel" placeholder="+91 00000 00000" maxlength="25" aria-describedby="mobileHint personalFeedback"></div>
-                  <div class="settings-save-bar"><button class="btn btn-primary btn-sm" type="submit" disabled>Save changes</button>
-                  <p class="settings-feedback" id="personalFeedback" role="status"></p></div>
-                </form>
+                <div class="settings-card-foot"><p class="settings-feedback" id="personalFeedback" role="status"></p><button type="button" class="quiet-action" id="discardProfile" disabled>Discard</button><button class="primary" type="submit" id="saveProfile" disabled>Save changes</button></div>
+              </form>
             </section>
-
-            </div>
-            <div class="settings-section" id="settings-appearance" hidden>
-              <section class="panel settings-card settings-appearance" aria-labelledby="appearanceTitle">
-                <header class="settings-card-heading">
-                  <span class="settings-section-icon appearance-icon" aria-hidden="true">◐</span>
-                  <div><h2 id="appearanceTitle">Appearance</h2><p>Choose how AOTMS looks</p></div>
-                </header>
-                <div class="form-field">
-                  <label for="themePreference">Theme</label>
-                  <select id="themePreference"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System Default</option></select>
+            <section class="settings-card settings-security" id="settings-security" aria-labelledby="securityTitle" hidden>
+              <div class="settings-card-head"><h2 id="securityTitle">Account Security</h2><p>Update your account password securely.</p></div>
+              <form id="passwordForm" class="settings-card-form security-block">
+                <div class="security-block-copy"><h3>Change password</h3><p>Verify your current password, then choose a new one.</p></div>
+                <div class="security-password-fields">
+                  <div class="settings-field"><label class="settings-field" for="currentPassword"><span>Current password</span></label>
+                    <div class="password-input-wrap"><input id="currentPassword" type="password" autocomplete="current-password" placeholder="Enter current password"  required><button class="password-toggle" type="button" data-password-toggle aria-label="Show current password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div>
+                  <div class="settings-field"><label class="settings-field" for="newPassword"><span>New password</span></label>
+                    <div class="password-input-wrap"><input id="newPassword" type="password" autocomplete="new-password" placeholder="Enter new password" minlength="12" required><button class="password-toggle" type="button" data-password-toggle aria-label="Show new password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div><small>Use at least 12 characters.</small></div>
+                  <div class="settings-field"><label class="settings-field" for="confirmPassword"><span>Confirm new password</span></label>
+                    <div class="password-input-wrap"><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password"  required><button class="password-toggle" type="button" data-password-toggle aria-label="Show confirm new password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div>
                 </div>
+                <div class="security-password-actions"><p class="settings-feedback" id="securityFeedback" role="status"></p><button type="button" class="quiet-action" id="discardPassword" disabled>Discard</button><button class="primary" type="submit" id="savePassword" disabled>Update password</button></div>
+              </form>
+              <div class="security-block security-sessions">
+                <div class="security-sessions-head">
+                  <div class="security-block-copy"><h3>Active sessions</h3><p>Review devices signed in to your account.</p></div>
+                  <button type="button" id="signOutOthers" disabled>Sign out from other devices</button>
+                </div>
+                <ul class="security-session-list" id="sessionList" aria-label="Active sessions"></ul>
+                <p class="settings-feedback" id="sessionFeedback" role="status">Loading sessions…</p>
+              </div>
+            </section>
+            <div class="settings-preferences" id="settings-preferences" hidden>
+              <section class="settings-card" aria-labelledby="appearanceTitle">
+                <div class="settings-appearance-head"><span aria-hidden="true">◐</span><div><h2 id="appearanceTitle">Appearance</h2><p>Choose a theme for your student portal.</p></div></div>
+                <fieldset class="theme-options" aria-label="Theme">
+                  <label class="theme-choice"><input type="radio" name="themePreference" value="light"><span class="theme-preview theme-preview-light" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Light</strong><small>Bright and clear</small></span></label>
+                  <label class="theme-choice"><input type="radio" name="themePreference" value="dark"><span class="theme-preview theme-preview-dark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Dark</strong><small>Comfortable in low light</small></span></label>
+                  <label class="theme-choice"><input type="radio" name="themePreference" value="system"><span class="theme-preview theme-preview-system" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>System</strong><small>Follow your device</small></span></label>
+                </fieldset>
                 <p class="settings-feedback" id="themeFeedback" role="status"></p>
               </section>
-            </div>
-            <div class="settings-section" id="settings-security" hidden>
-          <section class="panel settings-card" aria-labelledby="passwordTitle">
-            <header class="settings-card-heading">
-              <span class="settings-section-icon password-icon" aria-hidden="true">✦</span>
-              <div><h2 id="passwordTitle">Change password</h2><p>Keep your account secure</p></div>
-            </header>
-            <div class="settings-actions">
-              <a class="btn btn-primary btn-sm" href="login.html?recover=1">Request a password reset link</a>
-            </div>
-          </section>
+              <section class="settings-card" aria-labelledby="scheduleTitle">
+                <div class="settings-card-head"><h2 id="scheduleTitle">Learning schedule</h2><p>Manage study days and session length in your Study Plan.</p></div>
+                <a class="settings-link" href="study-planner.html">Open Study Plan</a>
+              </section>
             </div>
           </div>
         </div>
@@ -120,17 +126,21 @@
     </div>
   </div>
   <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
-  <dialog class="settings-dialog" id="unsavedDialog" aria-labelledby="unsavedTitle" aria-describedby="unsavedDescription">
-    <h2 id="unsavedTitle">Unsaved changes</h2>
-    <p id="unsavedDescription">You haven’t saved your changes in Settings. If you leave this page, those changes will be lost.</p>
+  <dialog class="settings-dialog" id="signOutOthersDialog" aria-labelledby="signOutOthersTitle" aria-describedby="signOutOthersDescription">
+    <h2 id="signOutOthersTitle">Sign out other devices?</h2>
+    <p id="signOutOthersDescription">Your current session will stay signed in. Other sessions will need to sign in again when their access tokens expire.</p>
     <form class="settings-actions" method="dialog">
-      <button class="btn btn-outline btn-sm" value="stay" autofocus>Stay on page</button>
-      <button class="btn btn-danger btn-sm" value="leave">Leave without saving</button>
+      <button class="btn btn-outline btn-sm" value="cancel" autofocus>Cancel</button>
+      <button class="btn btn-danger btn-sm" value="confirm">Sign out other devices</button>
     </form>
   </dialog>
 
   <script>PortalNavigation.mount();</script>
 </body>
 </html>
+
+
+
+
 
 

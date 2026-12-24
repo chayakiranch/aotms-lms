@@ -376,6 +376,7 @@
         document.querySelector('#purchaseTotalPaid').textContent = money.format(summary.totalPaid / 100);
         document.querySelector('#purchaseActiveCourses').textContent = summary.activeCourses;
         document.querySelector('#purchaseNeedsAttention').textContent = summary.attention;
+        document.querySelector('.purchases-stat-attention').dataset.hasAttention = String(summary.attention > 0);
         purchaseFilters.forEach(control => {
           (control.querySelector('[data-purchase-count]') || control.querySelector('span')).textContent =
             summary[control.dataset.purchaseView];

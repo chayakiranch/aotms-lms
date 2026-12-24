@@ -14,7 +14,6 @@ function connectDashboardSearch() {
     ['My courses','Continue enrolled courses','my-courses.html','learning enrolled'],
     ['Browse courses','Explore the course catalogue','courses.html','catalogue search'],
     ['Study Plan','Your weekly study sessions','study-planner.html','schedule goals'],
-    ['My Results','Review quiz and exam scores','my-results.html','assessment grades'],
     ['Certificates','View earned certificates','certificates.html','awards'],
     ['My Purchases','Orders and receipts','my-purchases.html','payments'],
     ['Compiler','Open the coding workspace','compiler.html','code tools'],
@@ -85,6 +84,10 @@ function connectStudentNotifications() {
   button.dataset.feedConnected = 'true';
   const dot = button.querySelector('.notification-dot');
   const empty = panel.querySelector('.notification-empty');
+  const emptyTitle = empty.querySelector('b');
+  const emptyDescription = empty.querySelector('p');
+  const defaultTitle = emptyTitle.textContent;
+  const defaultDescription = emptyDescription.textContent;
   const list = document.createElement('div');
   list.className = 'student-notification-list';
   list.hidden = true;
@@ -94,6 +97,8 @@ function connectStudentNotifications() {
     try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
   };
   function render() {
+    emptyTitle.textContent = defaultTitle;
+    emptyDescription.textContent = defaultDescription;
     list.replaceChildren();
     list.hidden = !events.length;
     empty.hidden = !!events.length;
@@ -122,8 +127,8 @@ function connectStudentNotifications() {
       dot.hidden = true;
       if (!panel.hidden) {
         empty.hidden = false;
-        empty.querySelector('b').textContent = 'Notifications unavailable';
-        empty.querySelector('p').textContent = 'Close and reopen to retry.';
+        emptyTitle.textContent = 'Notifications unavailable';
+        emptyDescription.textContent = 'Close and reopen to retry.';
       }
     } finally { pending = false; }
   }

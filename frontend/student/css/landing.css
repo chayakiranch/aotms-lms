@@ -43,6 +43,10 @@ body.landing {
    Keep smooth navigation for subsequent clicks once the opening is complete. */
 html.landing-loading { scroll-behavior: auto; }
 .landing #courses, .landing #about { scroll-margin-top: 0; }
+.landing .public-nav a[aria-current="location"] { color: var(--brand); }
+.landing .public-nav a[aria-current="location"]::after { transform: scaleX(1); background: var(--brand); }
+.landing .mobile-menu a[aria-current="location"] { color: var(--brand); background: var(--brand-soft); }
+.landing #about:focus { outline: none; }
 .landing .wrap, .landing .site-header-inner, .landing .site-footer-inner {
   width: var(--width);
   max-width: none;
@@ -516,4 +520,13 @@ html.landing-loading { scroll-behavior: auto; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   .landing .header-actions :is(.btn, .theme-toggle) { transform: none; transition: none; }
+}
+
+@media (min-width:1051px) {
+  .landing .product.studio-ready > picture.product-dark {
+    position:relative; left:-36px; top:0;
+  }
+  .landing .product.studio-ready > .milestone {
+    width:auto; height:auto; left:calc(12% + 9px); top:calc(30% + 42px);
+  }
 }

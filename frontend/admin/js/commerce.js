@@ -157,6 +157,10 @@
         if (!append) $('rows').replaceChildren();
         for (const o of result.items) {
           const open = btn(o.id.slice(0,8).toUpperCase(),()=>detail(o.id)); open.className = 'commerce-serial';
+          open.setAttribute('aria-label', 'Open order ' + o.id.slice(0,8).toUpperCase());
+          open.title = 'Open order ' + o.id;
+          const amount = el('div', '', 'order-amount');
+          amount.append(el('span', 'Total', 'order-mobile-field-label'), el('span', money(o.amount)));
           const statusWrap = el('div', '', 'row-actions');
           statusWrap.append(badge(o.status));
           if (o.refundRequest?.status === 'pending') {
@@ -164,7 +168,7 @@
             reqBadge.dataset.status = 'pending';
             statusWrap.append(reqBadge);
           }
-          const orderRow = row([open,identity(o.student,o.email),o.course,money(o.amount),o.status === 'refunded' ? money(o.amount) : 'None','Test',statusWrap,date(o.createdAt)]);
+          const orderRow = row([open,identity(o.student,o.email),o.course,amount,o.status === 'refunded' ? money(o.amount) : 'None','Test',statusWrap,date(o.createdAt)]);
           orderRow.classList.add('order-clickable-row'); orderRow.dataset.motionKey = o.id;
           orderRow.addEventListener('click', event => {
             if (!event.target.closest('button, a, input, select, textarea')) detail(o.id);
@@ -181,8 +185,10 @@
     $('order-filters').onsubmit = e => { e.preventDefault(); page = 1; load(); };
     $('sort-total').onclick = () => {
       sortDirection = sortDirection === 'asc' ? 'desc' : 'asc'; page = 1;
-      $('sort-total').textContent = 'Total ' + (sortDirection === 'asc' ? '↑' : '↓'); load(false, true);
+      const label = 'Total ' + (sortDirection === 'asc' ? '↑' : '↓');
+      $('sort-total').textContent = $('mobile-sort-total').textContent = label; load(false, true);
     };
+    $('mobile-sort-total').onclick = () => $('sort-total').click();
     document.querySelectorAll('[data-filter]').forEach(tab => tab.onclick = () => {
       filter = tab.dataset.filter; page = 1;
       document.querySelectorAll('[data-filter]').forEach(t=>t.setAttribute('aria-pressed',String(t===tab))); load();
@@ -192,7 +198,7 @@
     $('more').onclick = () => busyAction($('more'), () => { page++; return load(true); });
     $('close-order').onclick = () => {detailGeneration++;dialog.close();};
     $('refresh-orders').onclick=()=>busyAction($('refresh-orders'),()=>{page=1;return load();});
-    $('clear-order-filters').onclick=()=>{clearTimeout(timer);filter='';page=1;sortDirection='';search.value=courseFilter.value=fromInput.value=toInput.value='';$('sort-total').textContent='Total ↕';document.querySelectorAll('[data-filter]').forEach(t=>t.setAttribute('aria-pressed',String(!t.dataset.filter)));load();};
+    $('clear-order-filters').onclick=()=>{clearTimeout(timer);filter='';page=1;sortDirection='';search.value=courseFilter.value=fromInput.value=toInput.value='';$('sort-total').textContent=$('mobile-sort-total').textContent='Total ↕';document.querySelectorAll('[data-filter]').forEach(t=>t.setAttribute('aria-pressed',String(!t.dataset.filter)));load();};
     $('export').onclick = async () => {
       $('export').disabled = true; $('export').setAttribute('aria-busy', 'true');
       try {

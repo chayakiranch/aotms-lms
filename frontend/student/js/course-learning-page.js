@@ -40,7 +40,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const version = normalizeCourseInformation(course);
     document.title = version.title + ' | AOTMS';
     const preview = params.get('preview') === '1';
+    const studyTimer = !preview && course.enrolled && typeof createStudySessionTimer === 'function'
+      ? createStudySessionTimer(id, params) : null;
     mountCourseLearning(root, id, version, {
+      onLesson: studyTimer ? (lesson, center) => studyTimer.attach(lesson, center) : undefined,
       overviewMetadata: { publishedAt: course.publishedAt, loadStats: () => courseApi.publicCourses('courses/' + encodeURIComponent(id)) },
       userId: course.viewer?.id || '',
       videoSessionReady: course.videoSessionReady,

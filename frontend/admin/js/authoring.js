@@ -752,8 +752,8 @@
       dirty = workspaceDirty || (cleanSnapshot !== '' && getInfoSnapshot() !== cleanSnapshot);
       $('discard-details').disabled = !dirty;
     };
-    const markDirty = (fromWorkspace = false) => {
-      if (fromWorkspace === true) workspaceDirty = true;
+    const markDirty = (fromWorkspace) => {
+      if (typeof fromWorkspace === 'boolean') workspaceDirty = fromWorkspace;
       syncDirty();
     };
     form.addEventListener('input', () => syncDirty());
@@ -761,15 +761,16 @@
     form.addEventListener('click', (event) => {
       if (event.target.closest('.repeat-add button, .repeat-controls button, #remove-cover')) syncDirty();
     });
-    window.addEventListener('beforeunload', (event) => {
-      if (dirty) { event.preventDefault(); event.returnValue = ''; }
-    });
+    window.UnsavedChanges.register(() => dirty);
     $('discard-details').disabled = true;
     const updateDiscard = syncDirty;
-    $('discard-details').onclick = () => {
-      if (dirty && window.confirm('Discard unsaved changes?')) {
+    $('discard-details').onclick = async () => {
+      if (dirty && await window.UnsavedChanges.confirm({
+        title: 'Discard changes?', message: 'Your unsaved course changes will be lost.', confirmLabel: 'Discard changes'
+      })) {
         dirty = false;
         workspaceDirty = false;
+        window.UnsavedChanges.allowNavigation();
         location.reload();
       }
     };
@@ -1147,7 +1148,7 @@
       workspace.append(panel);
       panels.set(name, panel);
       const ready = window.CourseWorkspace.mount({
-        panel, tab: name, id, course, draft: values, request, markDirty: () => markDirty(true),
+        panel, tab: name, id, course, draft: values, request, markDirty,
         readOnly: archived, save: async (patch) => {
           const saved = await request('/api/v1/admin/courses/' + encodeURIComponent(id) + '/draft', {
             method: 'PUT', body: JSON.stringify({ revision, version: { ...values, ...patch } })
@@ -1195,9 +1196,18 @@
       }
       message(actionStatus, '');
     }
-    editorTabs.forEach(tab => tab.addEventListener('click', event => {
+    editorTabs.forEach(tab => tab.addEventListener('click', async event => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
+      if (dirty && tab.dataset.editorTab !== selected) {
+        const leave = await window.UnsavedChanges.confirm({
+          message: 'Switching tabs will discard your unsaved course changes.'
+        });
+        if (!leave) return;
+        window.UnsavedChanges.allowNavigation();
+        location.assign(tab.href);
+        return;
+      }
       showTab(tab.dataset.editorTab);
     }));
     window.addEventListener('popstate', () => {
@@ -1382,7 +1392,12 @@
       window.location.replace(login);
     } catch (error) { message(status, error.message, true); }
   });
-  window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      window.UnsavedChanges?.allowNavigation();
+      location.reload();
+    }
+  });
   ({ courses, course: information, categories })[document.documentElement.dataset.page]()
     .catch((error) => message(status, error.message, true));
 })();

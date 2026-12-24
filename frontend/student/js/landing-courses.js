@@ -35,32 +35,64 @@ window.LandingCourses = (() => {
     featured.dataset.mounted = 'true';
     const grid = document.querySelector('[data-catalogue]');
     const notice = document.querySelector('[data-catalogue-status]');
-    const retry = document.querySelector('[data-retry]');
+    const retries = [...document.querySelectorAll('[data-retry], [data-catalogue-retry]')];
     async function load() {
-      if (retry.disabled) return;
-      retry.disabled = true;
-      retry.hidden = true;
+      if (retries.some(button => button.disabled)) return;
+      retries.forEach(button => { button.disabled = true; button.hidden = true; });
       status.textContent = notice.textContent = 'Loading courses…';
       try {
-        const path = 'courses';
-        const rows = await api.publicCourses(path);
+        const config = await api.request('platform/landing-courses').catch(() => ({ featured: [], explore: [] }));
+        const featuredIds = Array.isArray(config.featured) ? config.featured : [];
+        const exploreIds = Array.isArray(config.explore) ? config.explore : [];
+        const requested = new Set([...featuredIds, ...exploreIds].filter(Boolean));
+        const rows = [];
+        for (let offset = 0; ; offset += 100) {
+          const page = await api.publicCourses('courses?limit=100&offset=' + offset);
+          if (!Array.isArray(page)) throw new Error('Invalid catalogue response');
+          rows.push(...page);
+          for (const row of page) requested.delete(row.id);
+          if (page.length < 100 || !requested.size) break;
+        }
         if (!Array.isArray(rows) || rows.some(row => !row?.id || !row.title || !['paid', 'free'].includes(row.access))) {
-          api.publicRequests.delete(path);
           throw new Error('Invalid catalogue response');
         }
-        const unique = [...new Map(rows.map(row => [row.id, row])).values()].slice(0, 3);
-        featured.replaceChildren(...unique.map(courseCard));
-        grid.replaceChildren(...unique.map(courseCard));
-        status.textContent = notice.textContent = unique.length ? '' : 'No courses are published yet.';
+        const unique = [...new Map(rows.map(row => [row.id, row])).values()];
+        const byId = new Map(unique.map(row => [row.id, row]));
+        const reserved = new Set();
+        function selected(ids) {
+          return Array.from({ length: 3 }, (_, index) => {
+            const id = ids[index];
+            if (!byId.has(id) || reserved.has(id)) return null;
+            reserved.add(id);
+            return byId.get(id);
+          });
+        }
+        const featuredRows = selected(featuredIds);
+        const exploreRows = selected(exploreIds);
+        const ranked = [...unique.filter(row => row.featured), ...unique.filter(row => !row.featured)];
+        function fill(target, candidates) {
+          for (let index = 0; index < target.length; index++) {
+            if (target[index]) continue;
+            const row = candidates.find(candidate => !reserved.has(candidate.id));
+            if (!row) break;
+            reserved.add(row.id);
+            target[index] = row;
+          }
+        }
+        fill(featuredRows, ranked);
+        fill(exploreRows, unique);
+        featured.replaceChildren(...featuredRows.filter(Boolean).map(courseCard));
+        grid.replaceChildren(...exploreRows.filter(Boolean).map(courseCard));
+        status.textContent = featuredRows.some(Boolean) ? '' : 'No courses are published yet.';
+        notice.textContent = exploreRows.some(Boolean) ? '' : unique.length ? 'Browse all courses to see the full catalogue.' : 'No courses are published yet.';
       } catch {
         featured.replaceChildren();
         grid.replaceChildren();
         status.textContent = notice.textContent = 'Courses could not be loaded.';
-        retry.hidden = false;
-      } finally { retry.disabled = false; }
+        retries.forEach(button => { button.hidden = false; });
+      } finally { retries.forEach(button => { button.disabled = false; }); }
     }
-    retry.addEventListener('click', load);
-    document.querySelector('[data-catalogue-retry]')?.addEventListener('click', load);
+    retries.forEach(button => button.addEventListener('click', load));
     load();
   }
   return { mount };

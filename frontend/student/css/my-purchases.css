@@ -6,7 +6,8 @@
 .purchases-stats > div { border: 1px solid var(--line); background: var(--card); border-radius: .9rem; padding: .9rem 1.05rem; }
 .purchases-stats dt { color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-size: .72rem; font-weight: 750; }
 .purchases-stats dd { margin: .25rem 0 0; font-size: clamp(1.35rem, 2.7vw, 1.9rem); font-weight: 750; color: var(--ink); overflow-wrap: anywhere; }
-.purchases-stats .purchases-stat-attention { background: var(--purchase-pending-bg, #fff9e9); border-color: #d49a14; }
+.purchases-stats .purchases-stat-attention { background: var(--card); border-color: var(--line); }
+.purchases-stats .purchases-stat-attention[data-has-attention="true"] { background: var(--brand-soft); border-color: var(--line-strong); }
 .purchases-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .purchases-filters button { border: 1px solid var(--line-strong); background: transparent; color: var(--ink); border-radius: 2rem; padding: .55rem .85rem; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .purchases-filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--card); }

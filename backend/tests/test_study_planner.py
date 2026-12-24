@@ -49,9 +49,54 @@ def test_long_lesson_uses_real_duration_across_weeks():
     lessons = {"loops": lesson(minutes=60)}
     first = planner.compose_week(WEEK, TODAY, [0, 2], 25, lessons, {}, {})
     following = planner.compose_week(WEEK + timedelta(days=7), TODAY, [0, 2], 25, lessons, {}, {}, earlier=first)
-    assert [(p["part"], p["parts"], p["minutes"], p["lessonMinutes"]) for p in first+following] == [
-        (1, 3, 25, 60), (2, 3, 25, 60), (3, 3, 10, 60)]
+    assert [(p["offsetMinutes"], p["minutes"], p["lessonMinutes"]) for p in first+following] == [
+        (0, 25, 60), (25, 25, 60), (50, 10, 60)]
     assert [p["day"] for p in first+following] == ["2026-03-02","2026-03-04","2026-03-09"]
+
+
+@pytest.mark.parametrize("budget,expected", [
+    (5, [("one", 0, 5)]),
+    (10, [("one", 0, 10)]),
+    (15, [("one", 0, 10), ("two", 0, 5)]),
+    (25, [("one", 0, 10), ("two", 0, 5), ("three", 0, 10)]),
+])
+def test_fills_daily_budget_in_curriculum_order(budget, expected):
+    lessons = {key: lesson(minutes=minutes, lesson_id=key)
+               for key, minutes in (("one", 10), ("two", 5), ("three", 25))}
+    sessions = planner.compose_week(WEEK, TODAY, [0], budget, lessons, {}, {})
+    assert [(s["lessonId"], s["offsetMinutes"], s["minutes"]) for s in sessions] == expected
+    assert all(s["day"] == TODAY.isoformat() for s in sessions)
+
+
+def test_partial_lesson_continues_after_packed_day():
+    lessons = {key: lesson(minutes=minutes, lesson_id=key)
+               for key, minutes in (("one", 10), ("two", 5), ("three", 25))}
+    sessions = planner.compose_week(WEEK, TODAY, [0, 2], 25, lessons, {}, {})
+    assert [(s["lessonId"], s["offsetMinutes"], s["minutes"]) for s in sessions] == [
+        ("one", 0, 10), ("two", 0, 5), ("three", 0, 10), ("three", 10, 15)]
+    assert len({s["id"] for s in sessions}) == 4
+
+
+def test_timer_controls_packed_session_completion(api):
+    client, data = api
+    data["weeks"][WEEK] = [{"id": "learn:loops:1", "lessonId": "loops", "kind": "learn",
+                            "day": TODAY.isoformat(), "minutes": 10, "offsetMinutes": 0, "lessonMinutes": 20}]
+    data["done"] = [("loops", TODAY)]
+    path = WEEK_PATH + "/learn:loops:1" + QUERY
+    assert client.get(WEEK_PATH + QUERY).json()["sessions"][0]["status"] == "today"
+    assert client.patch(path, json={"action": "study", "elapsedSeconds": 120}).json()["studyDone"] is False
+    assert client.patch(path, json={"action": "study", "elapsedSeconds": 600}).json()["studyDone"] is True
+    assert client.get(WEEK_PATH + QUERY).json()["sessions"][0]["status"] == "completed"
+
+
+def test_saving_settings_rebuilds_untouched_legacy_weeks_and_preserves_progress(api):
+    client, data = api
+    data["weeks"][WEEK] = [part()]
+    future = WEEK + timedelta(days=7)
+    data["weeks"][future] = [{**part("next", future.isoformat()), "elapsedSeconds": 30}]
+    assert client.put(PREFS, json={"days": [0, 2], "minutes": 15}).status_code == 200
+    assert data["weeks"][WEEK] == []
+    assert data["weeks"][future][0]["elapsedSeconds"] == 30
 
 
 def test_deleted_lesson_refilled_and_renamed_title_refreshed():
@@ -99,8 +144,7 @@ def api(monkeypatch):
             elif "jsonb_agg(jsonb_build_array(lesson_id,stage,reviewed_on))" in sql:
                 self.result = [(
                     [[lesson_id, stage, reviewed.isoformat()] for lesson_id, stage, reviewed in data["history"]],
-                    [[week.isoformat(), items] for week, items in data["weeks"].items()
-                     if week == args[4] or week >= args[5]],
+                    [[week.isoformat(), items] for week, items in data["weeks"].items()],
                 )]
             elif "select lesson_id, stage" in sql:
                 self.result = data["history"]

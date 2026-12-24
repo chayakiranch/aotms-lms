@@ -272,3 +272,13 @@ course-assessment-player [role=status]{padding:10px 0;white-space:pre-line}
   .classroom-workspace .classroom-review-card { gap:10px; }
   .classroom-workspace .classroom-review-avatar { flex-basis:34px; width:34px; height:34px; }
 }
+
+.course-review-bars > button {
+  display:grid; grid-template-columns:2rem minmax(0,1fr) 3.3rem; align-items:center; gap:7px;
+  font:inherit; font-size:.8rem; text-align:left; color:var(--ink); background:transparent;
+  border:1px solid transparent; padding:4px 6px; border-radius:5px; cursor:pointer;
+}
+.course-review-bars > button:hover, .course-review-bars > button[aria-pressed=true] {
+  background:var(--brand-soft); border-color:var(--line);
+}
+.course-review-bars > button:focus-visible { outline:2px solid var(--brand); }

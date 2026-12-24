@@ -180,11 +180,11 @@
         };
         if (more) {
           more.hidden = goals.length <= 4;
-          more.textContent = 'Show all goals';
+          more.textContent = 'Show more';
           more.setAttribute('aria-expanded', 'false');
           more.onclick = () => {
             expanded = !expanded;
-            more.textContent = expanded ? 'Show fewer goals' : 'Show all goals';
+            more.textContent = expanded ? 'Show less' : 'Show more';
             more.setAttribute('aria-expanded', String(expanded));
             renderGoals();
           };

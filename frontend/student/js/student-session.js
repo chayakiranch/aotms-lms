@@ -100,7 +100,10 @@ function showStudentAccount(account) {
   if (!protectedPage) return;
   const loadingScreen = document.querySelector('.student-session-loading');
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) window.location.reload();
+    if (event.persisted) {
+      window.UnsavedChanges?.allowNavigation();
+      window.location.reload();
+    }
   });
 
   async function checkSession() {
@@ -113,7 +116,7 @@ function showStudentAccount(account) {
       if (!data.session) return leave();
       let user;
       {
-        const includeProfile = /\/(my-courses|my-purchases|my-results|certificates|settings|study-planner|dashboard)\.html$/.test(location.pathname);
+        const includeProfile = /\/(my-courses|my-purchases|certificates|settings|study-planner|dashboard)\.html$/.test(location.pathname);
         if (window.classroomVerifiedSession) {
           const verified = await window.classroomVerifiedSession;
           if (!verified.user) {

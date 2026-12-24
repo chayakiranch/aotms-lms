@@ -82,12 +82,13 @@
     return q.toString();
   }
 
-  function setSectionBusy(sectionId, busy) {
+  function setSectionBusy(sectionId, busy, quiet = false) {
     const section = $(sectionId);
     if (!section) return;
     if (busy) {
       section.setAttribute('aria-busy', 'true');
-      section.dataset.loading = 'true';
+      if (!quiet) section.dataset.loading = 'true';
+      else delete section.dataset.loading;
     } else {
       section.removeAttribute('aria-busy');
       delete section.dataset.loading;
@@ -208,7 +209,7 @@
       }));
     }
 
-    charts.renderRevenueChart($('revenueChart'), revenue.series, shell.formatMoney);
+    charts.renderRevenueChart($('revenueChart'), revenue.series, shell.formatMoney, revenue.granularity === 'day');
   }
 
   const courseListSize = 5;
@@ -474,10 +475,10 @@
     }
   }
 
-  async function loadLearnersSection(forceRefresh = false) {
+  async function loadLearnersSection(forceRefresh = false, quiet = false) {
     const { gen, signal } = beginRequest('learners');
     $('learnersError').hidden = true;
-    setSectionBusy('sectionLearning', true);
+    setSectionBusy('sectionLearning', true, quiet);
     try {
       const data = await shell.api('admin/dashboard/learner-analytics?' + periodQuery({ group_by: state.growthGroup }, forceRefresh), { useCache: true, forceRefresh, signal });
       if (gen !== generations.learners) return;
@@ -490,10 +491,10 @@
     }
   }
 
-  async function loadRevenueSection(forceRefresh = false) {
+  async function loadRevenueSection(forceRefresh = false, quiet = false) {
     const { gen, signal } = beginRequest('revenue');
     $('revenueError').hidden = true;
-    setSectionBusy('sectionRevenue', true);
+    setSectionBusy('sectionRevenue', true, quiet);
     try {
       const data = await shell.api(
         'admin/dashboard/revenue-analytics?' + periodQuery({ group_by: state.revenueGroup }, forceRefresh),
@@ -542,7 +543,7 @@
     $('activityError').hidden = true;
     setSectionBusy('sectionActivity', true);
     try {
-      const q = new URLSearchParams({ kind: state.activityKind });
+      const q = new URLSearchParams({ kind: state.activityKind, limit: '10' });
       if (forceRefresh) q.set('refresh', 'true');
       const data = await shell.api('admin/dashboard/recent-activities?' + q.toString(), { useCache: true, forceRefresh, signal });
       if (gen !== generations.activity) return;
@@ -642,14 +643,14 @@
       btn.addEventListener('click',()=>{
         state.growthGroup=btn.dataset.growthGroup;
         document.querySelectorAll('[data-growth-group]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-        loadLearnersSection(false);
+        loadLearnersSection(false, true);
       });
     });
     document.querySelectorAll('[data-rev-group]').forEach(btn=>{
       btn.addEventListener('click',()=>{
         state.revenueGroup=btn.dataset.revGroup;
         document.querySelectorAll('[data-rev-group]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-        loadRevenueSection(false);
+        loadRevenueSection(false, true);
       });
     });
 

@@ -281,9 +281,19 @@ course-assessment-player fieldset input { width: auto; }
   padding:16px;
   border:1px solid var(--line);
   border-radius:12px;
-  background:var(--surface, Canvas);
-  color:var(--text, CanvasText);
+  background:var(--card, Canvas);
+  color:var(--ink, CanvasText);
   box-shadow:0 8px 24px rgb(0 0 0 / .15);
 }
 .classroom-progress-panel progress { display:block; width:100%; height:8px; margin-block:10px; accent-color:var(--brand-fill); }
 .classroom-progress-panel p { color:var(--muted); font-size:.875rem; margin-block:10px; }
+
+.classroom-progress-panel progress {
+  appearance:none; border:0; border-radius:999px; overflow:hidden; background:var(--line);
+}
+.classroom-progress-panel progress::-webkit-progress-bar { background:var(--line); border-radius:999px; }
+.classroom-progress-panel progress::-webkit-progress-value { background:var(--brand-fill); border-radius:999px; }
+.classroom-progress-panel progress::-moz-progress-bar { background:var(--brand-fill); border-radius:999px; }
+.classroom-progress-panel > .l-btn {
+  background:var(--brand-soft, var(--card)); color:var(--brand, var(--ink)); border-color:var(--line);
+}

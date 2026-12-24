@@ -34,6 +34,7 @@
     '<div class="sk-stage">' + bar('100%', 260, 'sk-video') + bar('55%', 24) +
     bar('36%', 36, 'sk-input') + tabs() + panel(lines()) + '</div></div>';
   const planner = () => panel(bar('25%', 14) + bar('45%', 24) + bar('70%')) +
+    panel(bar('20%', 14) + bar('48%', 24) + bar('35%', 18)) +
     '<div class="sk-planner">' + panel(bar('38%', 22) + bar('62%') +
       repeat(4, () => '<div class="sk-feed-row">' + bar('28px', 28, 'sk-avatar') +
         '<div class="sk-copy">' + bar('76%', 15) + bar('48%') + '</div></div>')) +

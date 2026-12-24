@@ -181,16 +181,23 @@ async function loadCertificates() {
     }
     const form = search.form;
     const action = form.querySelector('[type="submit"]');
-    let filtersApplied = false;
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'btn btn-outline btn-sm';
+    clear.textContent = 'Clear filters';
+    clear.hidden = true;
+    action.after(clear);
     action.disabled = false;
     form.addEventListener('submit', event => {
       event.preventDefault();
-      if (filtersApplied) form.reset();
-      filtersApplied = Boolean(search.value.trim() || typeFilter.value);
-      action.textContent = filtersApplied ? 'Clear filters' : 'Apply filters';
-      action.classList.toggle('btn-primary', !filtersApplied);
-      action.classList.toggle('btn-outline', filtersApplied);
+      clear.hidden = !(search.value.trim() || typeFilter.value);
       filter();
+    });
+    clear.addEventListener('click', () => {
+      form.reset();
+      clear.hidden = true;
+      filter();
+      search.focus();
     });
     filter();
     const linkedCard = cards.find(({ record }) => '#' + record.id === location.hash);

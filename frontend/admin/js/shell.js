@@ -257,8 +257,10 @@
 
   async function signOutAdmin(button) {
     if (button.dataset.signingOut === 'true') return;
+    button.nextElementSibling?.matches('.signout-feedback') && button.nextElementSibling.remove();
     button.dataset.signingOut = 'true';
     button.disabled = true; button.setAttribute('aria-busy', 'true');
+    button.setAttribute('aria-disabled', 'true');
     clearClientCache();
     try {
       const response = await fetch('/api/v1/admin/session', { method: 'DELETE' });
@@ -269,6 +271,10 @@
     } catch {
       button.dataset.signingOut = 'false';
       button.disabled = false; button.removeAttribute('aria-busy');
+      button.removeAttribute('aria-disabled');
+      const feedback = el('span', 'Sign-out could not be completed. Please try again.', 'signout-feedback');
+      feedback.setAttribute('role', 'alert');
+      button.after(feedback);
     }
   }
 
@@ -588,6 +594,12 @@
 
   ensureBreadcrumbs();
   enhanceTopbar();
+  // FIX: UI-002 — sidebar and account menu share the administrator sign-out flow.
+  const sidebarSignOut = document.querySelector('#adminSidebarSignout');
+  sidebarSignOut?.addEventListener('click', event => {
+    event.preventDefault();
+    signOutAdmin(sidebarSignOut);
+  });
 
   try {
     const cachedProf = JSON.parse(sessionStorage.getItem('aotmsAdminProfileCache') || 'null');

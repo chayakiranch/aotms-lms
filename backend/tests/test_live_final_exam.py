@@ -166,8 +166,6 @@ def check_browser_refresh(client, course, exam, student):
         assert page.evaluate("document.fullscreenElement?.tagName") == "COURSE-ASSESSMENT-PLAYER"
         page.get_by_role("button", name="Submit answers").click()
         expect(page.get_by_text("Failed · 0%", exact=True)).to_be_visible()
-        page.goto(page_root + "my-results.html")
-        expect(page.get_by_text("Exam · Failed · 0%", exact=False)).to_be_visible()
-        expect(page.get_by_text("2 attempts remaining after this attempt")).to_be_visible()
+        expect(page.get_by_text("My Results", exact=True)).to_have_count(0)
         browser.close()
         return status["attempt"]

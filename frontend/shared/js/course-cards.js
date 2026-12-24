@@ -35,7 +35,7 @@ function decorateCourseCard(card, imageSource) {
   const score = Number(card.dataset.rating);
   const count = Number(card.dataset.reviewCount);
   const reviews = count > 0 ? ` · ${count} ${count === 1 ? 'review' : 'reviews'}` : '';
-  const label = score > 0 && score <= 5 ? `${score.toFixed(1)} out of 5${reviews}` : 'Not yet rated';
+  const label = score > 0 && score <= 5 ? `${score.toFixed(1)}${reviews}` : 'Not yet rated';
   rating.append(star, document.createTextNode(label));
   metadata.append(rating);
 }

@@ -10,7 +10,7 @@
     coupons:'#content', plans:'#content'
   } : {
     certificates:'#certificateGrid', 'my-courses':'.learning-list',
-    'my-results':'#resultList', 'study-planner':'#planContent',
+    'study-planner':'#planContent',
     dashboard:'[data-dashboard-courses]'
   };
   function reveal(skeleton) {

@@ -313,6 +313,30 @@ def register_student_dashboard(app, current_user, course_cursor):
         with course_cursor() as cursor:
             return dashboard_activity(cursor, user, period, today)
 
+    @router.get("/me/dashboard/streak")
+    def streak(response: Response, tz: str = Query("UTC", max_length=100), user=Depends(current_user)):
+        response.headers["Cache-Control"] = "no-store"
+        with course_cursor() as cursor:
+            cursor.execute("select (now() at time zone name)::date from pg_timezone_names where name=%s", (tz,))
+            row = cursor.fetchone()
+            if not row:
+                raise HTTPException(422, "Invalid time zone.")
+            today = row[0]
+            cursor.execute(
+                """select distinct (happened_at at time zone %s)::date
+                   from lms.learner_events where user_id=%s::uuid and
+                   ((category='Learning' and action in ('Viewed lesson','Lesson completed',
+                     'Note saved','Study review completed')) or category='Assessments')""",
+                (tz, user["id"]),
+            )
+            days = {row[0] for row in cursor.fetchall()}
+        day = today if today in days else today - timedelta(days=1)
+        count = 0
+        while day in days:
+            count += 1
+            day -= timedelta(days=1)
+        return {"days": count, "activeToday": today in days}
+
     @router.get("/me/dashboard/goals")
     def goals(
         response: Response,
@@ -365,7 +389,8 @@ def register_student_dashboard(app, current_user, course_cursor):
                 where e.user_id=%s::uuid
                 union all
                 select 'assessment:' || course_id || ':' || lesson_title || ':' || finished_at::text,
-                    'Assessment ' || lower(state), lesson_title, finished_at, 'my-results.html'
+                    'Assessment ' || lower(state), lesson_title, finished_at,
+                    'learning.html?course=' || course_id
                 from lms.assessment_attempts where user_id=%s::uuid
                     and state in ('Passed','Failed') and finished_at is not null
                 union all

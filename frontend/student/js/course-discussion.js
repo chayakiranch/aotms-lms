@@ -54,22 +54,31 @@
     'learning.html?' + new URLSearchParams({course, tab: 'questions'});
   const path = questionsPath + '/' + question;
 
-  function addReply(text, admin, date, id) {
+  function avatar(name) {
+    const el = document.createElement('span');
+    el.className = 'question-avatar'; el.setAttribute('aria-hidden', 'true');
+    el.textContent = (name || 'Learner').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
+    return el;
+  }
+  function addReply(text, admin, date, id, author) {
     const row = document.createElement('li');
-    row.className = 'lesson-community-entry';
-    const heading = document.createElement('h2');
-    heading.textContent = admin ? 'Administrator' : 'Student reply';
-    row.append(heading);
+    row.className = 'lesson-community-entry thread-reply';
+    const content = document.createElement('div'); content.className = 'thread-post-content';
+    const heading = document.createElement('strong');
+    heading.textContent = author || (admin ? 'Administrator' : 'Learner');
+    content.append(heading);
+    if (admin) heading.append(' · Administrator');
     if (date) {
       const time = document.createElement('time');
       time.dateTime = date;
       time.textContent = new Date(date).toLocaleDateString();
-      row.append(time);
+      const meta = document.createElement('div'); meta.className = 'thread-post-meta'; meta.append(time); content.append(meta);
     }
     const message = document.createElement('p');
     message.textContent = text;
-    row.append(message);
-    if(id&&!adminView)row.append(communityReportButton(course,"answer",id));
+    content.append(message);
+    if(id&&!adminView)content.append(communityReportButton(course,"answer",id));
+    row.append(avatar(heading.textContent), content);
     list.append(row);
   }
 
@@ -81,7 +90,26 @@
       const data = await courseApi.request(path + '?offset=' + page, { signedIn: true });
       document.querySelector('#threadHeading').textContent = data.title || 'Question discussion';
       document.querySelectorAll(".thread-video-time").forEach(node => node.remove());
-      body.textContent = data.question;
+      body.replaceChildren();
+      body.className = 'thread-post';
+      const content = document.createElement('span'); content.className = 'thread-post-content';
+      const meta = document.createElement('span'); meta.className = 'thread-post-meta';
+      const lesson = document.createElement('span');
+      lesson.textContent = data.lessonId ? ' · ' + data.lessonId.replace(/-/g, ' ') : '';
+      meta.textContent = (data.author || 'Learner') + ' · ' + new Date(data.createdAt).toLocaleDateString();
+      meta.append(lesson);
+      const message = document.createElement('span'); message.className = 'thread-question-text'; message.textContent = data.question;
+      content.append(meta, message);
+      const vote = document.createElement('button'); vote.type = 'button'; vote.className = 'question-icon-action';
+      const setVote = value => { vote.textContent = String(value.votes) + ' ⊙'; vote.setAttribute('aria-pressed', String(value.voted)); };
+      vote.setAttribute('aria-label', 'Helpful votes'); vote.title = 'Mark as helpful'; setVote(data);
+      vote.onclick = async () => {
+        vote.disabled = true;
+        try { setVote(await courseApi.request(path + '/vote', {signedIn:true, method:'PUT', body:{helpful:vote.getAttribute('aria-pressed') !== 'true'}})); }
+        catch (error) { status.textContent = error.message || 'Could not update your vote.'; }
+        finally { vote.disabled = false; }
+      };
+      body.append(avatar(data.author), content, vote);
       if (data.videoSeconds != null) {
         const stamp = document.createElement('small');
         stamp.className = 'thread-video-time';
@@ -93,7 +121,7 @@
         list.replaceChildren();
         if (data.previousAnswer) addReply(data.previousAnswer, true);
       }
-      for (const reply of data.replies) addReply(reply.body, reply.fromAdmin, reply.createdAt, reply.id);
+      for (const reply of data.replies) addReply(reply.body, reply.fromAdmin, reply.createdAt, reply.id, reply.author);
       offset = page + data.replies.length;
       more.hidden = !data.hasMore;
       form.hidden = !data.canReply;

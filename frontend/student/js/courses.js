@@ -168,13 +168,15 @@ function renderFacets(){
     for(const [value,label] of (expanded.has(key)?items:items.slice(0,4))){
       const count=candidates.filter(card=>tests[key](card,value)).length;
       const row=document.createElement('label');row.className='facet-option';
-      const input=document.createElement('input');input.type=state[key] instanceof Set?'checkbox':'radio';input.name='facet-'+key;
+      const input=document.createElement('input');input.type=state[key] instanceof Set?'checkbox':'radio';input.name='facet-'+key;input.value=value;
       input.checked=chosen(key).includes(value);input.disabled=!count&&!input.checked;
       input.addEventListener('click',event=>{
         event.preventDefault();
         if(state[key] instanceof Set){if(state[key].has(value))state[key].delete(value);else state[key].add(value);}
         else state[key]=state[key]===value?'':value;
         page=1;updateCatalogue();
+        const next=[...box.querySelectorAll('input')].find(option=>option.value===value&&!option.disabled);
+        (next || box.closest('details')?.querySelector('summary'))?.focus();
       });
       const text=document.createElement('span');text.textContent=label;
       const total=document.createElement('small');total.textContent='('+count+')';
@@ -182,7 +184,7 @@ function renderFacets(){
     }
     if(items.length>4){
       const more=document.createElement('button');more.type='button';more.className='facet-more';more.textContent=expanded.has(key)?'Show less':'Show more';
-      more.addEventListener('click',()=>{if(expanded.has(key))expanded.delete(key);else expanded.add(key);renderFacets();});box.append(more);
+      more.addEventListener('click',()=>{if(expanded.has(key))expanded.delete(key);else expanded.add(key);renderFacets();box.querySelector('.facet-more')?.focus();});box.append(more);
     }
   }
 }
@@ -217,6 +219,7 @@ filterToggle.addEventListener('click',()=>{
 });
 document.querySelector('#catalogueClearDrawer').addEventListener('click',()=>{
   for(const key of Object.keys(state)){if(state[key] instanceof Set)state[key].clear();else state[key]='';}
+  filters.elements.search.value='';sort.value='';
   page=1;updateCatalogue();
 });
 sort.addEventListener('change',()=>{page=1;updateCatalogue(true);});

@@ -180,3 +180,44 @@ def test_audit_routes_require_admin():
     assert client.get("/api/v1/admin/audit").status_code == 403
     assert client.get("/api/v1/admin/audit/filters").status_code == 403
     assert client.post("/api/v1/admin/security-events", json={"eventType": "password_changed"}).status_code == 403
+
+
+def test_role_scopes_exclude_other_actors():
+    admin = {"id": "00000000-0000-0000-0000-000000000001", "email": "admin@example.com"}
+    assert audit_log._actor_role_scope(None, admin) == ("", ())
+    admin_sql, admin_args = audit_log._actor_role_scope("admin", admin)
+    learner_sql, learner_args = audit_log._actor_role_scope("student", admin)
+    assert "e.actor_role = %s" in admin_sql and "e.actor_id::text = %s" in admin_sql
+    assert admin_args == ("admin", admin["id"], admin["email"])
+    assert "not coalesce" in learner_sql
+    assert learner_args == ("student", admin["id"], admin["email"])
+
+
+def test_role_scope_is_applied_to_report_and_filter_options():
+    queries = []
+
+    class Cursor:
+        def execute(self, query, args=()):
+            queries.append((" ".join(query.split()), args))
+
+        def fetchone(self):
+            return (0,)
+
+        def fetchall(self):
+            return []
+
+    @contextmanager
+    def cursor():
+        yield Cursor()
+
+    app = FastAPI()
+    audit_log.register_audit_routes(app, lambda: {"id": "admin-id", "email": "admin@example.com"}, cursor)
+    client = TestClient(app)
+    for role in ("student", "admin"):
+        queries.clear()
+        assert client.get("/api/v1/admin/audit", params={"actorRole": role}).status_code == 200
+        assert client.get("/api/v1/admin/audit/filters", params={"actorRole": role}).status_code == 200
+        scoped = [(sql, args) for sql, args in queries if "e.actor_role = %s" in sql]
+        assert len(scoped) == 5
+        assert all(args[0] == role for _, args in scoped)
+    assert client.get("/api/v1/admin/audit?actorRole=system").status_code == 422

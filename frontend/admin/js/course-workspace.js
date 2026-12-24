@@ -96,13 +96,17 @@
     const working = structuredClone(draft);
     working.curriculum = Array.isArray(working.curriculum) ? working.curriculum : [];
     let changed = false;
+    let cleanWorking;
     const feedback = el('p', '', 'workspace-feedback');
     feedback.setAttribute('role', 'status');
     const actions = el('div', '', 'workspace-actions workspace-save');
     const changedLabel = el('span', 'All changes saved', 'workspace-change-label');
-    const discard = button('Discard', () => {
-      if (window.confirm('Discard unsaved changes to this tab?')) {
+    const discard = button('Discard', async () => {
+      if (changed && await window.UnsavedChanges.confirm({
+        title: 'Discard changes?', message: 'Your unsaved changes to this tab will be lost.', confirmLabel: 'Discard changes'
+      })) {
         changed = false;
+        window.UnsavedChanges.allowNavigation();
         location.reload();
       }
     });
@@ -132,6 +136,7 @@
             : tab === 'questions' ? { curriculum: working.curriculum, questionBank: working.questionBank }
             : {};
         await save(patch);
+        cleanWorking = JSON.stringify(working);
         changed = false;
         saveButton.disabled = true;
         discard.disabled = true;
@@ -146,11 +151,11 @@
     }, 'primary');
     function dirty() {
       if (readOnly) return;
-      changed = true;
-      markDirty();
-      changedLabel.textContent = 'Unsaved changes';
-      discard.disabled = false;
-      saveButton.disabled = false;
+      changed = cleanWorking !== undefined && JSON.stringify(working) !== cleanWorking;
+      markDirty(changed);
+      changedLabel.textContent = changed ? 'Unsaved changes' : 'All changes saved';
+      discard.disabled = !changed;
+      saveButton.disabled = !changed;
     }
     discard.disabled = saveButton.disabled = true;
     actions.append(changedLabel, discard, saveButton);
@@ -346,7 +351,7 @@
           working.compareAtPrice = Number.isFinite(compareVal) && compareVal > 0 ? compareVal : null;
         }
         renderPreview();
-        dirty();
+        if (cleanWorking !== undefined) dirty();
       }
 
       accessSel.input.addEventListener('change', syncWorking);
@@ -389,7 +394,7 @@
       tbody.append(row);
       table.append(thead, tbody);
       tableWrap.append(table);
-      renderPreview();
+      syncWorking();
       const checkoutNote = el('p', 'Paid courses integrate with INR checkout, platform tax settings, and active discount coupons.', 'section-help');
       panel.append(tableWrap, checkoutNote);
     }
@@ -1261,6 +1266,8 @@
       feedback.textContent = error.message;
       feedback.dataset.state = 'error';
       panel.append(feedback);
+    } finally {
+      cleanWorking = JSON.stringify(working);
     }
   }
   window.CourseWorkspace = { mount };

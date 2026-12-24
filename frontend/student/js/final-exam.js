@@ -60,9 +60,6 @@ function mountFinalExam(host, rules, request) {
           ? `Score: ${attempt.correct} of ${attempt.total} (${attempt.percent ?? 0}%) · Pass mark: ${rules.pass}%`
           : `Status: ${attempt.state}`;
         summary.append(courseNode('p', scoreText));
-        const resultsLink = courseNode('a', 'View My Results', 'l-link');
-        resultsLink.href = 'my-results.html';
-        summary.append(resultsLink);
         area.append(summary);
       }
       if (remaining === undefined) return;

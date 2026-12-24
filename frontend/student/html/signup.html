@@ -17,9 +17,9 @@
   <script src="../js/password-visibility.js?v=1" defer></script>
   <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
   <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
-  <script src="../js/signup.js?v=inline-actions-2" defer></script>
+  <script src="../js/signup.js?v=registration-ready-2" defer></script>
 <!-- [CHANGED] Load the updated Study Plan labels. -->
-  <script src="../../shared/js/portal-navigation.js?v=sidebar-default-3"></script>
+  <script src="../../shared/js/portal-navigation.js?v=sidebar-accounts-3"></script>
   <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
 </head>
 <body>
@@ -46,10 +46,11 @@
         <p>You are signing up as a student. Administrator accounts are provisioned separately.</p>
         <form id="registerForm" method="post">
           <div class="form-field"><label for="regEmail">Email address <span class="req">*</span></label><input id="regEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-          <div class="form-field"><label for="regPassword">Password <span class="req">*</span></label><div class="password-input-wrap"><input id="regPassword" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"><button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div><small>Use at least 8 characters. A mix of letters, numbers and symbols is recommended.</small></div>
+          <div class="form-field"><label for="regPassword">Password <span class="req">*</span></label><div class="password-input-wrap"><input id="regPassword" name="password" type="password" autocomplete="new-password" required minlength="12" placeholder="At least 12 characters"><button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div><small>Use at least 12 characters and at most 72 bytes.</small></div>
           <div class="form-note">Only student accounts can be created here. Never share your password — administrators will never ask for it.</div>
           <div class="form-error preview-status" role="status" id="registerError"></div>
           <button class="btn btn-primary btn-block btn-lg" type="submit" disabled>Create student account <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path d="m14 6 6 6-6 6"/></svg></button>
+          <button class="btn-link" type="button" id="registrationRetry" hidden>Retry registration check</button>
         </form>
         <section class="auth-providers" aria-label="Social sign-in">
           <p>or you can sign in with</p>

@@ -60,6 +60,16 @@ def test_math_helpers():
     assert admin_dashboard.rate_percent(3, 4) == 75.0
 
 
+def test_daily_chart_uses_seven_days_ending_at_selected_end():
+    selected = admin_dashboard.resolve_period("custom", date(2026, 11, 25), date(2026, 12, 24))
+    chart = admin_dashboard._daily_chart_period(selected)
+    assert chart.start_date == date(2026, 12, 18)
+    assert chart.end_date == selected.end_date
+    assert chart.span_days == 7
+    assert chart.prev_start_date == date(2026, 12, 11)
+    assert selected.span_days == 30
+
+
 def test_admin_dashboard_authorization_enforcement(monkeypatch):
     admin_id = str(uuid4())
     student_id = str(uuid4())

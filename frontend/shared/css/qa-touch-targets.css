@@ -1,0 +1,23 @@
+/* FIX: QA-005 — enlarge interactive targets on phones and tablets. */
+@media (max-width: 1024px) {
+  :is(button, .btn, select, summary, [role="button"], .student-nav-link,
+      .public-nav a, .checkout-link, .password-toggle, .theme-toggle,
+      .icon-btn, .student-signout, .streak-plan-link, a[href]) {
+    min-inline-size: 44px !important;
+    min-block-size: 44px !important;
+  }
+  /* Preserve component-specific flex/grid styles while sizing plain links. */
+  :where(a[href]) { display: inline-flex; align-items: center; }
+  /* Keep the landing actions above 44px during the entrance animation. */
+  .landing .actions a.action { min-block-size: 48px !important; }
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), textarea) {
+    min-block-size: 44px;
+  }
+  /* Checkbox and radio labels provide the full clickable area. */
+  label:has(input:is([type="checkbox"], [type="radio"])) {
+    display: flex;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    align-items: center;
+  }
+}

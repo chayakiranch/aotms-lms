@@ -22,7 +22,11 @@ function renderClassroomOverview(host, version, modules, progress, metadata = {}
   host.className = 'classroom-overview';
   const lessons = modules.flatMap(module => module.lessons);
   const header = courseNode('header', '', 'classroom-overview-heading');
-  header.append(courseNode('h2', version.intro || version.title || 'Course overview'));
+  // FIX: CLASSROOM-OVERVIEW — give the course title and summary distinct hierarchy.
+  header.append(courseNode('h2', version.title || 'Course overview'));
+  if (version.intro && version.intro.trim() !== version.title?.trim()) {
+    header.append(courseNode('p', version.intro, 'classroom-overview-summary'));
+  }
   host.append(header);
   const metrics = courseNode('div', '', 'classroom-overview-metrics');
   host.append(metrics);
@@ -707,6 +711,12 @@ function mountCourseLearning(root, id, version, options = {}) {
     syncTabs();
     // [CHANGED] Show lesson activities directly, above the supplementary tabs.
     const lessonBody = courseNode('article', '', 'l-pane v2-sample v2-lesson-reading');
+    if (!admin && ['article', 'quiz', 'exam'].includes(lesson.type) &&
+        !courseLessonContentOrder(lesson).some(type => ['video', 'pdf', 'code'].includes(type))) {
+      lessonBody.classList.add('classroom-lesson-frame');
+      lessonBody.tabIndex = 0;
+      lessonBody.setAttribute('aria-label', (lesson.title || 'Lesson') + ' content');
+    }
     for (const type of courseLessonContentOrder(lesson)) {
       if (type === 'article') {
         if (admin) {
@@ -716,8 +726,6 @@ function mountCourseLearning(root, id, version, options = {}) {
           const reading = courseNode('section', '', 'classroom-reading');
           const text = String(lesson.text || '');
           const blocks = lesson.blocks || [];
-          const words = [text, ...blocks.map(block => block.text || '')].join(' ').trim().split(/\s+/).filter(Boolean).length;
-          if (words && lesson.type === 'article') reading.append(courseNode('p', 'About ' + Math.max(1, Math.ceil(words / 220)) + ' min read', 'classroom-reading-meta'));
           for (const [index, part] of text.split(/```/).entries()) {
             if (index % 2) {
               const code = part.replace(/^[a-zA-Z0-9_+-]+\r?\n/, '').trim();
@@ -807,6 +815,7 @@ function mountCourseLearning(root, id, version, options = {}) {
       refreshVideo();
     }
     else media.hidden = true;
+    options.onLesson?.(lesson, center);
     if (!admin) center.insertBefore(action, tabs);
     if (admin && !hidden) options.lessonTools?.(center, lesson, modules.find((m)=>m.lessons.includes(lesson)), api, settings);
     if (entries.length && completed === entries.length) {

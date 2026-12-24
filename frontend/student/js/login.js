@@ -65,6 +65,12 @@ form.addEventListener('submit', async (event) => {
       headers: { Authorization: `Bearer ${session.access_token}` },
       signal: AbortSignal.timeout(8000)
     });
+    // FIX: QA-006 — distinguish a rejected session from a service outage.
+    if (response.status === 401) {
+      showLoginStatus('Your sign-in could not be verified. Please try again.', true);
+      loginButton.disabled = false; loginButton.removeAttribute('aria-busy');
+      return;
+    }
     if (!response.ok) throw new Error('Portal selection unavailable');
     const { portal } = await response.json();
     form.elements.password.value = '';

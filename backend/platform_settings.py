@@ -72,6 +72,7 @@ SETTINGS_DEFAULTS = {
         "timezone": "Asia/Kolkata",
         "defaultRange": "30d",
     },
+    "landingCourses": {"featured": [], "explore": []},
 }
 
 _DATA_IMAGE_RE = re.compile(r"^data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=\s]+)$", re.IGNORECASE)
@@ -87,6 +88,20 @@ def _deep_merge(defaults: dict, stored: dict | None) -> dict:
         else:
             merged[key] = val
     return merged
+
+
+class LandingCoursesSettings(BaseModel):
+    featured: list[str | None] = Field(default_factory=list, max_length=3)
+    explore: list[str | None] = Field(default_factory=list, max_length=3)
+
+    @model_validator(mode="after")
+    def validate_courses(self):
+        ids = [cid for cid in self.featured + self.explore if cid is not None]
+        if any(not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", cid) or len(cid) > 80 for cid in ids):
+            raise ValueError("Invalid course ID.")
+        if len(ids) != len(set(ids)):
+            raise ValueError("Choose each course only once across both sections.")
+        return self
 
 
 class GeneralSettings(BaseModel):
@@ -431,6 +446,29 @@ def register_platform_settings(app, require_admin, course_cursor, clear_dashboar
         response.headers["Cache-Control"] = "no-cache"
         with course_cursor() as cursor:
             return general_settings(cursor)
+
+    @router.get("/platform/landing-courses")
+    def public_landing_courses(response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        with course_cursor() as cursor:
+            return read_platform_settings(cursor)["landingCourses"]
+
+    @router.put("/admin/settings/landing-courses")
+    def save_landing_courses(body: LandingCoursesSettings, response: Response, admin=Depends(require_admin)):
+        response.headers["Cache-Control"] = "no-store"
+        ids = [cid for cid in body.featured + body.explore if cid is not None]
+        with course_cursor() as cursor:
+            if ids:
+                placeholders = ",".join(["%s"] * len(ids))
+                cursor.execute(
+                    "select id from lms.courses where published is not null and archived_at is null and id in (" + placeholders + ")",
+                    tuple(ids),
+                )
+                if {row[0] for row in cursor.fetchall()} != set(ids):
+                    raise HTTPException(422, "Only published, unarchived courses can be selected.")
+            saved = _save_section(cursor, admin, "landingCourses", body.model_dump(),
+                                  "Updated landing page courses", clear_dashboard_cache_fn)
+            return saved["landingCourses"]
 
     @router.get("/platform/branding")
     def public_branding(response: Response):

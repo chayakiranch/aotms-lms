@@ -307,15 +307,21 @@ def register_course_community(app, current_user, require_admin, is_admin, invali
         response.headers["Cache-Control"] = "no-store"
         with course_cursor() as cursor:
             question, answer, created, category, _ = require_question(cursor, course_id, question_id, user)
-            cursor.execute("select title,video_seconds,support_topic from lms.course_questions where course_id=%s and id=%s",
-                           (course_id, question_id))
-            title, video_seconds, support_topic = cursor.fetchone()
-            cursor.execute("""select r.body,r.from_admin,r.created_at,r.id from lms.course_question_replies r
+            cursor.execute("""select title,video_seconds,support_topic,lesson_id,
+                coalesce((select nullif(p.name,'') from lms.account_profiles p where p.user_id=q.user_id),'Learner'),
+                (select count(*) from lms.course_question_votes v where v.question_id=q.id),
+                exists(select 1 from lms.course_question_votes v where v.question_id=q.id and v.user_id=%s::uuid)
+                from lms.course_questions q where course_id=%s and id=%s""",
+                           (user["id"], course_id, question_id))
+            title, video_seconds, support_topic, lesson_id, author, votes, voted = cursor.fetchone()
+            cursor.execute("""select r.body,r.from_admin,r.created_at,r.id,
+                coalesce((select nullif(p.name,'') from lms.account_profiles p where p.user_id=r.user_id),'Learner')
+                from lms.course_question_replies r
                 join lms.course_questions q on q.id=r.question_id where r.question_id=%s
                 and not exists(select 1 from lms.community_hidden h where h.course_id=q.course_id
                 and h.kind='answer' and h.target=r.id::text) order by r.id asc limit 51 offset %s""", (question_id, offset))
-            replies = records(cursor, ("body", "fromAdmin", "createdAt", "id"))
-        return {"question": question, "title": title, "category": category, "supportTopic": support_topic, "canReply": category == "content" or is_admin(user), "videoSeconds": video_seconds, "createdAt": created, "previousAnswer": answer,
+            replies = records(cursor, ("body", "fromAdmin", "createdAt", "id", "author"))
+        return {"question": question, "title": title, "author": author, "lessonId": lesson_id, "votes": votes, "voted": voted, "category": category, "supportTopic": support_topic, "canReply": category == "content" or is_admin(user), "videoSeconds": video_seconds, "createdAt": created, "previousAnswer": answer,
                 "replies": replies[:50], "hasMore": len(replies) > 50}
 
     @router.post("/courses/{course_id}/community/questions/{question_id}/replies", status_code=201)

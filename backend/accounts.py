@@ -376,18 +376,15 @@ def register_accounts(app, current_user, require_admin, course_cursor):
         except Exception:
             return None
 
-    @router.get("/admin/settings/security/sessions")
-    def admin_sessions(request: Request, response: Response, admin=Depends(require_admin)):
-        response.headers["Cache-Control"] = "no-store"
-        current_sid = _current_session_id(request)
+    def account_sessions(user_id: str, current_sid: str | None):
         with course_cursor() as cursor:
             cursor.execute(
                 """select id::text, created_at, coalesce(updated_at, created_at), coalesce(aal::text, 'aal1'),
                           coalesce(user_agent, ''), coalesce(ip::text, '')
                    from auth.sessions
                    where user_id = %s::uuid and (not_after is null or not_after > now())
-                   order by coalesce(updated_at, created_at) desc limit 20""",
-                (admin["id"],),
+                   order by (id::text = %s) desc nulls last, coalesce(updated_at, created_at) desc limit 20""",
+                (user_id, current_sid),
             )
             sessions = [
                 {
@@ -402,6 +399,16 @@ def register_accounts(app, current_user, require_admin, course_cursor):
                 for sid, created_at, updated_at, aal, ua, ip in cursor.fetchall()
             ]
         return {"sessions": sessions, "currentSessionId": current_sid}
+
+    @router.get("/me/security/sessions")
+    def my_sessions(request: Request, response: Response, user=Depends(current_user)):
+        response.headers["Cache-Control"] = "no-store"
+        return account_sessions(user["id"], _current_session_id(request))
+
+    @router.get("/admin/settings/security/sessions")
+    def admin_sessions(request: Request, response: Response, admin=Depends(require_admin)):
+        response.headers["Cache-Control"] = "no-store"
+        return account_sessions(admin["id"], _current_session_id(request))
 
     @router.post("/admin/settings/security/sign-out-others")
     def admin_sign_out_others(request: Request, response: Response, admin=Depends(require_admin)):

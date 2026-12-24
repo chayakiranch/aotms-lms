@@ -9,7 +9,7 @@
   const taxCancel = document.getElementById('taxRuleCancel');
 
   const SECTIONS = [
-    'general', 'profile', 'security', 'payments', 'tax',
+    'general', 'landing', 'profile', 'security', 'payments', 'tax',
     'seller', 'learning', 'certificates', 'analytics', 'integrations'
   ];
 
@@ -81,12 +81,7 @@
   });
 
   const dirtySet = new Set();
-  window.addEventListener('beforeunload', (event) => {
-    if (dirtySet.size > 0) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
-  });
+  window.UnsavedChanges.register(() => dirtySet.size > 0);
 
   function makeCard(key, title, subtitle) {
     const section = el('section', 'settings-card');
@@ -139,8 +134,28 @@
       if (dirty && feedback.dataset.state === 'success') setStatus(feedback, '');
     };
     for (const inp of inputs) {
-      inp.addEventListener('input', refresh);
-      inp.addEventListener('change', refresh);
+      let editing = false;
+      const isChoice = inp.tagName === 'SELECT' || ['checkbox', 'radio', 'range'].includes(inp.type);
+      const startEditing = event => { if (event.isTrusted) editing = true; };
+      inp.addEventListener('beforeinput', event => {
+        // Browsers can populate fields without a user editing them.
+        if (/^(insertText|insertCompositionText|insertFrom|delete|historyUndo|historyRedo)/.test(event.inputType)) {
+          startEditing(event);
+        }
+      });
+      for (const type of ['paste', 'cut', 'drop']) inp.addEventListener(type, startEditing);
+      inp.addEventListener('keydown', event => {
+        if (isChoice || event.key === 'Backspace' || event.key === 'Delete' ||
+            (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey)) startEditing(event);
+      });
+      if (isChoice) inp.addEventListener('pointerdown', startEditing);
+      inp.addEventListener('blur', () => { editing = false; });
+      const onEdit = event => {
+        if (!event.isTrusted || !editing || inp.matches(':autofill')) return;
+        refresh();
+      };
+      inp.addEventListener('input', onEdit);
+      inp.addEventListener('change', onEdit);
     }
     if (discardBtn && resetFn) {
       discardBtn.addEventListener('click', () => {
@@ -257,6 +272,129 @@
         setStatus(feedback, 'General settings saved.', 'success');
       } catch (err) {
         setStatus(feedback, err.message, 'error');
+        tracker.refresh();
+      }
+    });
+    return section;
+  }
+
+  function renderLanding(data) {
+    const { section, body, feedback, discardBtn, saveBtn } = makeCard(
+      'landing', 'Landing Page',
+      'Choose the courses and their order in the two landing page sections.'
+    );
+    const normalize = value => ['featured', 'explore'].flatMap(key =>
+      Array.from({ length: 3 }, (_, index) => value?.[key]?.[index] || ''));
+    let saved = normalize(data.landingCourses);
+    let values = [...saved];
+    let courses = [];
+    let tracker;
+    const selects = [];
+    const moves = [];
+    body.append(el('p', 'section-help', 'Each course can appear once. Empty positions are filled automatically from published courses.'));
+
+    for (const [group, title] of [['featured', 'Featured courses'], ['explore', 'Explore courses']]) {
+      const groupBox = el('fieldset', 'landing-course-group');
+      groupBox.append(el('legend', '', title));
+      for (let position = 0; position < 3; position++) {
+        const index = selects.length;
+        const row = el('div', 'landing-course-row');
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', title + ', position ' + (position + 1));
+        const field = makeField('Position ' + (position + 1), select);
+        const actions = el('div', 'settings-inline-actions');
+        const buttons = [-1, 1].map(direction => {
+          const button = el('button', 'quiet-action', direction < 0 ? '↑' : '↓');
+          button.type = 'button';
+          button.setAttribute('aria-label', 'Move ' + title + ' position ' + (position + 1) + (direction < 0 ? ' up' : ' down'));
+          button.addEventListener('click', () => {
+            const next = index + direction;
+            [values[index], values[next]] = [values[next], values[index]];
+            paint();
+            tracker?.refresh();
+          });
+          actions.append(button);
+          return button;
+        });
+        select.addEventListener('change', () => {
+          values[index] = select.value;
+          paint();
+          tracker?.refresh();
+        });
+        selects.push(select);
+        moves.push(buttons);
+        row.append(field, actions);
+        groupBox.append(row);
+      }
+      body.append(groupBox);
+    }
+
+    function paint() {
+      selects.forEach((select, index) => {
+        select.replaceChildren(new Option('Automatic selection', ''));
+        for (const course of courses) {
+          const option = new Option(course.title, course.id);
+          option.disabled = values.some((id, other) => other !== index && id === course.id);
+          select.add(option);
+        }
+        if (values[index] && !courses.some(course => course.id === values[index])) {
+          select.add(new Option('Unavailable: ' + values[index], values[index]));
+        }
+        select.value = values[index];
+        moves[index][0].disabled = index % 3 === 0 || !values[index];
+        moves[index][1].disabled = index % 3 === 2 || !values[index];
+      });
+    }
+
+    paint();
+    tracker = bindDirty('landing', [], saveBtn, feedback, () => values, discardBtn, () => {
+      values = [...saved];
+      paint();
+    });
+    async function loadCourses() {
+      selects.forEach(select => { select.disabled = true; });
+      moves.flat().forEach(button => { button.disabled = true; });
+      setStatus(feedback, 'Loading published courses…');
+      retry.hidden = true;
+      try {
+        const all = [];
+        for (let offset = 0; ; offset += 100) {
+          const page = await Shell.api('courses?limit=100&offset=' + offset);
+          if (!Array.isArray(page)) throw new Error('Invalid course list.');
+          all.push(...page);
+          if (page.length < 100) break;
+        }
+        courses = all;
+        selects.forEach(select => { select.disabled = false; });
+        paint();
+        setStatus(feedback, courses.length ? '' : 'No published courses available.');
+      } catch (error) {
+        setStatus(feedback, error.message || 'Could not load courses.', 'error');
+        retry.hidden = false;
+      }
+    }
+    const retry = el('button', 'quiet-action', 'Retry loading courses');
+    retry.type = 'button';
+    retry.hidden = true;
+    retry.addEventListener('click', loadCourses);
+    body.append(retry);
+    loadCourses();
+    saveBtn.addEventListener('click', async () => {
+      saveBtn.disabled = discardBtn.disabled = true;
+      setStatus(feedback, 'Saving…');
+      try {
+        const result = await Shell.api('admin/settings/landing-courses', {
+          method: 'PUT', body: JSON.stringify({
+            featured: values.slice(0, 3).map(id => id || null), explore: values.slice(3).map(id => id || null)
+          })
+        });
+        saved = normalize(result);
+        values = [...saved];
+        paint();
+        tracker.markClean();
+        setStatus(feedback, 'Landing page courses saved.', 'success');
+      } catch (error) {
+        setStatus(feedback, error.message, 'error');
         tracker.refresh();
       }
     });
@@ -477,12 +615,12 @@
     currentPw.placeholder = 'Enter current password';
     const pw1 = document.createElement('input');
     pw1.type = 'password';
-    pw1.minLength = 8;
+    pw1.minLength = 12;
     pw1.autocomplete = 'new-password';
-    pw1.placeholder = 'Minimum 8 characters';
+    pw1.placeholder = 'Minimum 12 characters';
     const pw2 = document.createElement('input');
     pw2.type = 'password';
-    pw2.minLength = 8;
+    pw2.minLength = 12;
     pw2.autocomplete = 'new-password';
     pw2.placeholder = 'Confirm new password';
     const pwGrid = el('div', 'form-grid');
@@ -497,7 +635,8 @@
       [currentPw, pw1, pw2],
       saveBtn,
       feedback,
-      () => ({ c: currentPw.value, p1: pw1.value, p2: pw2.value }),
+      // The current password may be filled automatically by the browser.
+      () => ({ p1: pw1.value, p2: pw2.value }),
       discardBtn,
       () => {
         currentPw.value = '';
@@ -510,8 +649,8 @@
         setStatus(feedback, 'Enter your current password to reauthenticate.', 'error');
         return;
       }
-      if (pw1.value.length < 8) {
-        setStatus(feedback, 'Password must be at least 8 characters.', 'error');
+      if ([...pw1.value].length < 12 || !pw1.value.trim() || new TextEncoder().encode(pw1.value).length > 72) {
+        setStatus(feedback, 'Use at least 12 characters and at most 72 bytes for your password.', 'error');
         return;
       }
       if (pw1.value !== pw2.value) {
@@ -1480,6 +1619,7 @@
 
     panelsHost.append(
       renderGeneral(settingsData),
+      renderLanding(settingsData),
       renderProfile(profileData),
       renderSecurity(sessionsData),
       renderPayments(settingsData),

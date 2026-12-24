@@ -1,6 +1,23 @@
 const courseDetails = new Map();
 const courseAccessRequests = new WeakMap();
 
+function enableCourseDialogDismiss(dialog) {
+  if (dialog.dataset.dismissConnected) return;
+  dialog.dataset.dismissConnected = 'true';
+  let startedOutside = false;
+  const outside = event => {
+    const bounds = dialog.getBoundingClientRect();
+    return event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom);
+  };
+  dialog.addEventListener('pointerdown', event => { startedOutside = outside(event); });
+  dialog.addEventListener('click', event => {
+    if (startedOutside && outside(event)) dialog.close();
+    startedOutside = false;
+  });
+  dialog.addEventListener('close', () => { startedOutside = false; });
+}
+
 function configureCourseAccess(page, slug, price, enrollment, signedIn, enrolled, adminView) {
   const paid = price > 0;
   const start = page.querySelector('#courseStart');
@@ -73,6 +90,7 @@ function configureCourseShare(page, slug) {
   const button = page.querySelector('#courseShare');
   const status = page.querySelector('#courseShareStatus');
   const dialog = page.querySelector('#courseShareDialog');
+  enableCourseDialogDismiss(dialog);
   const copyField = dialog.querySelector('input');
   const url = new URL(location.href);
   url.search = '';

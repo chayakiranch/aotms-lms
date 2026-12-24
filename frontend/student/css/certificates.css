@@ -39,6 +39,7 @@
   gap: 12px;
   margin-bottom: 20px;
 }
+.certificate-filters [hidden] { display: none !important; }
 .certificate-filters :is(input, select) {
   max-width: 100%;
   min-height: 45px;

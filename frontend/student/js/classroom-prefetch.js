@@ -12,7 +12,7 @@
         url.searchParams.has('adminPreview') || url.searchParams.has('portalPreview')) return;
     if (warmed.has(url.href) || warmed.size >= 4) return;
     warmed.add(url.href);
-    const assets = [url.href, '/shared/js/course-learning.js?v=classroom-speed-1',
+    const assets = [url.href, '/shared/js/course-learning.js?v=overview-title-1',
       '/student/js/course-learning-page.js?v=classroom-speed-3',
       '/shared/css/course-learning-layout.css?v=classroom-layout-8'];
     for (const href of assets) {

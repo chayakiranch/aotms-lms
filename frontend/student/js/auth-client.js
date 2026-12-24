@@ -24,7 +24,7 @@ window.studentAuthClient = createStudentAuthClient(document.documentElement.hasA
 
 // Portal role and preview are derived from an authenticated server session.
 (() => {
-  const eligible = /\/student\/html\/(dashboard|courses|course|my-courses|study-planner|certificates|my-purchases|my-results|settings|compiler|course-discussion|learning|checkout)\.html$/.test(location.pathname);
+  const eligible = /\/student\/html\/(dashboard|courses|course|my-courses|study-planner|certificates|my-purchases|settings|compiler|course-discussion|learning|checkout)\.html$/.test(location.pathname);
   if (!eligible) return;
   const query = new URLSearchParams(location.search);
   const coursePreview = query.get('adminPreview') === '1';

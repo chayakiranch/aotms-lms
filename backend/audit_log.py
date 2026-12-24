@@ -230,6 +230,18 @@ def _friendly_actor_name(display_name: str | None, actor_val: str | None, role: 
     return raw or "Administrator"
 
 
+def _actor_role_scope(role: str | None, admin: dict) -> tuple[str, tuple]:
+    if not role:
+        return "", ()
+    # Older rows defaulted to admin before actor roles were recorded. Verify the
+    # configured administrator's identity when showing the admin-only view.
+    identity = "(e.actor_id::text = %s or lower(e.actor) = lower(%s))"
+    if role == "admin":
+        return "e.actor_role = %s and " + identity, (role, str(admin["id"]), admin.get("email") or "")
+    return ("e.actor_role = %s and not coalesce(" + identity + ", false)",
+            (role, str(admin["id"]), admin.get("email") or ""))
+
+
 class SecurityEventInput(BaseModel):
     eventType: Literal[
         "password_changed",
@@ -256,9 +268,12 @@ _SECURITY_EVENT_MAP = {
 def register_audit_routes(app, require_admin, course_cursor):
     router = APIRouter(prefix="/api/v1")
 
-    @router.get("/admin/audit/filters", dependencies=[Depends(require_admin)])
-    def audit_filters(response: Response):
+    @router.get("/admin/audit/filters")
+    def audit_filters(response: Response, actorRole: Literal["admin", "student"] | None = None,
+                      admin=Depends(require_admin)):
         response.headers["Cache-Control"] = "no-store"
+        role_clause, role_args = _actor_role_scope(actorRole, admin)
+        role_where = " where " + role_clause if role_clause else ""
         with course_cursor() as cursor:
             tz = _read_reporting_timezone(cursor)
             cursor.execute(
@@ -272,8 +287,9 @@ def register_audit_routes(app, require_admin, course_cursor):
                            e.actor) as display_name
                    from lms.admin_events e
                    left join auth.users u on (e.actor_id = u.id or lower(e.actor) = lower(u.email))
-                   left join lms.account_profiles p on p.user_id = u.id
-                   order by coalesce(e.actor_id::text, e.actor), e.created_at desc"""
+                   left join lms.account_profiles p on p.user_id = u.id"""
+                + role_where + " order by coalesce(e.actor_id::text, e.actor), e.created_at desc",
+                role_args,
             )
             actors = [
                 {
@@ -283,7 +299,8 @@ def register_audit_routes(app, require_admin, course_cursor):
                 }
                 for actor_key, actor_val, role, display_name in cursor.fetchall()
             ]
-            cursor.execute("select distinct category, action, action_key from lms.admin_events order by category, action")
+            cursor.execute("select distinct category, action, action_key from lms.admin_events e"
+                           + role_where + " order by category, action", role_args)
             actions = [
                 {
                     "category": normalize_category(category),
@@ -292,7 +309,9 @@ def register_audit_routes(app, require_admin, course_cursor):
                 }
                 for category, action, action_key in cursor.fetchall()
             ]
-            cursor.execute("select distinct entity_type from lms.admin_events where entity_type is not null order by entity_type")
+            cursor.execute("select distinct entity_type from lms.admin_events e"
+                           + (role_where + " and" if actorRole else " where")
+                           + " entity_type is not null order by entity_type", role_args)
             entity_types = [row[0] for row in cursor.fetchall() if row[0]]
         return {"actors": actors, "actions": actions, "entityTypes": entity_types, "timezone": tz}
 
@@ -311,12 +330,13 @@ def register_audit_routes(app, require_admin, course_cursor):
         data = base64.b64decode(match.group(2))
         return Response(data, media_type=f"image/{fmt}", headers={"Cache-Control": "private, max-age=300"})
 
-    @router.get("/admin/audit", dependencies=[Depends(require_admin)])
+    @router.get("/admin/audit")
     def audit_report(
         response: Response,
         start: datetime | None = None,
         end: datetime | None = None,
         actor: str | None = Query(default=None, max_length=400),
+        actorRole: Literal["admin", "student"] | None = None,
         category: str | None = Query(default=None, max_length=100),
         action: str | None = Query(default=None, max_length=200),
         entityType: str | None = Query(default=None, max_length=80),
@@ -326,6 +346,7 @@ def register_audit_routes(app, require_admin, course_cursor):
         search: str | None = Query(default=None, max_length=200),
         cursor: str | None = Query(default=None, max_length=100),
         limit: int = Query(default=30, ge=1, le=100),
+        admin=Depends(require_admin),
     ):
         response.headers["Cache-Control"] = "no-store"
         if any(value is not None and value.utcoffset() is None for value in (start, end)):
@@ -335,6 +356,10 @@ def register_audit_routes(app, require_admin, course_cursor):
         parsed_cursor = _parse_cursor(cursor)
 
         conditions, args = [], []
+        role_clause, role_args = _actor_role_scope(actorRole, admin)
+        if role_clause:
+            conditions.append("(" + role_clause + ")")
+            args.extend(role_args)
         if start:
             conditions.append("e.created_at >= %s")
             args.append(start)

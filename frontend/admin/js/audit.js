@@ -42,6 +42,8 @@
   const endEl = $('audit-end');
 
   let categoryFilter = 'all';
+  let auditView = 'all';
+  let filterGeneration = 0;
   let actorLabelOverride = '';
   let nextCursor = null;
   let total = 0;
@@ -50,6 +52,19 @@
   let debounceTimer = null;
   let requestCtrl = null;
   let requestGen = 0;
+  const viewRoles = { all: '', learners: 'student', admins: 'admin' };
+
+  function renderView() {
+    document.querySelectorAll('[data-audit-view]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.auditView === auditView));
+    });
+    $('audit-view-help').textContent = {
+      all: 'All recorded audit events, including system events.',
+      learners: 'Audit events performed by learners. Lesson and assessment history is available in full learner activity.',
+      admins: 'Audit events performed by administrators.'
+    }[auditView];
+    $('audit-learner-activity').hidden = auditView !== 'learners';
+  }
 
   const el = (tag, className = '', text = '') => {
     const node = document.createElement(tag);
@@ -122,6 +137,7 @@
 
   function syncUrlFromState() {
     const p = new URLSearchParams();
+    if (auditView !== 'all') p.set('view', auditView);
     if (categoryFilter !== 'all') p.set('category', categoryFilter);
     if (searchEl.value.trim()) p.set('search', searchEl.value.trim());
     if (actorEl.value) {
@@ -143,13 +159,21 @@
 
   function readStateFromUrl() {
     const p = new URLSearchParams(location.search);
+    const view = p.get('view') || 'all';
+    auditView = Object.hasOwn(viewRoles, view) ? view : 'all';
     const cat = p.get('category') || 'all';
     categoryFilter = CATEGORIES.some(([k]) => k === cat) ? cat : 'all';
     searchEl.value = p.get('search') || '';
-    actorEl.value = p.get('actor') || '';
     actorLabelOverride = p.get('actorName') || '';
-    actionEl.value = p.get('action') || '';
-    entityTypeEl.value = p.get('entityType') || '';
+    for (const [control, key, label] of [
+      [actorEl, 'actor', actorLabelOverride], [actionEl, 'action', ''], [entityTypeEl, 'entityType', '']
+    ]) {
+      const value = p.get(key) || '';
+      if (value && ![...control.options].some(option => option.value === value)) {
+        control.add(new Option(label || value, value));
+      }
+      control.value = value;
+    }
     entityIdEl.value = p.get('entityId') || '';
     outcomeEl.value = p.get('outcome') || '';
     fromEl.value = p.get('from') || '';
@@ -397,6 +421,7 @@
     if (!append && loadedCount > 0) feedEl.dataset.loading = 'true';
 
     const q = new URLSearchParams({ limit: '30' });
+    if (viewRoles[auditView]) q.set('actorRole', viewRoles[auditView]);
     if (append && nextCursor) q.set('cursor', nextCursor);
     if (categoryFilter !== 'all') q.set('category', categoryFilter);
     if (searchEl.value.trim()) q.set('search', searchEl.value.trim());
@@ -462,8 +487,11 @@
   }
 
   async function loadFilters() {
+    const generation = ++filterGeneration;
+    const role = viewRoles[auditView];
     try {
-      const data = await Shell.api('admin/audit/filters');
+      const data = await Shell.api('admin/audit/filters' + (role ? '?actorRole=' + role : ''));
+      if (generation !== filterGeneration) return;
       if (data.timezone) {
         reportingTz = data.timezone;
         tzEl.textContent = reportingTz;
@@ -497,6 +525,7 @@
       }
       entityTypeEl.value = curType;
     } catch (err) {
+      if (generation !== filterGeneration) return;
       errorText.textContent = err.message || 'Could not load audit filter options.';
       errorBox.hidden = false;
     }
@@ -534,6 +563,25 @@
   clearBtn.addEventListener('click', resetAllFilters);
   moreBtn.addEventListener('click', () => loadAudit(true));
 
+  document.querySelectorAll('[data-audit-view]').forEach(button => {
+    button.addEventListener('click', () => {
+      const view = button.dataset.auditView;
+      if (view === auditView || !Object.hasOwn(viewRoles, view)) return;
+      auditView = view;
+      renderView();
+      feedEl.replaceChildren();
+      feedEl.hidden = true;
+      loadedCount = 0;
+      skeletonEl.hidden = false;
+      countEl.textContent = 'Loading records…';
+      actorEl.replaceChildren(new Option('All actors', ''));
+      actionEl.replaceChildren(new Option('All actions', ''));
+      entityTypeEl.replaceChildren(new Option('All types', ''));
+      resetAllFilters();
+      loadFilters();
+    });
+  });
+
   const onDebouncedInput = () => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
@@ -556,12 +604,19 @@
 
   window.addEventListener('popstate', () => {
     readStateFromUrl();
+    renderView();
     renderCategoryTabs();
     nextCursor = null;
+    feedEl.replaceChildren();
+    feedEl.hidden = true;
+    loadedCount = 0;
+    skeletonEl.hidden = false;
+    loadFilters();
     loadAudit(false);
   });
 
   readStateFromUrl();
+  renderView();
   renderCategoryTabs();
   Promise.allSettled([loadFilters(), loadAudit(false)]);
 })();

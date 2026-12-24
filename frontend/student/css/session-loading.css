@@ -8,8 +8,8 @@ html[data-session-pending]:not([data-progressive-session]) body > :not(.student-
 
 html[data-session-pending],
 html[data-session-pending] body {
-  background: #f2f5fa;
-  color: #172033;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .student-session-loading {
@@ -17,9 +17,9 @@ html[data-session-pending] body {
   width: min(42rem, calc(100% - 2rem));
   margin: clamp(2rem, 12vh, 7rem) auto 0;
   padding: clamp(1.25rem, 4vw, 2.5rem);
-  border: 1px solid #e0e6ef;
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fff;
+  background: var(--card);
   font: 1rem/1.5 system-ui, sans-serif;
   text-align: center;
 }
@@ -39,29 +39,29 @@ html[data-session-pending] body {
 
 .student-session-loading p {
   margin: 0;
-  color: #52627a;
+  color: var(--muted);
 }
 
 .student-session-skeleton {
   height: 4.5rem;
   margin-top: 1.25rem;
   border-radius: 10px;
-  background: #edf1f7;
+  background: var(--surface);
 }
 
 html[data-theme="dark"][data-session-pending],
 html[data-theme="dark"][data-session-pending] body {
-  background: #101625;
-  color: #f0f4fa;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 [data-theme="dark"] .student-session-loading {
-  background: #172033;
-  border-color: #29374e;
+  background: var(--card);
+  border-color: var(--line);
 }
 
-[data-theme="dark"] .student-session-loading p { color: #b8c6d9; }
-[data-theme="dark"] .student-session-skeleton { background: #253248; }
+[data-theme="dark"] .student-session-loading p { color: var(--muted); }
+[data-theme="dark"] .student-session-skeleton { background: var(--surface); }
 
 /* Render the public layout immediately; authenticated requests supply private data. */
 html[data-progressive-session] .student-session-loading { display: none !important; }

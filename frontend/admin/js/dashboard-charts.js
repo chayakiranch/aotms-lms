@@ -14,6 +14,53 @@
   const number = value => Number(value) || 0;
   const integer = new Intl.NumberFormat();
   const compactMoney = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',notation:'compact',maximumFractionDigits:1});
+  const transitions = new WeakMap();
+  const chartSizes = new WeakMap();
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mix = (a, b, t) => a + (b - a) * t;
+  const sampleIndex = (index, count, length) => count <= 1 ? 0 : Math.round(index * (length - 1) / (count - 1));
+
+  function animate(container, draw) {
+    const previous = transitions.get(container);
+    if (previous?.frame) cancelAnimationFrame(previous.frame);
+    const state = { visual: previous?.visual, frame: 0 };
+    transitions.set(container, state);
+    const start = performance.now();
+    const duration = reducedMotion() ? 0 : 550;
+    const tick = now => {
+      const progress = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
+      const eased = 1 - Math.pow(1 - progress, 3);
+      state.visual = draw(eased);
+      if (progress < 1) state.frame = requestAnimationFrame(tick);
+      else state.frame = 0;
+    };
+    tick(start);
+  }
+
+  const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(entries => {
+    for (const {target:container} of entries) {
+      const record=chartSizes.get(container);
+      if (!record) continue;
+      const width=Math.round(container.clientWidth);
+      if (!width || Math.abs(width-record.width)<2) continue;
+      record.width=width;
+      clearTimeout(record.timer);
+      record.timer=setTimeout(()=>record.render(),120);
+    }
+  });
+
+  function watchSize(container, render) {
+    if (!resizeObserver) return;
+    let record=chartSizes.get(container);
+    if (!record) {
+      record={width:Math.round(container.clientWidth),timer:0,render};
+      chartSizes.set(container,record);
+      resizeObserver.observe(container);
+    } else {
+      record.render=render;
+      record.width=Math.round(container.clientWidth);
+    }
+  }
 
   function stepFor(value, minimum = 1) {
     const target = Math.max(minimum, value / 4);
@@ -23,6 +70,9 @@
   }
 
   function empty(container, title, description) {
+    const previous = transitions.get(container);
+    if (previous?.frame) cancelAnimationFrame(previous.frame);
+    transitions.delete(container);
     const message = node('div', '', 'dash-chart-empty');
     message.append(node('strong', title), node('p', description));
     container.replaceChildren(message);
@@ -38,7 +88,7 @@
     return box;
   }
 
-  function chart(container, list, min, max, step, title, formatter, money = false) {
+  function chart(container, list, min, max, step, title, formatter, money = false, daily = false) {
     const availableWidth = Math.max(280, Math.floor(container.clientWidth || 560));
     const wide = !money && list.length > 32;
     const width = wide ? Math.max(availableWidth, list.length * 12 + 76) : availableWidth;
@@ -48,30 +98,51 @@
     const slot = plotWidth / list.length;
     const x = i => left + (i + .5) * slot;
     const y = value => top + (max - value) / (max - min) * plotHeight;
+    const previousAxes = container.querySelector('.dash-chart-axes')?.cloneNode(true);
     const wrap = node('div', '', 'dash-chart-wrap');
     const scroll = node('div', '', 'dash-chart-scroll');
     const svg = svgNode('svg', {viewBox:`0 0 ${width} ${height}`,class:'dash-svg-chart',role:'img','aria-label':title});
     if (wide) svg.style.minWidth = width + 'px';
     const tooltip = node('div', '', 'dash-chart-tooltip');tooltip.hidden = true;
+    const axes = svgNode('g', {class:'dash-chart-axes','aria-hidden':'true'});
     for (let value = min; value <= max + step / 100; value += step) {
       const coord = y(value);
-      svg.append(svgNode('line',{x1:left,x2:width-right,y1:coord,y2:coord,class:Math.abs(value)<step/100?'dash-zero-line':'dash-grid-line'}));
+      axes.append(svgNode('line',{x1:left,x2:width-right,y1:coord,y2:coord,class:Math.abs(value)<step/100?'dash-zero-line':'dash-grid-line'}));
       const label=svgNode('text',{x:left-8,y:coord+4,'text-anchor':'end',class:'dash-axis-label'});
-      label.textContent=formatter(value);svg.append(label);
+      label.textContent=formatter(value);axes.append(label);
     }
-    const labelCount=Math.max(2,Math.floor(plotWidth/68));
+    const labelCount=daily && list.length === 7 ? 7 : Math.max(2,Math.floor(plotWidth/68));
     const labelStep=Math.max(1,Math.ceil(list.length/labelCount));
     list.forEach((item,i)=>{
       if(i%labelStep!==0&&i!==list.length-1)return;
       if(i===list.length-1&&i%labelStep!==0&&i%labelStep<labelStep/2)return;
       const label=svgNode('text',{x:x(i),y:height-10,'text-anchor':'middle',class:'dash-axis-label'});
-      label.textContent=item.label;svg.append(label);
+      label.textContent=daily && list.length === 7 && item.bucket
+        ? new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' }).format(new Date(item.bucket))
+        : item.label;
+      axes.append(label);
     });
+    let oldAxes = null;
+    if (previousAxes && !reducedMotion()) {
+      oldAxes = previousAxes;
+      oldAxes.setAttribute('class', 'dash-chart-axes-old');
+      oldAxes.setAttribute('pointer-events', 'none');
+      svg.append(oldAxes);
+    }
+    svg.append(axes);
+    function fadeAxes(t) {
+      if (!oldAxes) return;
+      axes.setAttribute('opacity', String(t));
+      oldAxes.setAttribute('opacity', String(1 - t));
+      if (t === 1) { oldAxes.remove(); oldAxes = null; axes.removeAttribute('opacity'); }
+    }
     scroll.append(svg);wrap.append(scroll,tooltip);container.replaceChildren(wrap);
     function bar(i,value,offset,barWidth,css) {
-      if(value===0)return;
       const zero=y(0),end=y(value);
-      svg.append(svgNode('rect',{x:x(i)+offset-barWidth/2,y:Math.min(zero,end),width:barWidth,height:Math.abs(end-zero),rx:Math.min(3,barWidth/3),class:css}));
+      const box={x:x(i)+offset-barWidth/2,y:Math.min(zero,end),width:barWidth,height:Math.abs(end-zero)};
+      const rect=svgNode('rect',{...box,rx:Math.min(3,barWidth/3),class:css});
+      svg.append(rect);
+      return {rect,box};
     }
     function interaction(i,description,lines) {
       const hit=svgNode('rect',{x:left+i*slot,y:top,width:slot,height:plotHeight,rx:3,tabindex:0,class:'dash-hit-zone','aria-label':description});
@@ -88,30 +159,80 @@
       hit.addEventListener('mouseleave',hide);hit.addEventListener('blur',hide);
       svg.append(hit);
     }
-    return {svg,x,y,slot,bar,interaction,left,right:width-right};
+    return {svg,x,y,slot,bar,interaction,left,right:width-right,width,fadeAxes};
   }
 
   function renderLearnerGrowthChart(container, series, granularity) {
+    watchSize(container,()=>renderLearnerGrowthChart(container,series,granularity));
     const list=Array.isArray(series)?series:[];
-    if(!list.some(item=>number(item.registrations)||number(item.previousRegistrations))){
+    if(!list.length){
       empty(container,'No learner registrations in this period','New registrations will appear here automatically.');return;
     }
     const largest=Math.max(...list.map(item=>Math.max(number(item.registrations),number(item.previousRegistrations))));
     const step=Math.ceil(stepFor(largest));
     const max=Math.max(step,Math.ceil(largest/step)*step);
-    const graph=chart(container,list,0,max,step,'Learner registrations by '+granularity,v=>integer.format(v));
+    const graph=chart(container,list,0,max,step,'Learner registrations by '+granularity,v=>integer.format(v),false,granularity==='day');
     const barWidth=Math.min(19,graph.slot*.32),offset=barWidth*.6;
+    const bars=[];
     list.forEach((item,i)=>{
-      graph.bar(i,number(item.registrations),-offset,barWidth,'dash-bar-cur');
-      graph.bar(i,number(item.previousRegistrations),offset,barWidth,'dash-bar-prev');
+      bars.push(graph.bar(i,number(item.registrations),-offset,barWidth,'dash-bar-cur'));
+      bars.push(graph.bar(i,number(item.previousRegistrations),offset,barWidth,'dash-bar-prev'));
+    });
+    const prior=transitions.get(container)?.visual;
+    const used=new Set();
+    const from=bars.map(({box},i)=>{
+      if (prior?.kind !== 'bars') return {...box,y:graph.y(0),height:0};
+      const oldIndex=Math.min(prior.boxes.length/2-1,Math.floor((Math.floor(i/2)+.5)*prior.boxes.length/2/list.length));
+      const key=oldIndex*2+i%2;
+      const duplicate=used.has(key);
+      used.add(key);
+      const old=prior.boxes[key];
+      const scale=graph.width/prior.width;
+      return {...old,x:old.x*scale,width:old.width*scale,duplicate};
+    });
+    const departing=[];
+    if (prior?.kind==='bars') {
+      prior.boxes.forEach((box,i)=>{
+        if (used.has(i)) return;
+        const index=Math.min(list.length-1,Math.floor((Math.floor(i/2)+.5)*list.length/(prior.boxes.length/2)));
+        const target=bars[index*2+i%2].box, scale=graph.width/prior.width;
+        const rect=svgNode('rect',{class:i%2?'dash-bar-prev':'dash-bar-cur',rx:3});
+        graph.svg.insertBefore(rect,bars[0].rect);
+        departing.push({rect,from:{...box,x:box.x*scale,width:box.width*scale},target});
+      });
+    }
+    animate(container,t=>{
+      const boxes=bars.map(({rect,box},i)=>{
+        const current={};
+        for(const key of ['x','y','width','height']) {
+          current[key]=mix(from[i][key],box[key],t);
+          rect.setAttribute(key,String(current[key]));
+        }
+        rect.setAttribute('fill-opacity',String(from[i].duplicate ? t : 1));
+        return current;
+      });
+      for(const ghost of departing) {
+        if(t===1) { ghost.rect.remove(); continue; }
+        const box={
+          x:mix(ghost.from.x,ghost.target.x,t),
+          y:mix(ghost.from.y,graph.y(0),t),
+          width:mix(ghost.from.width,ghost.target.width,t),
+          height:ghost.from.height*(1-t),
+          'fill-opacity':1-t
+        };
+        for(const [key,value] of Object.entries(box)) ghost.rect.setAttribute(key,String(value));
+      }
+      graph.fadeAxes(t);
+      return {kind:'bars',boxes,width:graph.width};
     });
     list.forEach((item,i)=>graph.interaction(i,`${item.label}: ${item.registrations} registrations; previous ${item.previousRegistrations}`,[['strong',item.label],['span','Selected period: '+integer.format(number(item.registrations))],['span',`Previous period${item.previousLabel?' ('+item.previousLabel+')':''}: ${integer.format(number(item.previousRegistrations))}`]]));
     container.append(legend([['Selected period','cur'],['Previous period','prev']]));
   }
 
-  function renderRevenueChart(container, series, formatMoney) {
+  function renderRevenueChart(container, series, formatMoney, daily = false) {
+    watchSize(container,()=>renderRevenueChart(container,series,formatMoney,daily));
     const list=Array.isArray(series)?series:[];
-    if(!list.some(item=>number(item.grossMinor)||number(item.refundMinor)||number(item.netMinor))){
+    if(!list.length){
       empty(container,'No revenue transactions in this period','Paid orders and refunds will appear here.');return;
     }
     let running = 0;
@@ -126,19 +247,13 @@
     const max = highest === 0 ? (lowest === 0 ? step : 0) : Math.ceil(highest / step) * step;
     const graph = chart(container, list, min, max, step,
       'Cumulative net revenue over the selected period',
-      value => Math.abs(value) >= 100000 ? compactMoney.format(value / 100) : formatMoney(value), true);
+      value => Math.abs(value) >= 100000 ? compactMoney.format(value / 100) : formatMoney(value), true, daily);
 
-    // Each step records the total after its bucket. Flat segments represent no change.
     const zero = graph.y(0);
-    let line = `M ${graph.left} ${zero}`;
-    cumulative.forEach((value, index) => {
-      line += ` H ${graph.x(index)} V ${graph.y(value)}`;
-    });
-    line += ` H ${graph.right}`;
-    const area = `${line} V ${zero} H ${graph.left} Z`;
-    graph.svg.append(svgNode('path', {d:area,class:'dash-revenue-area'}));
-    graph.svg.append(svgNode('path', {d:line,fill:'none',class:'dash-revenue-step'}));
-    graph.svg.append(svgNode('circle',{cx:graph.right,cy:graph.y(cumulative.at(-1)),r:3.5,class:'dash-revenue-end'}));
+    const area=svgNode('path',{class:'dash-revenue-area'});
+    const line=svgNode('path',{fill:'none',class:'dash-revenue-step'});
+    const end=svgNode('circle',{cx:graph.right,r:3.5,class:'dash-revenue-end'});
+    graph.svg.append(area,line,end);
 
     list.forEach((item,index) => {
       const total = cumulative[index];
@@ -149,9 +264,39 @@
          ['small','Refunds: '+formatMoney(item.refundMinor)],['small',`${integer.format(number(item.orders))} paid orders`]]);
     });
     const summary = node('div', '', 'dash-revenue-chart-summary');
-    summary.append(node('strong', formatMoney(cumulative.at(-1))), node('span', 'Cumulative net revenue'));
+    const amount=node('strong');
+    const total=cumulative.at(-1);
+    amount.setAttribute('aria-label',formatMoney(total));
+    summary.append(amount, node('span', 'Cumulative net revenue'));
     container.prepend(summary);
     container.append(legend([['Cumulative net revenue','net-area']]));
+    const prior=transitions.get(container)?.visual;
+    const from=prior?.kind==='revenue' ? prior : null;
+    const target=cumulative.map((value,i)=>({x:graph.x(i),y:graph.y(value)}));
+    const count=Math.max(from?.points.length || 0,target.length);
+    const pointsTo=Array.from({length:count},(_,i)=>target[sampleIndex(i,count,target.length)]);
+    const initial=pointsTo.map((point,i)=>{
+      if (!from) return {...point,y:zero};
+      const old=from.points[sampleIndex(i,count,from.points.length)];
+      return {x:old.x*graph.width/from.width,y:old.y};
+    });
+    animate(container,t=>{
+      const baseline=mix(from?.zero ?? zero,zero,t);
+      const points=pointsTo.map((point,i)=>({
+        x:mix(initial[i].x,point.x,t),
+        y:mix(initial[i].y,point.y,t)
+      }));
+      let path=`M ${graph.left} ${baseline}`;
+      for(const point of points) path+=` H ${point.x} V ${point.y}`;
+      path+=` H ${graph.right}`;
+      line.setAttribute('d',path);
+      area.setAttribute('d',`${path} V ${baseline} H ${graph.left} Z`);
+      end.setAttribute('cy',String(points.at(-1).y));
+      const value=mix(from?.value ?? 0,total,t);
+      amount.textContent=formatMoney(Math.round(value));
+      graph.fadeAxes(t);
+      return {kind:'revenue',points:t===1?target:points,zero:baseline,value,width:graph.width};
+    });
   }
 
   function progress(rate,label) {

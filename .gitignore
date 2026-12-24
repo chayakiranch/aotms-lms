@@ -12,3 +12,20 @@ backend/private-lesson-videos/
 frontend/shared/assets/certificates/
 
 .vercel/
+
+# Generated QA artifacts
+/docs/uiux-*.json
+/docs/uiux-screenshots/
+/docs/qa-*.json
+/docs/public-performance-audit.json
+/docs/responsive-audit.json
+/qa-screenshots/
+/scripts/.qa-uiux-profile-*/
+
+# Local documentation and one-off QA scripts
+*.md
+*.markdown
+*.docx
+/docs/
+/frontend/admin/docs/
+/scripts/qa-*.cjs

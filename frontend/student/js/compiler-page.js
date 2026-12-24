@@ -12,14 +12,17 @@
   const programs = {
     python: ['main.py', 'print("Hello from AOTMS!")\n'],
     javascript: ['main.js', 'console.log("Hello from AOTMS!");\n'],
+    c: ['main.c', '#include <stdio.h>\n\nint main(void) {\n    printf("Hello from AOTMS!\\n");\n    return 0;\n}\n'],
+    cpp: ['main.cpp', '#include <iostream>\n\nint main() {\n    std::cout << "Hello from AOTMS!\\n";\n    return 0;\n}\n'],
+    java: ['Main.java', 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from AOTMS!");\n    }\n}\n'],
   };
   const drafts = new Map();
   let active = language.value;
   let leaveEditor = false;
-  let cancelRun;
+  let runController;
 
   function finish(label) {
-    cancelRun = undefined;
+    runController = undefined;
     status.textContent = label;
     run.disabled = false; run.removeAttribute('aria-busy');
     stop.disabled = true;
@@ -27,7 +30,7 @@
   }
 
   run.addEventListener('click', () => {
-    if (cancelRun) return;
+    if (runController) return;
     if (!editor.value.trim()) {
       status.textContent = 'Enter code first.';
       editor.focus();
@@ -41,26 +44,34 @@
     run.disabled = true; run.setAttribute('aria-busy', 'true');
     stop.disabled = false;
     language.disabled = true;
-    status.textContent = active === 'python' ? 'Loading Python…' : 'Starting…';
-    cancelRun = compilerBrowserRunner.start({language: active, source: editor.value, input: input.value}, ({kind, text}) => {
-      if (kind === 'running') status.textContent = 'Running…';
-      if (kind === 'output' || kind === 'errorOutput' || kind === 'failed') {
-        output.append(document.createTextNode(text + '\n'));
-      }
-      if (kind === 'done') {
-        if (!output.textContent) output.textContent = '(No output)';
-        finish('Finished');
-      } else if (kind === 'failed') finish('Execution failed');
+    status.textContent = 'Running on Judge0 CE…';
+    runController = new AbortController();
+    courseApi.request('compiler/run', {
+      method: 'POST', signedIn: true, timeout: 28000, signal: runController.signal,
+      body: {language: active, source: editor.value, stdin: input.value}
+    }).then(result => {
+      const sections = [result.status];
+      if (result.stdout) sections.push('Output:\n' + result.stdout);
+      if (result.stderr) sections.push('Errors:\n' + result.stderr);
+      if (result.compilerOutput) sections.push('Compiler message:\n' + result.compilerOutput);
+      if (result.time != null) sections.push('Time: ' + result.time + 's');
+      if (result.memory != null) sections.push('Memory: ' + Math.round(Number(result.memory) / 1024 * 10) / 10 + ' MB');
+      output.textContent = sections.join('\n\n') || '(No output)';
+      finish(result.status || 'Finished');
+    }).catch(error => {
+      if (error.name === 'AbortError') return;
+      output.textContent = error.message || 'The code runner is unavailable.';
+      finish('Execution failed');
     });
   });
   stop.addEventListener('click', () => {
-    cancelRun?.();
+    runController?.abort();
     finish('Stopped');
     run.focus();
   });
   window.addEventListener('pagehide', () => {
-    if (cancelRun) {
-      cancelRun();
+    if (runController) {
+      runController.abort();
       finish('Stopped');
     }
   });
