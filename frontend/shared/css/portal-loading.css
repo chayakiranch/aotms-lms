@@ -1,0 +1,101 @@
+/* Loading announcements remain available to assistive technology. */
+.portal-loading-state {
+  position:absolute!important; width:1px!important; height:1px!important;
+  min-height:0!important; padding:0!important; margin:0!important;
+  overflow:hidden!important; clip-path:inset(50%); white-space:nowrap;
+}
+.portal-layout-skeleton { display:none; min-width:0; margin:1rem 0; color:var(--muted); pointer-events:none; }
+.portal-layout-skeleton[data-active="true"] { display:block; }
+.portal-layout-skeleton[hidden] { display:none!important; }
+.sk-bar {
+  display:block; min-width:0; width:var(--sk-w,100%); max-width:100%; height:var(--sk-h,12px);
+  flex-shrink:0; margin:7px 0; border-radius:5px;
+  background:linear-gradient(90deg,var(--line,#e1e5ed) 25%,var(--surface,#f3f5f9) 50%,var(--line,#e1e5ed) 75%);
+  background-size:220% 100%; animation:sk-shimmer 1.4s linear infinite;
+}
+.sk-input { border-radius:8px; }
+.sk-avatar { border-radius:50%; margin:0; }
+.sk-copy { min-width:0; }
+.sk-panel { min-width:0; border:1px solid var(--line,#dbe4f0); border-radius:var(--radius,12px); background:var(--card,#fff); padding:16px; }
+.sk-panel + .sk-panel { margin-top:12px; }
+.sk-cover,.sk-video { width:100%; aspect-ratio:16/9; border-radius:8px; background:var(--line,#e1e5ed); }
+.sk-video { height:auto; margin:0 0 14px; }
+.sk-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)); gap:16px; }
+.sk-cards .sk-panel { margin:0; padding:12px; }
+.sk-cards .sk-copy { padding:4px 2px; }
+.portal-layout-skeleton[data-skeleton-kind="cards"] .sk-cards {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)); gap:18px;
+}
+.portal-layout-skeleton[data-skeleton-kind="cards"] .sk-panel { padding:0; overflow:hidden; border-radius:16px; }
+.portal-layout-skeleton[data-skeleton-kind="cards"] .sk-cover { aspect-ratio:4/3; border-radius:0; }
+.portal-layout-skeleton[data-skeleton-kind="cards"] .sk-copy { padding:12px; }
+.sk-list { display:grid; gap:14px; }
+.sk-list-item {
+  display:grid; grid-template-columns:minmax(80px,22%) minmax(0,1fr) minmax(75px,auto);
+  gap:16px; align-items:center; min-width:0; padding:12px; border:1px solid var(--line);
+  border-radius:14px; background:var(--card);
+}
+.sk-list-item .sk-action { width:90px; }
+.sk-table { overflow:hidden; border-top:1px solid var(--line); }
+.sk-row { display:grid; grid-template-columns:var(--sk-columns); align-items:center; gap:12px; min-height:64px; border-bottom:1px solid var(--line); padding:8px 12px; }
+.sk-identity,.sk-feed-row,.sk-outline-row { display:flex; align-items:center; gap:10px; min-width:0; }
+.sk-identity .sk-copy,.sk-feed-row .sk-copy,.sk-outline-row .sk-copy { flex:1; }
+.sk-feed-row,.sk-outline-row { padding:12px 0; border-bottom:1px solid var(--line); }
+.sk-tabs { display:flex; gap:18px; overflow:hidden; border-bottom:1px solid var(--line); margin:12px 0 20px; }
+.sk-editor,.sk-classroom,.sk-course-info,.sk-planner { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,19rem); gap:20px; align-items:start; }
+.sk-editor .sk-panel,.sk-classroom .sk-panel,.sk-course-info .sk-panel,.sk-planner .sk-panel { margin:0; }
+.sk-classroom { grid-template-columns:minmax(190px,27%) minmax(0,1fr); }
+.sk-course-info,.sk-planner { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); margin-bottom:14px; }
+.sk-field { display:grid; margin:16px 0; }
+.sk-checkout { display:grid; gap:8px; padding:12px 0; border-top:1px solid var(--line); }
+.sk-purchases { display:grid; gap:12px; }
+.sk-filter-row,.sk-search-row { display:flex; flex-wrap:wrap; gap:8px; }
+.sk-filter-row { padding-bottom:12px; border-bottom:1px solid var(--line); }
+.sk-search-row { gap:16px; margin:16px 0 10px; }
+.sk-search-row > div { width:min(190px, 100%); }
+.sk-my-courses > .sk-list { margin-top:12px; }
+.my-course-toolbar:has(.portal-layout-skeleton[data-active="true"]) { display:block; border:0; padding:0; }
+.sk-purchases .sk-panel { margin:0; }
+.settings-skeleton > .sk-panel { border:0; padding:0; }
+.settings-skeleton[hidden] { display:none!important; }
+.sk-empty-sibling { margin:16px; }
+#plannerSummary + .portal-layout-skeleton { margin:0; }
+@keyframes sk-shimmer { from { background-position:220% 0; } to { background-position:-220% 0; } }
+@media(max-width:900px) {
+  .sk-editor,.sk-classroom,.sk-course-info,.sk-planner { grid-template-columns:minmax(0,1fr); }
+  .sk-row { gap:8px; padding-inline:8px; }
+}
+@media(max-width:600px) {
+  .sk-list-item { grid-template-columns:minmax(70px,25%) minmax(0,1fr); gap:10px; }
+  .sk-list-item .sk-action { grid-column:2; }
+  .portal-layout-skeleton:is([data-skeleton-kind="courses"],[data-skeleton-kind="learners"],[data-skeleton-kind="table"]) {
+    overflow-x:auto;
+  }
+  .portal-layout-skeleton:is([data-skeleton-kind="courses"],[data-skeleton-kind="learners"],[data-skeleton-kind="table"]) .sk-table {
+    min-width:640px; overflow:visible;
+  }
+  .sk-empty-sibling { margin:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .sk-bar,.my-course-skeleton-filters i,.my-course-skeleton-cover,.my-course-skeleton-copy i,.my-course-skeleton-action { animation:none!important; }
+}
+
+/* Match the catalogue card's cover, text and footer spacing at each grid width. */
+.catalogue .course-card-placeholder.catalogue-skeleton {
+  display:flex; flex-direction:column; gap:7px; min-width:0; min-height:0;
+  padding:14px; border-radius:var(--radius,12px);
+}
+.catalogue .catalogue-skeleton span {
+  display:block; flex:none; max-width:100%; border-radius:5px;
+  background:linear-gradient(90deg,var(--line) 25%,var(--surface) 50%,var(--line) 75%);
+  background-size:220% 100%; animation:sk-shimmer 1.4s linear infinite;
+}
+.catalogue .catalogue-skeleton .catalogue-skeleton-cover { width:100%; height:auto; aspect-ratio:16/9; margin-bottom:5px; border-radius:8px; }
+.catalogue .catalogue-skeleton .catalogue-skeleton-category { width:30%; height:12px; }
+.catalogue .catalogue-skeleton .catalogue-skeleton-title { width:72%; height:22px; }
+.catalogue .catalogue-skeleton .catalogue-skeleton-copy { width:94%; height:36px; }
+.catalogue .catalogue-skeleton .catalogue-skeleton-meta { width:58%; height:16px; margin-top:auto; }
+.catalogue .catalogue-skeleton .catalogue-skeleton-action { width:38%; height:14px; margin:12px 0 2px; }
+@media(prefers-reduced-motion:reduce) {
+  .catalogue .catalogue-skeleton span { animation:none!important; }
+}

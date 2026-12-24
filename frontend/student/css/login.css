@@ -1,0 +1,55 @@
+@import url("./auth.css?v=responsive-3");
+
+.forgot-password {
+  display: block;
+  margin: -5px 0 14px auto;
+  font-size: 13px;
+}
+
+html:has(.password-dialog[open]) { overflow: hidden; }
+.recovery-page { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.recovery-card {
+  width: min(100%, 29rem);
+  padding: clamp(22px, 5.5vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 24px 70px rgba(15, 23, 42, .18);
+}
+.recovery-card [hidden] { display: none; }
+.password-dialog { position: fixed; inset: 0; margin: auto; width: min(29rem, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; }
+.password-dialog[open] { animation: reset-dialog-in .22s ease-out both; }
+.password-dialog::backdrop { background: rgba(15, 23, 42, .57); backdrop-filter: blur(3px); animation: reset-backdrop-in .2s ease-out both; }
+.password-dialog-close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 10px; color: var(--muted); font-size: 25px; }
+.password-dialog-close:hover { background: var(--line); color: var(--ink); }
+.recovery-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px; border-radius: 50%; color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent); }
+.recovery-icon svg { width: 27px; height: 27px; }
+.recovery-icon-success { color: #19734d; background: #e5f5eb; }
+.recovery-card h1, .recovery-card h2 { margin: 0 0 8px; font-size: clamp(23px, 5vw, 29px); letter-spacing: -.03em; line-height: 1.2; }
+.recovery-card > p { margin-bottom: 20px; color: var(--muted); line-height: 1.55; }
+.recovery-card .btn-primary { min-height: 46px; }
+.recovery-email-input { position: relative; }
+.recovery-email-input svg { position: absolute; left: 12px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.recovery-email-input input { padding-left: 40px; }
+.recovery-card input[aria-invalid="true"] { border-color: #b42318; }
+.reset-message { margin: 6px 0 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.reset-message:empty { display: none; }
+.reset-message.is-error { color: #b42318; }
+.recovery-feedback:not(:empty) { margin: 14px 0 0; }
+.recovery-address { margin: 0 0 18px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-weight: 650; overflow-wrap: anywhere; }
+.recovery-back, .recovery-resend { display: block; margin: 13px auto 0; text-align: center; font-size: 13px; }
+.recovery-resend button:disabled { opacity: .65; cursor: default; text-decoration: none; }
+.recovery-strength { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.recovery-strength progress { width: 100%; height: 10px; accent-color: var(--brand); }
+.recovery-requirements { margin: 8px 0 16px; padding-left: 18px; color: var(--muted); font-size: 13px; }
+#resetActions > :not([hidden]) + :not([hidden]) { margin-top: 10px; }
+.recovery-spinner { width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: recovery-spin .7s linear infinite; }
+@keyframes recovery-spin { to { transform: rotate(1turn); } }
+@keyframes reset-dialog-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+@keyframes reset-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .password-dialog[open], .password-dialog::backdrop, .recovery-spinner { animation: none; } }
+:root[data-theme="dark"] .recovery-card { background: var(--card); border-color: #344258; }
+:root[data-theme="dark"] .reset-message.is-error { color: #ff9a94; }
+:root[data-theme="dark"] .password-dialog::backdrop { background: rgba(0,0,0,.66); }
+

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-page="audit">
+<head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Audit Log | AOTMS Admin</title>
+  <link rel="icon" href="/shared/assets/logo-icon.png">
+  <script src="/shared/js/theme-init.js?v=light-default-1"></script>
+  <link rel="stylesheet" href="/shared/css/common.css?v=signout-spinner-1">
+  <link rel="stylesheet" href="/shared/css/dashboard.css?v=portal-colors-1">
+  <link rel="stylesheet" href="/admin/css/portal.css?v=audit-roles-1">
+  <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
+  <script defer src="/shared/js/portal-navigation.js?v=learning-streak-1"></script>
+  <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
+  <script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="/student/js/auth-client.js"></script>
+  <script defer src="/admin/js/audit.js?v=audit-roles-1"></script>
+  <link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6">
+  <script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script>
+  <script src="/shared/js/portal-loading.js?v=layout-5" defer></script>
+  <script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script>
+<link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
+<body class="dashboard-body rebuilt-admin">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="student-shell" id="studentShell" data-rebuilt-admin-shell="audit">
+    <div data-rebuilt-admin-sidebar></div>
+    <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close admin menu" hidden></button>
+    <div class="student-main">
+      <div data-rebuilt-admin-topbar data-title="Audit Log"></div>
+      <main class="dashboard-content admin-content audit-page" id="main">
+        <header class="courses-heading">
+          <div>
+            <h1>Audit Log</h1>
+            <p>Every change made across the platform, newest first: who did it, to what, and the details recorded.</p>
+          </div>
+          <button type="button" id="audit-refresh">↻ Refresh</button>
+        </header>
+
+        <nav class="audit-view-switcher" aria-label="Log views">
+          <button type="button" data-audit-view="all" aria-pressed="true">All events</button>
+          <button type="button" data-audit-view="learners" aria-pressed="false">Learner logs</button>
+          <button type="button" data-audit-view="admins" aria-pressed="false">Admin logs</button>
+        </nav>
+        <div class="audit-view-description">
+          <p id="audit-view-help">All recorded audit events, including system events.</p>
+          <a id="audit-learner-activity" class="text-link" href="/admin/html/learners.html?view=activity" hidden>Full learner activity →</a>
+        </div>
+        <nav class="audit-tabs-bar" id="filters" aria-label="Audit categories"></nav>
+
+        <section class="audit-filters-panel" aria-label="Audit filters">
+          <div class="audit-filters-grid">
+            <label class="audit-filter-field">
+              <span>Search</span>
+              <input id="audit-search" type="search" placeholder="Search actor, action, or entity" aria-label="Search audit log">
+            </label>
+            <label class="audit-filter-field">
+              <span>Actor</span>
+              <select id="audit-actor" aria-label="Filter by actor">
+                <option value="">All actors</option>
+              </select>
+            </label>
+            <label class="audit-filter-field">
+              <span>Action</span>
+              <select id="audit-action" aria-label="Filter by action">
+                <option value="">All actions</option>
+              </select>
+            </label>
+            <label class="audit-filter-field">
+              <span>Entity type</span>
+              <select id="audit-entity-type" aria-label="Filter by entity type">
+                <option value="">All types</option>
+              </select>
+            </label>
+            <label class="audit-filter-field">
+              <span>Entity name or ID</span>
+              <input id="audit-entity-id" type="search" placeholder="Course, order, or ID" aria-label="Filter by entity name or ID">
+            </label>
+            <label class="audit-filter-field">
+              <span>Outcome</span>
+              <select id="audit-outcome" aria-label="Filter by outcome">
+                <option value="">All outcomes</option>
+                <option value="success">Success</option>
+                <option value="failure">Failure</option>
+              </select>
+            </label>
+            <label class="audit-filter-field">
+              <span>From date</span>
+              <input id="audit-from" type="date" aria-label="From date">
+            </label>
+            <label class="audit-filter-field">
+              <span>To date</span>
+              <input id="audit-to" type="date" aria-label="To date">
+            </label>
+          </div>
+
+          <div class="audit-active-filters" id="audit-active-filters" hidden></div>
+
+          <div class="audit-tools">
+            <div class="audit-meta-group">
+              <span id="audit-count" role="status">Loading records…</span>
+              <span id="audit-tz" class="audit-tz-pill" hidden></span>
+            </div>
+            <button type="button" class="quiet-action" id="audit-clear" hidden>Clear all filters</button>
+          </div>
+        </section>
+
+        <div id="audit-error" class="dash-inline-error" hidden>
+          <span id="audit-error-text">Unable to load audit records.</span>
+          <button type="button" class="dash-retry-btn" id="audit-retry">Retry</button>
+        </div>
+
+        <ul id="audit-skeleton" class="audit-feed audit-skeleton-list" aria-hidden="true">
+          <li class="audit-feed-row"><span class="audit-skel-avatar"></span><span class="audit-skel-copy"><i class="dash-skel-line w-40"></i><i class="dash-skel-line w-70"></i></span><span class="dash-skel-line audit-skel-time"></span></li>
+          <li class="audit-feed-row"><span class="audit-skel-avatar"></span><span class="audit-skel-copy"><i class="dash-skel-line w-40"></i><i class="dash-skel-line w-70"></i></span><span class="dash-skel-line audit-skel-time"></span></li>
+          <li class="audit-feed-row"><span class="audit-skel-avatar"></span><span class="audit-skel-copy"><i class="dash-skel-line w-40"></i><i class="dash-skel-line w-70"></i></span><span class="dash-skel-line audit-skel-time"></span></li>
+          <li class="audit-feed-row"><span class="audit-skel-avatar"></span><span class="audit-skel-copy"><i class="dash-skel-line w-40"></i><i class="dash-skel-line w-70"></i></span><span class="dash-skel-line audit-skel-time"></span></li>
+          <li class="audit-feed-row"><span class="audit-skel-avatar"></span><span class="audit-skel-copy"><i class="dash-skel-line w-40"></i><i class="dash-skel-line w-70"></i></span><span class="dash-skel-line audit-skel-time"></span></li>
+          <li class="audit-feed-row"><span class="audit-skel-avatar"></span><span class="audit-skel-copy"><i class="dash-skel-line w-40"></i><i class="dash-skel-line w-70"></i></span><span class="dash-skel-line audit-skel-time"></span></li>
+        </ul>
+
+        <ul id="audit-feed" class="audit-feed" hidden></ul>
+
+        <p id="notice" class="course-list-message" role="status" hidden></p>
+
+        <div class="learner-more">
+          <button type="button" id="more" hidden>Load more</button>
+          <p id="audit-end" class="audit-end-note" hidden>You have reached the beginning of the audit log.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
+
+

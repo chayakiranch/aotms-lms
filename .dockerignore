@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!backend/
+backend/**
+!backend/*.py
+!backend/requirements.txt
+!frontend/
+!frontend/**
+frontend/shared/assets/certificates
+frontend/shared/assets/certificates/**
+!backend/supabase-db-ca.crt

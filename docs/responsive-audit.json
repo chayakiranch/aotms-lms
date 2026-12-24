@@ -1,0 +1,15 @@
+{
+  "scope": "Static offline markup, skeletons and native dialogs; no application scripts or data",
+  "widths": [
+    320,
+    390,
+    768,
+    1024,
+    1280
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "findings": []
+}

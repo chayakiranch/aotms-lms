@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-page="courses">
+<head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Courses | AOTMS Admin</title>  <link rel="icon" type="image/png" href="/shared/assets/logo-icon.png">
+  <script src="/shared/js/theme-init.js?v=light-default-1"></script>
+  <link rel="stylesheet" href="/shared/css/common.css?v=signout-spinner-1">
+  <link rel="stylesheet" href="/shared/css/dashboard.css?v=portal-colors-1">
+  <link rel="stylesheet" href="/admin/css/portal.css?v=course-cell-link-3">
+  <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
+  <script defer src="/shared/js/portal-navigation.js?v=learning-streak-1"></script>
+  <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
+  <script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="/student/js/auth-client.js"></script><script defer src="/admin/js/authoring.js?v=polish-1"></script><link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
+<body class="dashboard-body rebuilt-admin">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="student-shell" id="studentShell" data-rebuilt-admin-shell="courses">
+  <div data-rebuilt-admin-sidebar></div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close admin menu" hidden></button>
+  <div class="student-main">
+    <div data-rebuilt-admin-topbar data-title="Courses"></div>
+    <main class="dashboard-content admin-content courses-page" id="main">
+<header class="courses-heading"><div><h1>Courses</h1><p>Every course in the academy.</p></div><a class="primary" href="/admin/html/course.html"><span aria-hidden="true">＋</span> New course</a></header>
+<form id="filters" class="course-list-filters">
+<div class="course-status-tabs" aria-label="Filter by status">
+<button type="button" data-status="" aria-pressed="true">All</button><button type="button" data-status="draft" aria-pressed="false">Draft</button><button type="button" data-status="published" aria-pressed="false">Published</button><button type="button" data-status="archived" aria-pressed="false">Archived</button>
+</div><input type="hidden" name="status" value="">
+<div class="rebuild-inline-filters">
+<select name="category" id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option></select>
+<label class="course-search"><span aria-hidden="true">⌕</span><input name="q" aria-label="Search courses" maxlength="100" type="search" placeholder="Search courses"></label>
+</div>
+</form>
+<p id="status" class="course-list-message portal-loading-state" role="status">Loading courses…</p><div class="portal-layout-skeleton" data-skeleton-kind="courses" aria-hidden="true"></div><div id="listing" hidden class="course-list-table">
+<table><thead><tr>
+<th scope="col" data-sort="course">Course</th><th scope="col" data-sort="status">Status</th><th scope="col" data-sort="access">Access</th><th scope="col" data-sort="lessons">Lessons</th><th scope="col" data-sort="learners">Learners</th><th scope="col" data-sort="rating">Rating</th><th scope="col" data-sort="price">Price</th><th scope="col" data-sort="updated">Updated</th>
+</tr></thead><tbody id="rows"></tbody></table></div>
+<div id="pagination" class="toolbar" hidden><button id="previous">Previous</button><span id="page-count"></span><button id="next">Next</button></div>
+</main></div></div></body></html>
+
+

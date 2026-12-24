@@ -1,0 +1,116 @@
+{
+  "scope": "Local headless browser, cold first navigation then shared cache; external services and WebGL disabled, no login. CLS observed for 1.5s after load; heuristic control names.",
+  "results": [
+    {
+      "file": "index.html",
+      "width": 390,
+      "domReadyMs": 545,
+      "loadMs": 548,
+      "lcpMs": null,
+      "cls": 0,
+      "resources": 33,
+      "scrollWidth": 375,
+      "unnamedControls": [],
+      "shifts": []
+    },
+    {
+      "file": "courses.html",
+      "width": 390,
+      "domReadyMs": 228,
+      "loadMs": 239,
+      "lcpMs": 1472,
+      "cls": 0.0053,
+      "resources": 39,
+      "scrollWidth": 375,
+      "unnamedControls": [],
+      "shifts": [
+        {
+          "value": 0.0053,
+          "nodes": [
+            "FOOTER.site-footer",
+            "BUTTON."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "login.html",
+      "width": 390,
+      "domReadyMs": 128,
+      "loadMs": 148,
+      "lcpMs": 424,
+      "cls": 0.0134,
+      "resources": 21,
+      "scrollWidth": 390,
+      "unnamedControls": [],
+      "shifts": [
+        {
+          "value": 0.0129,
+          "nodes": [
+            "DIV.auth-card"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "signup.html",
+      "width": 390,
+      "domReadyMs": 115,
+      "loadMs": 121,
+      "lcpMs": 380,
+      "cls": 0.0005,
+      "resources": 22,
+      "scrollWidth": 390,
+      "unnamedControls": [],
+      "shifts": []
+    },
+    {
+      "file": "index.html",
+      "width": 1280,
+      "domReadyMs": 350,
+      "loadMs": 366,
+      "lcpMs": 360,
+      "cls": 0,
+      "resources": 32,
+      "scrollWidth": 1265,
+      "unnamedControls": [],
+      "shifts": []
+    },
+    {
+      "file": "courses.html",
+      "width": 1280,
+      "domReadyMs": 259,
+      "loadMs": 267,
+      "lcpMs": 516,
+      "cls": 0.0022,
+      "resources": 38,
+      "scrollWidth": 1265,
+      "unnamedControls": [],
+      "shifts": []
+    },
+    {
+      "file": "login.html",
+      "width": 1280,
+      "domReadyMs": 119,
+      "loadMs": 135,
+      "lcpMs": 124,
+      "cls": 0.0047,
+      "resources": 21,
+      "scrollWidth": 1265,
+      "unnamedControls": [],
+      "shifts": []
+    },
+    {
+      "file": "signup.html",
+      "width": 1280,
+      "domReadyMs": 125,
+      "loadMs": 141,
+      "lcpMs": 124,
+      "cls": 0.0037,
+      "resources": 22,
+      "scrollWidth": 1265,
+      "unnamedControls": [],
+      "shifts": []
+    }
+  ]
+}

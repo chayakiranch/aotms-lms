@@ -1,0 +1,9 @@
+/* Keep shared portal regions stationary during supported same-origin document transitions. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  body.dashboard-body .student-sidebar { view-transition-name: portal-sidebar; }
+  body.dashboard-body .student-topbar { view-transition-name: portal-topbar; }
+  ::view-transition-old(root), ::view-transition-new(root),
+  ::view-transition-old(portal-sidebar), ::view-transition-new(portal-sidebar),
+  ::view-transition-old(portal-topbar), ::view-transition-new(portal-topbar) { animation: none; }
+}

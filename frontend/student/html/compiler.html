@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-session-pending data-progressive-session data-requires-student>
+<head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compiler | AOTMS</title>
+  <link rel="stylesheet" href="../css/session-loading.css?v=student-theme-1">
+  <script src="../../shared/js/theme-init.js?v=light-default-1"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <link rel="stylesheet" href="../../shared/css/common.css?v=signout-spinner-1">
+  <link rel="stylesheet" href="../../shared/css/dashboard.css?v=portal-colors-1">
+  <link rel="stylesheet" href="../css/compiler-page.css?v=portal-colors-1">
+  <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
+  <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
+  <script src="../js/student-session.js?v=signout-spinner-1" defer></script>
+  <script src="../js/navigation.js" defer></script>
+  <script src="../js/dashboard.js?v=real-account-1" defer></script>
+  <script src="../js/dashboard-search.js?v=notifications-2" defer></script>
+  <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+  <script src="../js/compiler-page.js?v=judge0-1" defer></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
+<body class="dashboard-body">
+  <section class="student-session-loading" aria-labelledby="sessionLoadingTitle">
+    <img class="student-session-logo" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd.">
+    <h1 id="sessionLoadingTitle">Opening your learning space</h1>
+    <p role="status">Checking your session…</p>
+    <div class="student-session-skeleton" aria-hidden="true"></div>
+  </section>
+  <a class="skip-link" href="#view">Skip to compiler</a>
+  <div class="student-shell" id="studentShell">
+    <div data-student-navigation="sidebar" data-current="compiler.html"></div>
+    <div class="student-main">
+      <div data-student-navigation="topbar" data-current="compiler.html" data-title="Compiler"></div>
+      <main class="dashboard-content compiler-page" id="view">
+        <div class="compiler-page-grid">
+          <section class="compiler-editor-pane" aria-labelledby="compilerFile">
+            <header class="compiler-pane-bar">
+              <h3 id="compilerFile">main.py</h3>
+              <div class="compiler-toolbar">
+                <label for="compilerLanguage">Language
+                  <select id="compilerLanguage">
+                    <option value="python">Python</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="c">C</option>
+                    <option value="cpp">C++</option>
+                    <option value="java">Java</option>
+                  </select>
+                </label>
+                <button id="compilerReset" type="button">Reset code</button>
+                <button class="compiler-run" id="compilerRun" type="button" aria-describedby="compilerRunnerStatus">Run code</button>
+                <button id="compilerStop" type="button" disabled>Stop</button>
+              </div>
+            </header>
+            <p class="compiler-runner-notice" id="compilerRunnerStatus">Code runs in an isolated Judge0 CE environment.</p>
+            <div class="compiler-source">
+              <div id="compilerGutter" aria-hidden="true"><pre>1</pre></div>
+              <textarea id="compilerSource" aria-label="Source code" aria-describedby="compilerEditorHint" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+            </div>
+            <footer class="compiler-editor-footer">
+              <span id="compilerCursor">Line 1, Column 1</span>
+              <span id="compilerEditorHint">Tab indents. Esc, then Tab, moves focus.</span>
+            </footer>
+          </section>
+          <div class="compiler-io">
+            <section class="compiler-io-pane" aria-labelledby="compilerInputTitle">
+              <header class="compiler-pane-bar"><h3 id="compilerInputTitle">Standard input</h3></header>
+              <textarea id="compilerInput" aria-label="Standard input" placeholder="Enter one input value per line" spellcheck="false"></textarea>
+            </section>
+            <section class="compiler-io-pane compiler-output-pane" aria-labelledby="compilerOutputTitle">
+              <header class="compiler-pane-bar">
+                <h3 id="compilerOutputTitle">Output</h3>
+                <span class="compiler-runner-badge" id="compilerRunState" role="status">Ready</span>
+              </header>
+              <pre class="compiler-console" id="compilerOutput" tabindex="0" aria-label="Program output">Program output and errors will appear here.</pre>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+  <script src="../../shared/js/portal-navigation.js?v=learning-streak-1"></script>
+  <script src="../../shared/js/course-api.js?v=learning-streak-1"></script>
+  <script>PortalNavigation.mount();</script>
+</body>
+</html>
+
+

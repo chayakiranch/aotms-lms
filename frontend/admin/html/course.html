@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en" data-page="course">
+<head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Course Editor | AOTMS Admin</title>
+  <link rel="icon" type="image/png" href="/shared/assets/logo-icon.png">
+  <script src="/shared/js/theme-init.js?v=light-default-1"></script>
+  <link rel="stylesheet" href="/shared/css/common.css?v=signout-spinner-1">
+  <link rel="stylesheet" href="/shared/css/dashboard.css?v=portal-colors-1">
+  <link rel="stylesheet" href="/shared/css/unsaved-changes.css?v=1">
+  <link rel="stylesheet" href="/admin/css/portal.css?v=qa-compact-5">
+  <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
+  <script defer src="/shared/js/portal-navigation.js?v=learning-streak-1"></script>
+  <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
+  <script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="/student/js/auth-client.js"></script>
+  <script defer src="/shared/js/unsaved-changes.js?v=1"></script>
+  <script defer src="/admin/js/course-workspace.js?v=unsaved-1"></script>
+  <script defer src="/admin/js/authoring.js?v=unsaved-1"></script>
+  <link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6">
+  <script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script>
+  <script src="/shared/js/portal-loading.js?v=layout-5" defer></script>
+  <script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script>
+<link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+  <script defer src="/admin/js/phase-three.js?v=2"></script>
+  <link rel="stylesheet" href="/admin/css/phase-three.css?v=1">
+</head>
+<body class="dashboard-body rebuilt-admin">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="student-shell" id="studentShell" data-rebuilt-admin-shell="courses">
+    <div data-rebuilt-admin-sidebar></div>
+    <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close admin menu" hidden></button>
+    <div class="student-main">
+      <div data-rebuilt-admin-topbar data-title="Course Editor"></div>
+      <main class="dashboard-content admin-content course-editor-page" id="main">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/admin">Administration</a></li>
+            <li><a href="/admin/html/courses.html">Courses</a></li>
+            <li aria-current="page">Course Editor</li>
+          </ol>
+        </nav>
+
+        <p class="portal-loading-state sr-only" id="status" role="status"></p>
+        <div class="portal-layout-skeleton" data-skeleton-kind="editor" aria-hidden="true"></div>
+
+        <div id="course-editor" hidden>
+          <header class="course-editor-heading">
+            <div>
+              <p id="course-state" class="course-state">Private draft</p>
+              <h1 id="editor-title">New course</h1>
+              <p id="editor-address" class="muted"></p>
+            </div>
+            <a class="back-link" href="/admin/html/courses.html">← Courses</a>
+          </header>
+
+          <nav aria-label="Course editor" class="editor-tabs">
+            <a data-editor-tab="details" href="#details" aria-current="page">Details</a>
+            <a data-editor-tab="information" class="inactive-tab" href="#" aria-disabled="true">Course Information</a>
+            <a data-editor-tab="pricing" class="inactive-tab" href="#" aria-disabled="true">Pricing</a>
+            <a data-editor-tab="curriculum" class="inactive-tab" href="#" aria-disabled="true">Curriculum</a>
+            <a data-editor-tab="reviews" class="inactive-tab" href="#" aria-disabled="true">Reviews</a>
+            <a data-editor-tab="questions" class="inactive-tab" href="#" aria-disabled="true">Questions</a>
+            <a data-editor-tab="student-qa" class="inactive-tab" href="#" aria-disabled="true">Student Q&amp;A</a>
+            <a data-editor-tab="announcements" class="inactive-tab" href="#" aria-disabled="true">Announcements</a>
+            <a data-editor-tab="learners" class="inactive-tab" href="#" aria-disabled="true">Learners</a>
+          </nav>
+
+          <div class="course-editor-layout">
+            <form id="details" class="editor course-details-form" hidden>
+              <div id="pane-details" class="editor-subpane">
+                <section class="detail-section" aria-labelledby="basics-heading">
+                  <h2 id="basics-heading">Basics</h2>
+                  <p class="section-help">How the course is named, categorized, and discovered.</p>
+                  <label>Course title<input name="title" maxlength="100" required></label>
+                  <label>Subtitle <span class="optional">Optional</span><input name="subtitle" maxlength="180"><small>One sentence shown under the title on the course page.</small></label>
+                  <label>Summary<textarea name="intro" maxlength="500" rows="2" required></textarea><small>Short introduction shown on cards and the course header.</small></label>
+                  <label>Course address<input name="slug" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" required aria-describedby="slug-help"><small id="slug-help">Used in the public course URL. Existing links keep their permanent ID.</small></label>
+                  <div class="form-grid">
+                    <label>Difficulty level
+                      <select name="level">
+                        <option value="">Choose a level</option>
+                        <option>Beginner</option>
+                        <option>Intermediate</option>
+                        <option>Advanced</option>
+                        <option>All levels</option>
+                      </select>
+                    </label>
+                    <label>Language
+                      <div class="ce-lang-picker">
+                        <input id="language-search" type="search" placeholder="Search language (e.g. English, Hindi)" autocomplete="off" aria-label="Search language">
+                        <select name="language" id="language-select" aria-label="Course language"></select>
+                      </div>
+                    </label>
+                  </div>
+                  <label>Categories <small>Choose up to 10. The first category sets generated cover colours.</small></label>
+                  <div id="category-options" class="category-options"></div>
+                  <a class="manage-categories" href="/admin/html/categories.html" target="_blank" rel="noopener">Manage categories ↗</a>
+                </section>
+
+                <section class="detail-section" aria-labelledby="cover-heading">
+                  <h2 id="cover-heading">Cover image</h2>
+                  <p class="section-help">Use a widescreen image or adjust its crop. A branded cover is generated when no image is supplied.</p>
+                  <div class="cover-row">
+                    <div class="cover-preview">
+                      <img id="cover-preview" alt="" hidden>
+                      <div id="cover-fallback"><strong id="cover-title"></strong></div>
+                    </div>
+                    <div class="cover-actions">
+                      <button id="choose-cover" type="button">Upload cover</button>
+                      <button id="crop-cover" type="button" hidden>Edit image</button>
+                      <button id="remove-cover" type="button" hidden>Remove</button>
+                      <input id="cover-file" type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Upload a cover image">
+                      <details id="cover-pos-controls" class="ce-cover-pos" hidden><summary>Adjust image position</summary>
+                        <label>Horizontal position <input id="cover-pos-x" type="range" min="0" max="100" value="50"></label>
+                        <label>Vertical position <input id="cover-pos-y" type="range" min="0" max="100" value="50"></label>
+                      </details>
+                      <p id="cover-status" role="status"></p>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="detail-section" aria-labelledby="featured-heading">
+                  <h2 id="featured-heading">Catalog visibility</h2>
+                  <div class="course-access-options">
+                    <label class="course-toggle">
+                      <span><strong>Featured course</strong><small>Show featured courses first in the course catalog.</small></span>
+                      <input type="checkbox" name="featured">
+                    </label>
+                  </div>
+                </section>
+              </div>
+
+              <div id="pane-information" class="editor-subpane" hidden>
+                <section class="detail-section ce-info-section" aria-labelledby="outcomes-heading">
+                  <div class="ce-section-head">
+                    <div class="ce-section-copy">
+                      <h2 id="outcomes-heading">Learning outcomes</h2>
+                      <p class="section-help">Describe what learners will achieve after completing this course.</p>
+                    </div>
+                    <label class="ce-switch" aria-label="Show learning outcomes on course page">
+                      <input type="checkbox" data-vis="outcomes" checked>
+                      <span class="ce-switch-track" aria-hidden="true"></span>
+                      <span class="ce-switch-state">On</span>
+                    </label>
+                  </div>
+                  <div id="outcome-list" class="repeat-list"></div>
+                  <div class="repeat-add"><input id="outcome-input" maxlength="240" placeholder="Add a learning outcome"><button id="add-outcome" type="button">+ Add</button></div>
+                </section>
+
+                <section class="detail-section ce-info-section" aria-labelledby="description-heading">
+                  <div class="ce-section-head">
+                    <div class="ce-section-copy">
+                      <h2 id="description-heading">Course description</h2>
+                      <p class="section-help">Provide a detailed explanation of the course, its content, and what learners can expect.</p>
+                    </div>
+                    <label class="ce-switch" aria-label="Show course description on course page">
+                      <input type="checkbox" data-vis="description" checked>
+                      <span class="ce-switch-track" aria-hidden="true"></span>
+                      <span class="ce-switch-state">On</span>
+                    </label>
+                  </div>
+                  <div class="ce-rte" id="ce-rte">
+                    <div class="ce-rte-toolbar" role="toolbar" aria-label="Description formatting">
+                      <select id="rte-block" aria-label="Text style">
+                        <option value="p">Paragraph</option>
+                        <option value="h2">Heading 2</option>
+                        <option value="h3">Heading 3</option>
+                      </select>
+                      <span class="ce-rte-sep" aria-hidden="true"></span>
+                      <button type="button" data-rte="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
+                      <button type="button" data-rte="italic" title="Italic (Ctrl+I)"><em>I</em></button>
+                      <button type="button" data-rte="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+                      <span class="ce-rte-sep" aria-hidden="true"></span>
+                      <button type="button" data-rte="insertUnorderedList" title="Bulleted list">• List</button>
+                      <button type="button" data-rte="insertOrderedList" title="Numbered list">1. List</button>
+                      <span class="ce-rte-sep" aria-hidden="true"></span>
+                      <button type="button" id="rte-link" title="Insert link">Link</button>
+                      <button type="button" id="rt-insert-image" title="Insert image">Image</button>
+                      <button type="button" id="rte-inline-code" title="Inline code">&lt;/&gt;</button>
+                      <button type="button" id="rte-code-block" title="Code block">Code</button>
+                      <span class="ce-rte-sep" aria-hidden="true"></span>
+                      <button type="button" data-rte="undo" title="Undo (Ctrl+Z)">Undo</button>
+                      <button type="button" data-rte="redo" title="Redo (Ctrl+Y)">Redo</button>
+                      <button type="button" id="rte-expand" class="ce-rte-expand" title="Expand writing area" aria-pressed="false">Expand</button>
+                      <input id="rt-image-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                    </div>
+                    <div id="rte-editor" class="ce-rte-surface" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="description-heading" data-placeholder="Write your detailed course description here..."></div>
+                    <div id="description-preview" class="ce-rte-preview description-preview" hidden></div>
+                    <div class="ce-rte-footer">
+                      <span id="rte-word-count">0 words</span>
+                      <div class="write-preview" role="group" aria-label="Description mode">
+                        <button type="button" id="description-write" aria-pressed="true">Write</button>
+                        <button type="button" id="description-preview-tab" aria-pressed="false">Preview</button>
+                      </div>
+                    </div>
+                  </div>
+                  <textarea name="description" maxlength="15000" hidden aria-hidden="true"></textarea>
+                </section>
+
+                <section class="detail-section ce-info-section" aria-labelledby="req-heading">
+                  <div class="ce-section-head">
+                    <div class="ce-section-copy">
+                      <h2 id="req-heading">Requirements</h2>
+                      <p class="section-help">Prerequisites or prior knowledge learners should have before starting.</p>
+                    </div>
+                    <label class="ce-switch" aria-label="Show requirements on course page">
+                      <input type="checkbox" data-vis="requirements" checked>
+                      <span class="ce-switch-track" aria-hidden="true"></span>
+                      <span class="ce-switch-state">On</span>
+                    </label>
+                  </div>
+                  <div id="requirement-list" class="repeat-list"></div>
+                  <div class="repeat-add"><input id="requirement-input" maxlength="240" placeholder="Add a requirement"><button id="add-requirement" type="button">+ Add</button></div>
+                </section>
+
+                <section class="detail-section ce-info-section" aria-labelledby="aud-heading">
+                  <div class="ce-section-head">
+                    <div class="ce-section-copy">
+                      <h2 id="aud-heading">Target audience</h2>
+                      <p class="section-help">Specify who this course is designed for.</p>
+                    </div>
+                    <label class="ce-switch" aria-label="Show target audience on course page">
+                      <input type="checkbox" data-vis="audience" checked>
+                      <span class="ce-switch-track" aria-hidden="true"></span>
+                      <span class="ce-switch-state">On</span>
+                    </label>
+                  </div>
+                  <div id="audience-list" class="repeat-list"></div>
+                  <div class="repeat-add"><input id="audience-input" maxlength="240" placeholder="Who should take this course?"><button id="add-audience" type="button">+ Add</button></div>
+                </section>
+
+                <section class="detail-section ce-info-section" aria-labelledby="topics-heading">
+                  <div class="ce-section-head">
+                    <div class="ce-section-copy">
+                      <h2 id="topics-heading">Related topics</h2>
+                      <p class="section-help">Add concise topic tags shown on the Course Information page.</p>
+                    </div>
+                    <label class="ce-switch" aria-label="Show related topics on course page">
+                      <input type="checkbox" data-vis="topics" checked>
+                      <span class="ce-switch-track" aria-hidden="true"></span>
+                      <span class="ce-switch-state">On</span>
+                    </label>
+                  </div>
+                  <div id="topic-list" class="ce-tag-list"></div>
+                  <div class="repeat-add"><input id="topic-input" maxlength="60" placeholder="Add a topic tag (e.g. Python, REST APIs)"><button id="add-topic" type="button">+ Add</button></div>
+                </section>
+
+                <section class="detail-section ce-info-section" aria-labelledby="projects-heading">
+                  <div class="ce-section-head">
+                    <div class="ce-section-copy">
+                      <h2 id="projects-heading">Practical projects and exercises</h2>
+                      <p class="section-help">Add hands-on projects with titles, descriptions, and optional showcase images.</p>
+                    </div>
+                    <label class="ce-switch" aria-label="Show practical projects on course page">
+                      <input type="checkbox" data-vis="projects" checked>
+                      <span class="ce-switch-track" aria-hidden="true"></span>
+                      <span class="ce-switch-state">On</span>
+                    </label>
+                  </div>
+                  <div id="projects-list" class="ce-accordion-list"></div>
+                  <div class="ce-inline-add-row">
+                    <button type="button" id="add-project">+ Add project</button>
+                    <small id="project-image-status" role="status"></small>
+                  </div>
+                  <input type="file" id="project-image-file" accept="image/png,image/jpeg,image/webp" hidden>
+                  <textarea name="projectOverview" rows="2" maxlength="4000" hidden aria-hidden="true"></textarea>
+                </section>
+
+                <section class="detail-section ce-info-section" aria-labelledby="faq-heading">
+                  <div class="ce-section-head">
+                    <div class="ce-section-copy">
+                      <h2 id="faq-heading">Frequently asked questions</h2>
+                      <p class="section-help">Keep FAQs compact and expand individual items to edit.</p>
+                    </div>
+                    <label class="ce-switch" aria-label="Show FAQs on course page">
+                      <input type="checkbox" data-vis="faqs" checked>
+                      <span class="ce-switch-track" aria-hidden="true"></span>
+                      <span class="ce-switch-state">On</span>
+                    </label>
+                  </div>
+                  <div id="information-faqs" class="ce-accordion-list"></div>
+                  <button type="button" id="add-faq">+ Add FAQ</button>
+                </section>
+
+                <section class="detail-section ce-info-section" aria-labelledby="related-heading">
+                  <div class="ce-section-head">
+                    <div class="ce-section-copy">
+                      <h2 id="related-heading">Related courses</h2>
+                      <p class="section-help">Recommend published courses on the Course Information page.</p>
+                    </div>
+                  </div>
+                  <label>Recommendation mode
+                    <select name="relatedMode">
+                      <option value="automatic">Automatic (matching categories)</option>
+                      <option value="manual">Manual selection</option>
+                      <option value="disabled">Disabled</option>
+                    </select>
+                  </label>
+                  <div id="information-related" hidden>
+                    <div class="ce-related-search-row">
+                      <input id="related-search" type="search" placeholder="Search published courses…" aria-label="Search published courses">
+                    </div>
+                    <div id="related-catalog-picker" class="ce-related-picker"></div>
+                    <h4>Selected related courses</h4>
+                    <div id="related-selection"></div>
+                  </div>
+                </section>
+              </div>
+
+              <!-- Legacy hidden access fields kept synchronized with Pricing tab for Information PUT contract -->
+              <input type="hidden" name="access" value="free">
+              <input type="hidden" name="enrollment" value="open">
+              <input type="hidden" name="accessPeriod" value="lifetime">
+              <input type="hidden" name="accessDays" value="">
+              <input type="checkbox" name="certificateEnabled" hidden>
+
+              <div class="editor-actions">
+                <button type="submit" class="primary">Save draft</button>
+                <button type="button" id="discard-details">Discard changes</button>
+                <a href="/admin/html/courses.html">Back to Courses</a>
+                <p id="save-status" role="status"></p>
+              </div>
+            </form>
+
+            <section id="course-workspace" class="workspace-panel" aria-label="Course editor section" hidden></section>
+
+            <aside class="status-panel" aria-labelledby="status-heading">
+              <div class="status-panel-heading">
+                <h2 id="status-heading">Status</h2>
+                <span id="status-badge" class="status-badge">Draft</span>
+              </div>
+              <p id="status-summary">Private draft · not published</p>
+              <button id="publish-action" type="button" disabled>Publish</button>
+              
+              <button id="student-preview-modal-btn" class="quiet-action" type="button" hidden>Student preview</button>
+              <a id="learning-preview-action" class="quiet-action" target="_blank" rel="noopener" hidden>Preview classroom ↗</a>
+              
+              <a id="catalog-action" class="quiet-action" hidden>View in catalog ↗</a>
+              <details class="status-more" id="status-more" hidden><summary>More actions</summary><button id="unpublish-action" class="quiet-action" type="button" hidden>Unpublish</button><button id="archive-action" class="quiet-action" type="button" disabled>Archive</button>
+              <button id="restore-action" class="quiet-action" type="button" hidden>Restore course</button>
+              <button id="delete-action" class="quiet-action danger" type="button" hidden>Delete draft</button></details>
+              <p id="action-status" role="status"></p>
+              <div class="publish-checklist">
+                <h3>Before publishing</h3>
+                <ul id="publish-checks">
+                  <li data-check="title">Add a course title</li>
+                  <li data-check="intro">Write a course summary</li>
+                  <li data-check="cover">Course cover or generated cover ready</li>
+                  <li data-check="pricing">Pricing configured validly</li>
+                  <li data-check="curriculum">Add at least one module and lesson</li>
+                  <li data-check="previews">Free preview lessons valid</li>
+                  <li data-check="certificate">Certificate requirements valid</li>
+                </ul>
+                <p id="publish-help">Save changes before publishing.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <dialog id="student-preview-dialog" class="ce-preview-dialog" aria-labelledby="student-preview-title">
+          <div class="ce-preview-bar">
+            <strong id="student-preview-title">Student preview (Saved draft)</strong>
+            <div class="ce-preview-controls">
+              <div class="ce-vp-group" role="group" aria-label="Viewport size">
+                <button type="button" data-vp="desktop" aria-pressed="true">Desktop</button>
+                <button type="button" data-vp="tablet" aria-pressed="false">Tablet</button>
+                <button type="button" data-vp="mobile" aria-pressed="false">Mobile</button>
+              </div>
+              <div class="ce-vp-group" role="group" aria-label="Preview theme">
+                <button type="button" data-ptheme="light" aria-pressed="true">Light</button>
+                <button type="button" data-ptheme="dark" aria-pressed="false">Dark</button>
+              </div>
+              <div class="ce-vp-group" role="group" aria-label="Preview zoom">
+                <button type="button" data-zoom="fit" aria-pressed="true">Fit</button>
+                <button type="button" data-zoom="actual" aria-pressed="false">100%</button>
+              </div>
+              <button type="button" id="student-preview-fullscreen">Fullscreen</button>
+              <a id="student-preview-ext" target="_blank" rel="noopener">Open tab ↗</a>
+              <button type="button" id="student-preview-close">Close</button>
+            </div>
+          </div>
+          <div class="ce-preview-stage" data-vp="desktop">
+            <iframe id="student-preview-frame" title="Student course preview"></iframe>
+          </div>
+        </dialog>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
+
+

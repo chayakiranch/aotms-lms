@@ -1,0 +1,15 @@
+STUDENT TEST COURSE WORKSHEET
+
+1. Open this worksheet in the document lesson and scroll through it.
+2. Download it and confirm you can open the downloaded copy.
+3. Open the Python exercise and print Hello world.
+4. Open the JavaScript exercise and log Hello world.
+5. Take the practice quiz and check the feedback.
+6. Take the fullscreen exam. On a separate attempt, exit fullscreen to test cancellation.
+
+Practice:
+A string is text that appears inside quotation marks.
+Python uses print("Hello world") to display a string.
+JavaScript uses console.log("Hello world") to display a string in the exercise output.
+
+End of worksheet.

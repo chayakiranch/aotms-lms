@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-session-pending data-progressive-session data-requires-student>
+<head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
+  <link rel="stylesheet" href="../css/session-loading.css?v=student-theme-1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Purchases | AOTMS</title>
+  <script src="../../shared/js/theme-init.js?v=light-default-1"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <link rel="icon" href="../../shared/assets/logo-icon.png">
+  <link rel="stylesheet" href="../../shared/css/common.css?v=signout-spinner-1">
+  <link rel="stylesheet" href="../../shared/css/dashboard.css?v=portal-colors-1">
+  <link rel="stylesheet" href="../css/my-courses.css?v=portal-type-1">
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../../shared/js/portal-navigation.js?v=learning-streak-1" defer></script>
+  <script src="../../shared/js/course-authoring.js?v=inline-actions-2" defer></script>
+  <script src="../../shared/js/course-access.js?v=db-courses-1" defer></script>
+  <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
+  <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
+  <script src="../js/student-session.js?v=signout-spinner-1" defer></script>
+  <script src="../../shared/js/payments-ui.js?v=portal-colors-1" defer></script>
+  <script src="../js/dashboard.js?v=real-account-1" defer></script>
+  <script src="../js/dashboard-search.js?v=notifications-2" defer></script>
+  <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+  <script src="../../shared/js/course-api.js?v=learning-streak-1"></script>
+  <link rel="stylesheet" href="../../shared/css/payments.css">
+  <link rel="stylesheet" href="../css/my-purchases.css?v=portal-colors-1">
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
+<body class="dashboard-body">
+  <section class="student-session-loading" aria-labelledby="sessionLoadingTitle">
+    <img class="student-session-logo" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd." fetchpriority="high">
+    <h1 id="sessionLoadingTitle">Opening your learning space</h1>
+    <p role="status">Checking your session…</p>
+    <div class="student-session-skeleton" aria-hidden="true"></div>
+    <noscript><p>Enable JavaScript to sign in and use the student portal.</p></noscript>
+  </section>
+  <a class="skip-link" href="#view">Skip to purchases</a>
+  <div class="student-shell" id="studentShell">
+    <div data-student-navigation="sidebar" data-current="my-purchases.html"></div>
+    <div class="student-main">
+      <div data-student-navigation="topbar" data-title="My Purchases"></div>
+      <main class="dashboard-content purchases-content" id="view" tabindex="-1">
+        <section aria-labelledby="purchasesTitle">
+          <div class="purchases-heading">
+            <div><h2 id="purchasesTitle">My purchases</h2><p>Your one-time course purchases, newest first.</p></div>
+            <a class="btn btn-outline btn-sm" href="courses.html">Browse courses</a>
+          </div>
+          <dl class="purchases-stats" aria-label="Purchase summary">
+            <div><dt>Total paid</dt><dd id="purchaseTotalPaid">—</dd></div>
+            <div><dt>Active courses</dt><dd id="purchaseActiveCourses">—</dd></div>
+            <div class="purchases-stat-attention"><dt>Needs your attention</dt><dd id="purchaseNeedsAttention">—</dd></div>
+          </dl>
+          <div class="purchases-filters" role="group" aria-label="Filter purchases">
+            <button type="button" data-purchase-view="all" aria-pressed="true"><span data-purchase-all-label>All</span> <span data-purchase-count></span></button>
+            <button type="button" data-purchase-view="attention" aria-pressed="false">Needs action <span></span></button>
+            <button type="button" data-purchase-view="paid" aria-pressed="false">Paid <span></span></button>
+            <button type="button" data-purchase-view="refunded" aria-pressed="false">Refunded <span></span></button>
+          </div>
+          <div id="paymentsRoot" class="portal-empty-loading" data-payment-view="student"></div><div class="portal-layout-skeleton sk-empty-sibling" aria-hidden="true" data-skeleton-kind="table"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+</body>
+</html>
+
+

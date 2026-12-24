@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-page="grading">
+<head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grading | AOTMS Admin</title>
+<link rel="icon" href="/shared/assets/logo-icon.png"><script src="/shared/js/theme-init.js?v=light-default-1"></script>
+<link rel="stylesheet" href="/shared/css/common.css?v=signout-spinner-1"><link rel="stylesheet" href="/shared/css/dashboard.css?v=portal-colors-1">
+<link rel="stylesheet" href="/admin/css/portal.css?v=grading-3">
+<script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
+<script defer src="/shared/js/portal-navigation.js?v=learning-streak-1"></script>
+<script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
+<script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="/student/js/auth-client.js"></script><script defer src="/admin/js/review.js?v=inline-actions-6"></script><link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
+<body class="dashboard-body rebuilt-admin"><a class="skip-link" href="#main">Skip to content</a>
+<div class="student-shell" id="studentShell" data-rebuilt-admin-shell="grading">
+<div data-rebuilt-admin-sidebar></div><button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close admin menu" hidden></button>
+<div class="student-main"><div data-rebuilt-admin-topbar data-title="Grading"></div>
+<main class="dashboard-content admin-content commerce-page review-page grading-page" id="main"><header class="courses-heading"><div><h1>Grading &amp; Exams</h1><p>Review recorded quiz, exam, and coding submission results across the academy.</p></div><button id="grading-refresh" type="button">Refresh</button></header>
+<div class="rebuild-stats-strip" id="grading-summary">
+  <div class="rebuild-stat-box"><span>Total submissions</span><strong id="grade-total">—</strong></div>
+  <div class="rebuild-stat-box"><span>Passed</span><strong id="grade-passed">—</strong></div>
+  <div class="rebuild-stat-box"><span>Failed / Timed out</span><strong id="grade-failed">—</strong></div>
+  <div class="rebuild-stat-box"><span>Pass rate</span><strong id="grade-rate">—</strong></div>
+</div>
+<div class="moderation-toolbar"><div class="course-status-tabs" id="filters" aria-label="Assessment status"></div><div class="moderation-primary-filters"><div class="moderation-search-wrap"><input id="grading-search" type="search" placeholder="Search learner or assessment" aria-label="Search grading results"></div><button id="grading-advanced" type="button" aria-expanded="false" aria-controls="grading-extra">Filters <span aria-hidden="true">⌄</span></button></div></div>
+<div id="grading-extra" class="moderation-extra-filters" hidden><label>Course<select id="course-filter" aria-label="Filter by course"><option value="">All courses</option></select></label><label>Assessment type<select id="grading-kind" aria-label="Assessment type"><option value="">All types</option><option value="quiz">Quiz</option><option value="exam">Final exam</option><option value="coding">Coding task</option></select></label><label>From date<input id="grading-from" type="date"></label><label>To date<input id="grading-to" type="date"></label><button id="grading-clear" type="button">Clear filters</button></div>
+<div id="grading-count" class="course-list-message" aria-live="polite"></div>
+<div id="listing" class="course-list-table" hidden><table><thead><tr><th>Learner</th><th>Assessment</th><th>Type</th><th>Score</th><th>Status</th><th>Submitted</th><th aria-label="Details"></th></tr></thead><tbody id="rows"></tbody></table></div>
+<dialog id="grading-dialog" class="moderation-sheet grading-sheet" aria-labelledby="grading-title"><header class="moderation-sheet-header"><div><h2 id="grading-title">Submission details</h2><p id="grading-subtitle"></p></div><button id="grading-close" type="button" aria-label="Close submission details">×</button></header><div id="grading-detail" class="moderation-sheet-body"></div><footer class="moderation-sheet-footer"><button id="grading-next" type="button">Next result</button></footer></dialog>
+<p id="notice" class="course-list-message portal-loading-state" role="status">Loading…</p><div class="portal-layout-skeleton" data-skeleton-kind="table" aria-hidden="true"></div>
+<div class="learner-more"><button id="more" hidden>Load more</button></div>
+</main></div></div></body></html>
+
+

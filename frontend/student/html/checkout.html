@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | AOTMS</title>
+  <link rel="icon" href="../../shared/assets/logo-icon.png">
+  <script src="../../shared/js/theme-init.js?v=light-default-1"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <link rel="stylesheet" href="../../shared/css/common.css?v=signout-spinner-1">
+  <link rel="stylesheet" href="../css/checkout.css?v=coupon-layout-1">
+  <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
+  <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
+  <script src="../../shared/js/course-api.js?v=learning-streak-1" defer></script>
+  <script src="../js/checkout.js?v=coupon-layout-1" defer></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
+<body class="checkout-body">
+  <a class="skip-link" href="#checkoutMain">Skip to checkout</a>
+  <header class="checkout-header">
+    <div class="checkout-header-inner">
+      <a href="dashboard.html" aria-label="AOTMS student dashboard"><img src="../../shared/assets/aotms-logo.png" width="144" height="37" alt="AOTMS"></a>
+      <a class="checkout-link" id="checkoutBack" href="courses.html">Back to courses</a>
+    </div>
+  </header>
+  <main id="checkoutMain" class="checkout-main">
+    <div class="checkout-grid">
+      <section class="checkout-card checkout-course" aria-labelledby="checkoutCourseHeading">
+        <h1>Checkout</h1>
+        <section class="checkout-method" id="checkoutPayment" aria-labelledby="checkoutMethodHeading">
+          <h2 id="checkoutMethodHeading">Payment method</h2>
+          <div class="checkout-test">
+            <p><strong>Test mode.</strong> Proceed simulates a payment and enrolls you. No money will be charged.</p>
+          </div>
+          <form id="checkoutMethodForm">
+            <fieldset id="checkoutMethods" disabled>
+              <legend class="sr-only">Choose a payment method</legend>
+              <div class="checkout-option">
+                <label><input type="radio" name="method" value="upi" aria-controls="checkout-upi"> UPI</label>
+                <div class="checkout-option-details" id="checkout-upi" hidden>
+                  <p>After generating the QR code you can use your preferred UPI app to complete the payment.</p>
+                  <p>Click the “Proceed” button to generate a QR code for UPI payment.</p>
+                  <p><strong>In test mode, Proceed enrolls you without generating a QR code.</strong></p>
+                </div>
+              </div>
+              <div class="checkout-option">
+                <label><input type="radio" name="method" value="card" aria-controls="checkout-card"> Cards</label>
+                <div class="checkout-option-details" id="checkout-card" hidden>
+                  <p>Demo card details for test checkout.</p>
+                  <div class="checkout-card-fields">
+                    <label>Card number<input type="text" value="•••• •••• •••• 4242" readonly></label>
+                    <label>Name on card<input type="text" value="Test Student" readonly></label>
+                    <label>Expiry<input type="text" value="12 / 30" readonly></label>
+                    <label>CVC<input type="text" value="•••" readonly></label>
+                  </div>
+                </div>
+              </div>
+              <div class="checkout-option">
+                <label><input type="radio" name="method" value="bank" aria-controls="checkout-bank"> Net banking</label>
+                <div class="checkout-option-details" id="checkout-bank" hidden>
+                  <label for="checkoutBank">Select a bank for the simulation</label>
+                  <select id="checkoutBank" disabled>
+                    <option value="">Choose a bank</option>
+                    <option>State Bank of India</option>
+                    <option>HDFC Bank</option>
+                    <option>ICICI Bank</option>
+                    <option>Axis Bank</option>
+                    <option>Kotak Mahindra Bank</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+          </form>
+        </section>
+        <h2 id="checkoutCourseHeading">Order details</h2>
+        <div class="checkout-course-details" id="checkoutCourse" hidden>
+          <img id="checkoutCover" src="../../shared/assets/logo-icon.png" width="64" height="64" alt="">
+          <div><h3 id="checkoutTitle"></h3><p id="checkoutAccess"></p></div>
+        </div>
+      </section>
+      <section class="checkout-card checkout-summary" aria-labelledby="checkoutSummaryHeading">
+        <h2 id="checkoutSummaryHeading">Order summary</h2>
+        <dl id="checkoutTotals" hidden>
+          <div><dt>Course price</dt><dd id="checkoutPrice"></dd></div>
+          <div class="checkout-total"><dt>Total</dt><dd id="checkoutTotal"></dd></div>
+        </dl>
+        <p class="portal-loading-state" id="checkoutStatus" role="status">Loading checkout…</p><div class="portal-layout-skeleton" data-skeleton-kind="course-info" aria-hidden="true"></div>
+        <div id="checkoutProceedArea" class="checkout-actions">
+          <button class="btn btn-primary" id="checkoutProceed" type="submit" form="checkoutMethodForm" aria-describedby="checkoutStatus" disabled>Proceed</button>
+        </div>
+        <div id="checkoutActions" class="checkout-actions"></div>
+        <a class="checkout-link" href="my-purchases.html">Go to My Purchases</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
+
+

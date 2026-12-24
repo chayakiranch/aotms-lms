@@ -1,0 +1,136 @@
+<!doctype html>
+<!-- [CHANGED] Shared learning template; no duplicated student/editor lesson markup. -->
+<html lang="en" data-session-pending data-progressive-session data-requires-student>
+<head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script><script>
+if (new URLSearchParams(location.search).get('adminPreview') !== '1') {
+  window.classroomVerifiedSession = new Promise(resolve => { window.settleClassroomSession = resolve; });
+}
+</script>
+<script>
+/* Opt-in classroom timings: add ?perf=1 (or &perf=1) to the lesson URL. */
+(() => {
+  if (new URLSearchParams(location.search).get('perf') !== '1') return;
+  const classroomTimingProbe = { classroom: null, video: null, playing: null };
+  let output;
+  const key = 'aotms-perf:' + new URLSearchParams(location.search).get('course');
+  const now = () => Math.round(performance.now());
+  function display() {
+    if (!document.body) return;
+    if (!output) {
+      output = document.createElement('pre');
+      output.id = 'classroomTimingProbe';
+      output.setAttribute('aria-label', 'Classroom timing results');
+      Object.assign(output.style, {position:'fixed',bottom:'8px',right:'8px',zIndex:'2147483647',
+        padding:'10px',background:'#10243b',color:'#fff',font:'12px/1.5 monospace',
+        borderRadius:'6px',pointerEvents:'none',whiteSpace:'pre-wrap',maxWidth:'95vw'});
+      document.body.append(output);
+    }
+    const rows = JSON.parse(sessionStorage.getItem(key) || '[]');
+    const current = classroomTimingProbe;
+    const line = 'Classroom ' + (current.classroom ?? '…') + ' ms | video ready ' +
+      (current.video ?? '…') + ' ms | video after classroom ' +
+      (current.video !== null && current.classroom !== null ? current.video-current.classroom : '…') + ' ms';
+    const resources = performance.getEntriesByType('resource').flatMap(r => {
+      const path = new URL(r.name).pathname;
+      let label = path.includes('/auth/config') ? 'auth-config' :
+        path.includes('/auth/session') ? 'auth-session' :
+        path.includes('/learning') && path.includes('/courses/') ? 'course-data' :
+        path.includes('/private-video/') ? 'video' :
+        path.includes('/me/account') ? 'profile' : '';
+      return label ? [label + '@' + Math.round(r.startTime) + '+' + Math.round(r.duration) + 'ms'] : [];
+    });
+    output.textContent = 'Current: ' + line + (rows.length ? '\nPrevious: ' + rows.join('\n') : '') +
+      '\nRequests: ' + resources.join(' | ');
+  }
+  function recordVideo() {
+    if (classroomTimingProbe.video !== null) return;
+    classroomTimingProbe.video = now();
+    const c = classroomTimingProbe;
+    const rows = JSON.parse(sessionStorage.getItem(key) || '[]');
+    rows.unshift('classroom=' + c.classroom + ', video=' + c.video + ', gap=' + (c.video-c.classroom) + ' ms');
+    sessionStorage.setItem(key, JSON.stringify(rows.slice(0,5)));
+    display();
+  }
+  document.addEventListener('loadeddata', e => { if (e.target instanceof HTMLVideoElement) recordVideo(); }, true);
+  document.addEventListener('playing', e => { if (e.target instanceof HTMLVideoElement) classroomTimingProbe.playing = now(); }, true);
+  const observer = new MutationObserver(() => {
+    if (classroomTimingProbe.classroom === null && document.querySelector('.classroom-workspace .v2-center > *')) {
+      classroomTimingProbe.classroom = now();
+      display();
+    }
+    const video = document.querySelector('.classroom-workspace video');
+    if (video && video.readyState >= 2) recordVideo();
+  });
+  observer.observe(document.documentElement, {childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded', display);
+})();
+</script>
+
+  <link rel="stylesheet" href="../css/session-loading.css?v=student-theme-1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course learning | AOTMS</title>
+<link rel="icon" href="../../shared/assets/logo-icon.png">
+<script src="../../shared/js/theme-init.js?v=light-default-1"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+<link rel="stylesheet" href="../../shared/css/common.css?v=signout-spinner-1">
+<link rel="stylesheet" href="../../shared/css/dashboard.css?v=portal-colors-1">
+<link rel="stylesheet" href="../../shared/css/course.css">
+<link rel="stylesheet" href="../../shared/css/course-content.css?v=lecturers-1">
+<link rel="stylesheet" href="../../shared/css/course-learning-layout.css?v=progress-theme-2">
+<link rel="stylesheet" href="../../shared/css/compiler.css?v=code-fix-2">
+<link rel="stylesheet" href="../../shared/css/course-learning-shared.css?v=review-filter-3">
+<script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+<script src="../js/dashboard.js" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+<script src="../js/dashboard-search.js?v=notifications-2" defer></script>
+<script src="../js/navigation.js" defer></script>
+  <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
+  <script src="../js/auth-client.js?v=resource-tabs-14" defer></script>
+  <script src="../js/student-session.js?v=signout-spinner-1" defer></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><link rel="stylesheet" href="../css/classroom-width.css?v=daily-lessons-2">
+<link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
+<body class="dashboard-body">
+  <section class="student-session-loading" aria-labelledby="sessionLoadingTitle">
+    <img class="student-session-logo" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd." fetchpriority="high">
+    <h1 id="sessionLoadingTitle">Opening your learning space</h1>
+    <p role="status">Checking your session…</p>
+    <div class="student-session-skeleton" aria-hidden="true"></div>
+    <noscript><p>Enable JavaScript to sign in and use the student portal.</p></noscript>
+  </section>
+<a class="skip-link" href="#view">Skip to course content</a>
+<div class="student-shell" id="studentShell">
+<div data-student-navigation="sidebar" data-current="my-courses.html"></div>
+<div class="student-main">
+<div data-student-navigation="topbar" data-title="Course learning"></div>
+<main id="view" class="dashboard-content l-content learning-page portal-empty-loading" tabindex="-1"></main><div class="portal-layout-skeleton sk-empty-sibling" aria-hidden="true" data-skeleton-kind="classroom"></div>
+</div></div>
+<button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+<script src="../../shared/js/portal-navigation.js?v=learning-streak-1"></script>
+<script src="../../shared/js/course-api.js?v=learning-streak-1"></script>
+<script src="../../shared/js/course-authoring.js?v=inline-actions-2"></script>
+<script src="../../shared/js/course-access.js?v=db-courses-1"></script>
+<script src="../../shared/js/course-content.js?v=staffless-1"></script>
+<script src="../../shared/js/course-details.js?v=dialog-dismiss-2"></script>
+<script src="../../shared/js/python-curriculum.js"></script>
+<script src="../../shared/js/course-assessment.js"></script>
+<script src="../js/final-exam.js?v=results-removed-1"></script>
+<script src="../../shared/js/course-assessment-player.js?v=inline-actions-2"></script>
+<script src="../../shared/js/course-code-player.js?v=inline-actions-2"></script>
+<script src="../../shared/js/compiler-workspace.js?v=code-fix-2"></script>
+<script src="../../shared/js/course-learning.js?v=study-timer-2"></script>
+<script src="../js/community-report.js?v=inline-actions-2"></script><link rel="stylesheet" href="../css/community-report.css?v=ask-filter-9">
+<script src="../js/course-community.js?v=ask-filter-9"></script>
+<script src="../js/lesson-notes.js?v=video-notes-checked-3"></script>
+<script src="../js/study-session-timer.js?v=daily-lessons-2"></script>
+<script src="../js/course-learning-page.js?v=study-timer-1"></script>
+</body></html>
+
+
+
+
+
+
+

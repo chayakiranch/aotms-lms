@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-session-pending data-progressive-session data-requires-student>
+<head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
+  <link rel="stylesheet" href="../css/session-loading.css?v=student-theme-1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="../../shared/assets/logo-icon.png">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>Student dashboard | AOTMS</title>
+  <script src="../../shared/js/theme-init.js?v=light-default-1"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <link rel="stylesheet" href="../../shared/css/common.css?v=signout-spinner-1">
+  <link rel="stylesheet" href="../../shared/css/dashboard.css?v=portal-colors-1">
+  <script src="../js/navigation.js?v=motion-scope-1" defer></script>
+  <script src="../js/certificate-records.js?v=gallery-2" defer></script>
+  <script src="../js/student-dashboard-data.js?v=overview-4"></script>
+  <script src="../js/dashboard.js?v=overview-4" defer></script>
+  <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../js/dashboard-search.js?v=notifications-2" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../../shared/js/portal-navigation.js?v=learning-streak-1"></script>
+  <script src="/student/vendor/supabase-js-2.120.1/supabase.umd.js" defer></script>
+  <script src="../js/auth-client.js?v=admin-student-preview-8" defer></script>
+  <script src="../js/dashboard-study-plan.js?v=goal-footer-right-3" defer></script>
+  <script src="../js/student-session.js?v=signout-spinner-1" defer></script>
+  <script src="../../shared/js/course-api.js?v=learning-streak-1"></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=3"></script><script src="../js/classroom-prefetch.js?v=1" defer></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
+<body class="dashboard-body">
+  <section class="student-session-loading" aria-labelledby="sessionLoadingTitle">
+    <img class="student-session-logo" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd." fetchpriority="high">
+    <h1 id="sessionLoadingTitle">Opening your learning space</h1>
+    <p role="status">Checking your session…</p>
+    <div class="student-session-skeleton" aria-hidden="true"></div>
+    <noscript><p>Enable JavaScript to sign in and use the student portal.</p></noscript>
+  </section>
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div class="student-shell" id="studentShell">
+    <div data-student-navigation="sidebar" data-current="dashboard.html"></div>
+
+    <div class="student-main">
+      <div data-student-navigation="topbar" data-current="dashboard.html" data-title="Dashboard"></div>
+
+      <main class="dashboard-content" id="view">
+        <section class="welcome-panel" aria-labelledby="welcomeTitle">
+          <div class="welcome-copy">
+            <span class="eyebrow">A NEW DAY TO LEARN</span>
+            <h2 id="welcomeTitle">Welcome back, <span id="welcomeName">Student</span> <span class="wave" aria-hidden="true">✦</span></h2>
+            <p>You’re building great momentum. Pick up where you left off and keep moving toward your goals.</p>
+            <a class="btn btn-primary welcome-cta" href="#my-courses">Continue learning <span aria-hidden="true">→</span></a>
+          </div>
+          <a class="welcome-progress-card" data-welcome-progress href="courses.html">
+            <span class="welcome-progress-heading">YOUR COURSE PROGRESS <span class="progress-spark" aria-hidden="true">✦</span></span>
+            <strong class="welcome-progress-value"><b data-progress-percent>—</b><span data-percent-unit hidden>%</span></strong>
+            <h3 data-progress-title>No active course</h3>
+            <div class="welcome-progress-track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+            <p data-progress-caption>Browse courses to get started</p>
+          </a>
+        </section>
+        <section class="stat-grid" aria-label="Learning summary">
+          <div class="stat-card"><span class="stat-icon amber-icon" aria-hidden="true">▤</span><span class="stat-label">Enrolled courses</span><strong id="dashboardEnrollments">—</strong><small class="stat-foot" id="dashboardActive">Your courses</small></div>
+          <div class="stat-card"><span class="stat-icon lilac-icon" aria-hidden="true">◷</span><span class="stat-label">Estimated study time this week</span><strong><span id="dashboardStudyTime">0</span> <small>hrs</small></strong><small class="stat-foot">Scheduled minutes for completed tasks</small></div>
+          <div class="stat-card"><span class="stat-icon green-icon" aria-hidden="true">✓</span><span class="stat-label">Lessons completed</span><strong id="dashboardLessons">—</strong><small class="stat-foot">Across all your courses</small></div>
+          <div class="stat-card"><span class="stat-icon peach-icon" aria-hidden="true">✧</span><span class="stat-label">Certificates earned</span><strong id="dashboardCertificates">—</strong><small class="stat-foot" id="dashboardCertificateTypes">No certificates yet</small></div>
+        </section>
+        <section class="dashboard-grid" id="my-courses" aria-label="Your learning">
+          <div class="panel">
+            <div class="panel-heading"><div><span class="section-kicker">PICK UP WHERE YOU LEFT OFF</span><h2>Continue learning</h2></div><a class="text-link" href="my-courses.html">View all <span aria-hidden="true">→</span></a></div>
+            <div class="learning-list" data-dashboard-courses></div>
+            <p class="portal-loading-state" data-dashboard-course-status role="status">Loading courses…</p><div class="portal-layout-skeleton" data-skeleton-kind="list" aria-hidden="true"></div>
+          </div>
+          <div class="panel" id="studyActivityPanel">
+            <div class="panel-heading"><div><span class="section-kicker">STUDY SESSIONS</span><h2>Study activity</h2></div><div class="chart-period-tabs" role="group" aria-label="Study activity period"><button type="button" class="chart-period-btn active" data-activity-period="week" aria-pressed="true">This week</button><button type="button" class="chart-period-btn" data-activity-period="last_week" aria-pressed="false">Last week</button><button type="button" class="chart-period-btn" data-activity-period="month" aria-pressed="false">This month</button></div></div>
+            <div class="activity-total"><strong><span id="activityHours">0</span> <small id="activityUnit">hrs</small></strong><span id="activityStatus">Loading study activity…</span></div>
+            <div class="activity-chart" id="activityChartWrap" aria-label="Estimated study time by day" role="group">
+              <div class="chart-y-labels" id="activityYLabels" aria-hidden="true"><span>3h</span><span>2h</span><span>1h</span><span>0</span></div>
+              <div class="chart-bars" id="dashboardActivityBars"></div>
+            </div>
+            <p class="chart-empty-state" id="activityEmptyState" hidden>No completed scheduled tasks for this period yet.</p>
+            <div class="chart-legend" id="activityLegend"><span><i aria-hidden="true"></i> Estimated study time</span></div>
+          </div>
+        </section>
+        <section class="dashboard-grid lower-grid" aria-label="Goals and achievements">
+          <div class="panel" id="study-planner">
+            <div class="panel-heading"><div><span class="section-kicker">SMALL STEPS, BIG PROGRESS</span><h2>This week’s goals</h2></div><span class="goal-badge" id="dashboardGoalCount">0 of 0 done</span></div>
+            <p class="portal-loading-state" id="plannerSummary">Loading your study goals…</p><div class="portal-layout-skeleton" data-skeleton-kind="small" aria-hidden="true"></div>
+            <div class="goal-list" id="dashboardGoals" hidden></div>
+            <div class="goal-footer">
+              <button type="button" class="btn btn-outline btn-sm" id="showAllDashboardGoals" aria-controls="dashboardGoals" aria-expanded="false" hidden>Show more</button>
+              <a class="btn btn-outline btn-sm" id="plannerCta" href="study-planner.html">Create study goal</a>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><div><span class="section-kicker">MILESTONES THAT MATTER</span><h2>Recent achievements</h2></div><a class="text-link" href="certificates.html">View certificates <span aria-hidden="true">→</span></a></div>
+            <div class="achievement-list" id="dashboardAchievementsList">
+              <div class="achievement-content"><span class="achievement-medal" aria-hidden="true">★</span><div>
+                <span class="section-kicker">CERTIFICATES &amp; MILESTONES</span>
+                <h3 id="dashboardAchievement">Loading achievements…</h3>
+                <p id="dashboardAchievementDesc">Checking your earned certificates and milestones.</p>
+              </div></div>
+            </div>
+          </div>
+        </section>
+        <footer class="dashboard-footer"><span>Keep showing up. You’re doing great.</span><span>© 2026 AOTMS · <a href="index.html#about">Learn without limits</a></span></footer>
+      </main>
+    </div>
+  </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+  <script>PortalNavigation.mount();</script>
+</body>
+</html>
+
+

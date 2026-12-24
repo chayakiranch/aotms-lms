@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script defer src="/shared/js/portal-polish.js?v=2"></script>
+  <meta charset="utf-8">
+  <script src="../../shared/js/platform-info.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify a certificate | AOTMS</title>
+  <link rel="icon" type="image/png" href="../../shared/assets/logo-icon.png">
+  <meta name="theme-color" content="#f1f5f9">
+  <script src="../../shared/js/theme-init.js?v=light-default-1"></script>
+  <script src="../../shared/js/platform-branding.js?v=native-pointer-1" defer></script>
+  <script src="../../shared/js/theme-toggle.js?v=theme-wave-1" defer></script>
+  <link rel="stylesheet" href="../../shared/css/common.css?v=signout-spinner-1">
+  <link rel="stylesheet" href="../css/index.css">
+  <link rel="stylesheet" href="../css/verify.css?v=certificate-nav-1">
+  <script src="../js/navigation.js" defer></script>
+  <script src="../../shared/js/course-api.js?v=learning-streak-1" defer></script>
+  <script src="../js/verify.js?v=certificate-view-1" defer></script>
+<!-- [CHANGED] Load the updated Study Plan labels. -->
+  <script src="../../shared/js/portal-navigation.js?v=learning-streak-1"></script>
+<script src="../js/classroom-prefetch.js?v=1" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+</head>
+<body>
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div data-student-navigation="public" data-current="verify.html"></div>
+  <main class="container verification-page" id="view" tabindex="-1">
+    <div class="verification-heading">
+      <h1>Verify a certificate</h1>
+      <p>Enter the certificate ID printed on the AOTMS certificate.</p>
+    </div>
+    <div class="verification-layout">
+      <section class="verification-card" aria-labelledby="lookup-title">
+        <h2 id="lookup-title">Certificate lookup</h2>
+        <form id="certificateForm">
+          <div class="form-field">
+            <label for="certificateId">Certificate ID</label>
+            <input id="certificateId" name="certificateId" placeholder="Paste the certificate ID" autocomplete="off" spellcheck="false" required aria-describedby="certificateFormat">
+            <small id="certificateFormat">Use the full ID printed on the certificate.</small>
+          </div>
+          <button class="btn btn-primary" type="submit" disabled>Verify certificate</button>
+        </form>
+        <noscript><p>Enable JavaScript to try the certificate lookup.</p></noscript>
+        <div class="verification-result" role="status" aria-live="polite" aria-atomic="true" id="certificateResult"></div>
+      </section>
+      <aside class="verification-help">
+        <h2>Where to find the ID</h2>
+        <p>Find the verification ID on the certificate itself or in its details in My Certificates.</p>
+        <section class="verification-demo" aria-labelledby="demo-title">
+          <h2 id="demo-title">Try a demo certificate</h2>
+          <p>Test the verification process with a sample certificate.</p>
+          <code>AOTMS-2026-000000000000000000000001</code>
+          <button class="btn btn-primary" id="verifyDemo" type="button" disabled>Verify demo certificate</button>
+        </section>
+      </aside>
+    </div>
+    <section class="verified-certificate" id="verifiedCertificate" hidden aria-labelledby="certificatePreviewTitle">
+      <div class="certificate-view-actions">
+        <button id="backToVerification" class="btn btn-outline" type="button">← Back to verification</button>
+        <a id="certificateDownload" class="btn btn-primary" download>Download PDF</a>
+      </div>
+      <h1 id="certificatePreviewTitle" class="sr-only" tabindex="-1">Certificate</h1>
+      <img id="certificatePreview" alt="Verified certificate">
+      <p id="certificatePreviewStatus" role="status"></p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="AOTMS home"><span class="nav-brand-logo"><img class="brand-wordmark" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd."><span class="nav-brand-emblem" aria-hidden="true"></span></span></a>
+        <p>Practical, project-based courses with progress tracking, timed assessments and verifiable certificates.</p>
+      </div>
+      <nav class="footer-col" aria-labelledby="footer-explore">
+        <h2 id="footer-explore">Explore</h2>
+        <a href="courses.html">All courses</a>
+        <a href="verify.html" aria-current="page">Verify a certificate</a>
+        <a href="index.html#about">How it works</a>
+      </nav>
+      <nav class="footer-col" aria-labelledby="footer-account">
+        <h2 id="footer-account">Account</h2>
+        <a href="login.html">Log in</a>
+        <a href="signup.html">Create account</a>
+        <a href="mailto:support@aotms.in" data-platform-support>support@aotms.in</a>
+      </nav>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 AOTMS. Learning platform.</span>
+    </div>
+  </footer>
+  <script>PortalNavigation.mount();</script>
+</body>
+</html>

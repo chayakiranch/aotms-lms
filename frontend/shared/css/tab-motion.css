@@ -1,0 +1,40 @@
+/* The indicator follows the selected control without changing its layout. */
+.motion-tabs-positioned { position:relative; }
+.motion-tabs { --tab-accent:var(--brand-fill,var(--brand,#397bff)); }
+.motion-tabs::after {
+  content:""; position:absolute; top:0; left:0; z-index:3; pointer-events:none;
+  width:var(--tab-width,0px); height:var(--tab-height,2px);
+  transform:translate3d(var(--tab-x,0px),var(--tab-y,0px),0);
+  background:var(--tab-accent); border-radius:4px; opacity:0;
+}
+.motion-tabs-visible::after { opacity:1; }
+.motion-tabs-ready::after {
+  transition:transform 220ms cubic-bezier(.2,.7,.25,1),width 220ms cubic-bezier(.2,.7,.25,1),
+    height 220ms cubic-bezier(.2,.7,.25,1),opacity 120ms ease;
+}
+.motion-tabs.v2-tabs .v2-tab.on,
+.motion-tabs.editor-tabs a[aria-current="page"],
+.motion-tabs .course-status-tabs button[aria-pressed="true"] { border-bottom-color:transparent!important; }
+.motion-tabs.course-status-tabs button[aria-pressed="true"] { border-bottom-color:transparent!important; }
+@media(prefers-reduced-motion:reduce) {
+  .motion-tabs-ready::after { transition:none!important; }
+}
+
+/* Preserve the desktop settings navigation when resizing from mobile. */
+@media(min-width:901px) {
+  .admin-content .settings-nav.motion-tabs-positioned { position:sticky; }
+}
+
+/* Lightweight feedback for cards and opened overlays. */
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  :is(.course-card,.stat-card,.panel) {
+    transition:box-shadow 180ms ease,border-color 180ms ease;
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  dialog[open], :is(.profile-panel,.notification-panel,.site-search-panel):not([hidden]) {
+    transition:opacity 160ms ease;
+    opacity:1;
+    @starting-style { opacity:0; }
+  }
+}

@@ -1,0 +1,1 @@
+(() => {const query=new URLSearchParams(location.search);query.set('view','activity');location.replace('learners.html?'+query);})();
