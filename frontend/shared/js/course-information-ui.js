@@ -398,20 +398,20 @@ function installCoursePreview(page,source,adminPreview){
   if(!adminPreview){
     const footer=courseNode('footer','','information-preview-footer');
     const action=courseNode('button','Continue learning','btn btn-primary');action.type='button';
+    // FIX: QA-001 — retain the elements before the template fragment is consumed.
+    const start=page.querySelector('#courseStart'), buy=page.querySelector('#courseBuy');
     const sync=()=>{
-      const start=page.querySelector('#courseStart'), buy=page.querySelector('#courseBuy');
       const target=!start.hidden?start:!buy.hidden?buy:null;
       action.hidden=!target || target.disabled; if(target)action.textContent=target.textContent;
     };
     action.onclick=()=>{
-      const start=page.querySelector('#courseStart'), buy=page.querySelector('#courseBuy');
       const target=!start.hidden?start:!buy.hidden?buy:null;
       if(target&&!target.disabled){dialog.close();target.click();}
     };
     footer.append(action);dialog.append(footer);dialog.addEventListener('show',sync);
     dialog.addEventListener('toggle',sync);sync();
     const observer=new MutationObserver(sync);
-    for(const selector of ['#courseStart','#courseBuy'])observer.observe(page.querySelector(selector),{attributes:true,childList:true,subtree:true,characterData:true});
+    for(const target of [start,buy])observer.observe(target,{attributes:true,childList:true,subtree:true,characterData:true});
   }
   let sequence=0;
   const buttons=[];

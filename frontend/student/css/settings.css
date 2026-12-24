@@ -91,7 +91,8 @@
 .settings-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
 @media (max-width: 900px) {
   .settings-layout { grid-template-columns: 1fr; gap: .9rem; }
-  .settings-nav { position: static; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }
+  /* FIX: UI-003 — prevent the animated tab indicator's positioning from offsetting the navigation. */
+  .settings-nav { position: relative; top: auto; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }
 }
 @media (max-width: 720px) {
   .settings-fields { grid-template-columns: 1fr; gap: .75rem; }
@@ -101,8 +102,32 @@
   .security-session-list li { align-items: flex-start; flex-wrap: wrap; }
 }
 @media (max-width: 520px) {
+  /* FIX: UI-006 — all three student settings tabs fit on small screens. */
+  .settings-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row; overflow: visible; }
+  .settings-page .settings-nav button { justify-content: center; padding-inline: .2rem; text-align: center; font-size: 12.5px; }
   .theme-options { grid-template-columns: 1fr; }
   .theme-choice { grid-template-columns: 100px minmax(0, 1fr); align-items: center; }
   .theme-preview { height: 60px; }
+}
+/* FIX: SETTINGS-APPEARANCE — prevent theme previews shrinking on touch layouts. */
+.settings-page .settings-card:has(#appearanceTitle) { container-type:inline-size; }
+.settings-page .theme-choice {
+  position:relative; display:grid; grid-template-columns:minmax(0,1fr); align-items:start; min-width:0;
+}
+.settings-page .theme-preview {
+  box-sizing:border-box; width:100%; min-width:0; height:76px;
+  grid-template-columns:20% minmax(0,1fr); justify-self:stretch;
+}
+.theme-preview-system i:first-child { background:linear-gradient(90deg,#e9eff9 50%,#111827 50%); }
+@container (max-width: 520px) {
+  .settings-page .theme-options { grid-template-columns:minmax(0,1fr); }
+  .settings-page .theme-choice {
+    grid-template-columns:100px minmax(0,1fr); align-items:center; gap:12px; padding:9px;
+  }
+  .settings-page .theme-preview { height:60px; }
+}
+@container (max-width: 330px) {
+  .settings-page .theme-choice { grid-template-columns:84px minmax(0,1fr); gap:10px; }
+  .settings-page .theme-preview { height:54px; padding:5px; gap:3px; }
 }
 @media (prefers-reduced-motion: reduce) { .theme-choice { transition: none; } }

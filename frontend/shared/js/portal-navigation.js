@@ -40,6 +40,7 @@ const PortalNavigation = (() => {
     button.setAttribute('aria-label', (open ? 'Close ' : 'Open ') + label);
   }
 
+  // FIX: UI-001 — the student account button has no decorative chevron.
   const studentLayouts = {
     public: `<header class="site-header"><div class="site-header-inner">
     <a class="brand" href="index.html" aria-label="AOTMS home"><span class="nav-brand-logo"><img class="brand-wordmark" src="../../shared/assets/aotms-logo.png" width="720" height="183" alt="AOTMS Global Pvt. Ltd."><span class="nav-brand-emblem" aria-hidden="true"></span></span></a>
@@ -83,6 +84,7 @@ const PortalNavigation = (() => {
         <a class="student-nav-link" href="certificates.html"><span class="nav-icon" aria-hidden="true">✧</span><span class="nav-label-copy">Certificates</span></a>
         <a class="student-nav-link" href="my-purchases.html"><span class="nav-icon" aria-hidden="true">₹</span><span class="nav-label-copy">My Purchases</span></a>
         <a class="student-nav-link" href="compiler.html"><span class="nav-icon" aria-hidden="true">⌘</span><span class="nav-label-copy">Compiler</span></a>
+        <a class="student-nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label-copy">Settings</span></a>
 
       </nav>
 
@@ -136,7 +138,6 @@ const PortalNavigation = (() => {
             <button class="topbar-user" id="profileButton" type="button" aria-label="Open account menu" aria-controls="profilePanel" aria-expanded="false">
               <span class="student-avatar small" id="topbarAvatar" aria-hidden="true">S</span>
               <span class="topbar-user-meta"><b id="topbarName">Student</b><small>Student account</small></span>
-              <span class="profile-chevron" aria-hidden="true">⌄</span>
             </button>
             <section class="profile-panel" id="profilePanel" aria-labelledby="profilePanelTitle" hidden>
               <div class="profile-panel-head">
@@ -434,7 +435,11 @@ const PortalNavigation = (() => {
     sidebar.querySelector('#sidebarName').textContent = 'Administrator';
     sidebar.querySelector('.student-profile-copy small').textContent = 'Admin portal';
     sidebar.querySelector('.sidebar-help').remove();
-    sidebar.querySelector('.student-signout').remove();
+    // FIX: UI-002 — use the same sidebar sign-out presentation for administrators.
+    const sidebarSignOut = sidebar.querySelector('.student-signout');
+    sidebarSignOut.id = 'adminSidebarSignout';
+    sidebarSignOut.href = '/student/html/login.html';
+    sidebarSignOut.setAttribute('aria-label', 'Sign out');
 
     const nav = sidebar.querySelector('.student-nav');
     nav.setAttribute('aria-label', 'Admin sections');
@@ -565,7 +570,7 @@ const PortalNavigation = (() => {
     });
     backdrop.addEventListener('click', () => closeDrawer(true));
     sidebar.addEventListener('click', (event) => {
-      if (event.target.closest('a[href]')) closeDrawer(false);
+      if (!event.defaultPrevented && event.target.closest('a[href]')) closeDrawer(false);
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeDrawer(true);

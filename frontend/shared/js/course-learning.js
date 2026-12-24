@@ -22,7 +22,11 @@ function renderClassroomOverview(host, version, modules, progress, metadata = {}
   host.className = 'classroom-overview';
   const lessons = modules.flatMap(module => module.lessons);
   const header = courseNode('header', '', 'classroom-overview-heading');
-  header.append(courseNode('h2', version.intro || version.title || 'Course overview'));
+  // FIX: CLASSROOM-OVERVIEW — give the course title and summary distinct hierarchy.
+  header.append(courseNode('h2', version.title || 'Course overview'));
+  if (version.intro && version.intro.trim() !== version.title?.trim()) {
+    header.append(courseNode('p', version.intro, 'classroom-overview-summary'));
+  }
   host.append(header);
   const metrics = courseNode('div', '', 'classroom-overview-metrics');
   host.append(metrics);

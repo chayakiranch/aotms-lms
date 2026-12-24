@@ -6,15 +6,15 @@
 <title>Orders | AOTMS Admin</title><link rel="icon" href="/shared/assets/logo-icon.png">
 <script src="/shared/js/theme-init.js?v=light-default-1"></script>
 <link rel="stylesheet" href="/shared/css/common.css?v=signout-spinner-1">
-<link rel="stylesheet" href="/shared/css/dashboard.css?v=portal-colors-1">
-<link rel="stylesheet" href="/admin/css/portal.css?v=orders-row-4">
+<link rel="stylesheet" href="/shared/css/dashboard.css?v=responsive-ui-2">
+<link rel="stylesheet" href="/admin/css/portal.css?v=orders-cards-7">
 <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
-<script defer src="/shared/js/portal-navigation.js?v=learning-streak-1"></script>
+<script defer src="/shared/js/portal-navigation.js?v=sidebar-accounts-3"></script>
 <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
-<script defer src="/admin/js/shell.js?v=inline-actions-2"></script>
+<script defer src="/admin/js/shell.js?v=sidebar-accounts-3"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/student/js/auth-client.js"></script>
-<script defer src="/admin/js/commerce.js?v=polish-1"></script>
+<script defer src="/admin/js/commerce.js?v=orders-cards-1"></script>
 <link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
 </head>
 <body class="dashboard-body rebuilt-admin">
@@ -23,7 +23,7 @@
 <div data-rebuilt-admin-sidebar></div><button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close admin menu" hidden></button>
 <div class="student-main"><div data-rebuilt-admin-topbar data-title="Orders"></div>
 <main class="dashboard-content admin-content commerce-page orders-page" id="main">
-<header class="courses-heading"><div><h1>Orders</h1><p>Every purchase, its payment, refunds and the access it granted.</p></div><div class="order-header-actions"><button type="button" id="refresh-orders">Refresh</button><button type="button" id="export">↓ Export CSV</button></div></header>
+<header class="courses-heading"><div><h1>Orders</h1><p>Every purchase, its payment, refunds and the access it granted.</p></div><div class="order-header-actions"><button type="button" id="refresh-orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9a7.5 7.5 0 0 1 12.4-2L20 12M4 12l2.1 5a7.5 7.5 0 0 0 12.4-2"/></svg>Refresh</button><button type="button" id="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Export CSV</button></div></header>
 <div class="rebuild-stats-strip" id="orders-summary" hidden>
   <div class="rebuild-stat-box"><span>Total orders</span><strong id="ord-total">0</strong></div>
   <div class="rebuild-stat-box"><span>Pending checkouts</span><strong id="ord-pending">0</strong></div>
@@ -32,7 +32,8 @@
 </div>
 
 <form class="course-list-filters" id="order-filters">
-<div class="course-status-tabs" aria-label="Filter order status">
+<div class="order-status-hint" aria-hidden="true"><span>Order status</span><span>Swipe for more</span></div>
+<div class="course-status-tabs" role="group" aria-label="Filter order status" tabindex="0">
 <button type="button" data-filter="" aria-pressed="true">All</button>
 <button type="button" data-filter="paid" aria-pressed="false">Paid</button>
 <button type="button" data-filter="pending" aria-pressed="false">Pending</button>
@@ -42,13 +43,13 @@
 <button type="button" data-filter="expired" aria-pressed="false">Expired</button>
 </div>
 <div class="rebuild-inline-filters">
-<select id="course-filter" aria-label="Filter by course"><option value="">All courses</option></select>
+<label>Course<select id="course-filter" aria-label="Filter by course"><option value="">All courses</option></select></label>
 <label>From date<input id="order-from" type="date" aria-label="From date"></label>
 <label>To date<input id="order-to" type="date" aria-label="Through date"></label>
 <label class="course-search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Search orders" placeholder="Order number or email" maxlength="200"></label>
 </div>
 </form>
-<div class="order-list-meta"><span id="order-count" role="status"></span><button type="button" id="clear-order-filters">Clear filters</button></div>
+<div class="order-list-meta"><span id="order-count" role="status"></span><button type="button" id="mobile-sort-total" aria-label="Sort by total">Total ↕</button><button type="button" id="clear-order-filters">Clear filters</button></div>
 <p id="notice" class="course-list-message portal-loading-state" role="status">Loading orders…</p><div class="portal-layout-skeleton" data-skeleton-kind="table" aria-hidden="true"></div>
 <div id="listing" class="course-list-table" hidden><table><thead><tr><th>Order</th><th>Learner</th><th>Item</th><th><button id="sort-total" type="button">Total ↕</button></th><th>Refunded</th><th>Gateway</th><th>Status</th><th>Time</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="learner-more"><button type="button" id="more" hidden>Load more</button></div>

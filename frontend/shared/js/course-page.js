@@ -89,6 +89,7 @@ function renderCourseInformation(authored, editing = false, adminView = false) {
   } else {
     configureCourseShare(page, slug);
   }
+  // FIX: QA-001 — inserting the fragment moves its children into the shell.
   shell.querySelector('[data-course-slot]').replaceWith(page);
   const root = shell.querySelector('.course-page');
   if (adminView) {

@@ -1,3 +1,5 @@
+/* FIX: QA-005 — include shared target sizing on the public landing page too. */
+@import url("./qa-touch-targets.css?v=2");
 
 @font-face {
   font-family: Inter;

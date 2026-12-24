@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 from concurrent.futures import Future
@@ -17,6 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from admin_authoring import register_admin_authoring
 from admin_commerce import register_admin_commerce
@@ -53,6 +55,7 @@ def warm_auth_keys():
         pass
 bearer = HTTPBearer(auto_error=False)
 ADMIN_COOKIE = "aotms_admin_session"
+_auth_logger = logging.getLogger("lms.auth")
 LOGIN_PAGE = "/student/html/login.html"
 
 
@@ -147,11 +150,15 @@ def _verify_user_remote(token: str | None) -> dict[str, str]:
                     from auth.users where id=%s::uuid and deleted_at is null""", (user_id,))
                 account = cursor.fetchone()
             if not account or not account[1]:
+                # FIX: QA-006 — distinguish account-state failures without logging identity.
+                _auth_logger.warning("auth_account_rejected reason=unconfirmed_or_missing")
                 raise unauthorized
             if account[2]:
                 raise HTTPException(403, "Your account is suspended.")
             return {"id": user_id, "email": account[0] or ""}
-    except jwt.InvalidTokenError:
+    except jwt.InvalidTokenError as error:
+        # FIX: QA-006 — log only the exception class, never the token or claims.
+        _auth_logger.warning("auth_token_rejected reason=%s", type(error).__name__)
         raise unauthorized from None
     request = Request(
         f"{project_url}/auth/v1/user",
@@ -162,6 +169,8 @@ def _verify_user_remote(token: str | None) -> dict[str, str]:
             user = json.load(result)
     except HTTPError as error:
         if error.code in (400, 401, 403):
+            # FIX: QA-006 — record only the remote status, never request headers.
+            _auth_logger.warning("auth_remote_rejected status=%s", error.code)
             raise unauthorized from error
         raise HTTPException(status_code=503, detail="Session check is unavailable.") from error
     except (URLError, TimeoutError, ValueError) as error:
@@ -402,7 +411,20 @@ class PublicFiles(StaticFiles):
         normalized = os.path.normpath(path).replace("\\", "/").casefold()
         if normalized == "assets/certificates" or normalized.startswith("assets/certificates/"):
             raise HTTPException(404, "Not found.")
-        response = await super().get_response(path, scope)
+        try:
+            response = await super().get_response(path, scope)
+        except StarletteHTTPException as error:
+            url = scope["path"]
+            # FIX: QA-002 — serve the branded document for missing student pages.
+            # Missing assets and API routes retain their normal error responses.
+            if (error.status_code == 404 and scope["method"] in ("GET", "HEAD")
+                    and url.startswith("/student/") and
+                    (url.endswith(".html") or "." not in url.rsplit("/", 1)[-1]
+                     or any(key == b"accept" and b"text/html" in value.lower()
+                            for key, value in scope["headers"]))):
+                return FileResponse(FRONTEND_DIR / "student" / "html" / "404.html",
+                                    status_code=404, headers={"Cache-Control": "no-cache"})
+            raise
         url = scope["path"]
         if response.status_code in (200, 206, 304):
             if url.endswith(".html"):

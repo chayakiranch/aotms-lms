@@ -80,6 +80,39 @@
 }
 .learning-page .classroom-workspace .v2-cur { min-width:0; }
 .learning-page .classroom-workspace .v2-cur :is(.l-head,.l-les,.pk) { min-width:0; overflow-wrap:anywhere; }
+
+/* FIX: CLASSROOM-OUTLINE — compact lesson rows on mobile and tablet. */
+@media(max-width:1024px) {
+.learning-page .classroom-workspace .v2-cur .v2-cur-h { padding:10px 12px; }
+.learning-page .classroom-workspace .v2-cur .l-head { padding:8px 12px; align-items:center; min-height:44px; }
+.learning-page .classroom-workspace .v2-cur .l-head b { font-size:.875rem; line-height:1.35; }
+.learning-page .classroom-workspace .v2-cur :is(.l-head,.l-les) small { font-size:.75rem; line-height:1.35; margin-top:2px; }
+.learning-page .classroom-workspace .v2-cur .l-les { align-items:center; gap:5px; padding:2px 10px; }
+.learning-page .classroom-workspace .v2-cur .l-les .pk { min-height:40px; font-size:.875rem; line-height:1.35; }
+.learning-page .classroom-workspace .v2-cur .l-chk {
+  position:relative; isolation:isolate; width:32px; height:32px; margin:0; padding:0;
+  border:0; background:transparent; color:white; font-size:11px;
+}
+
+.learning-page .classroom-workspace .v2-cur .l-chk::before {
+  content:""; position:absolute; z-index:-1; width:20px; height:20px; border:1.5px solid #94a3b8;
+  border-radius:4px; background:var(--card);
+}
+.learning-page .classroom-workspace .v2-cur .l-chk.on { background:transparent; border:0; color:white; }
+.learning-page .classroom-workspace .v2-cur .l-chk.on::before { background:#147a53; border-color:#147a53; }
+  .learning-page .classroom-workspace .v2-cur .l-chk { width:44px; height:44px; }
+  .learning-page .classroom-workspace .v2-cur .l-les { padding:0 6px; gap:2px; }
+}
+
+/* FIX: CLASSROOM-PROGRESS — keep the mobile progress panel inside the viewport. */
+@media(max-width:600px) {
+  .learning-page .classroom-workspace > .v2-bar { position:relative; z-index:5; }
+  .learning-page .classroom-progress-menu { position:static; }
+  .learning-page .classroom-progress-panel {
+    inset-block-start:calc(100% + 6px); inset-inline:12px; margin-inline:auto;
+    box-sizing:border-box; width:min(340px, calc(100% - 24px));
+  }
+}
 .learning-page .classroom-workspace .classroom-document-pdf .classroom-pdf-reader { height:clamp(320px,70dvh,780px); }
 .learning-page .classroom-workspace .classroom-document-pdf .classroom-pdf-toolbar {
   border-bottom:0; border-top:1px solid var(--line);
@@ -112,11 +145,14 @@
   overflow-wrap: anywhere;
 }
 .classroom-overview-heading h2 {
-  margin: 0 0 20px;
-  font-size: clamp(1.2rem, 2.1vw, 1.65rem);
-  font-weight: 500;
-  line-height: 1.45;
+  margin: 0;
+  font-size: clamp(1.3rem, 2.1vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.3;
 }
+/* FIX: CLASSROOM-OVERVIEW — keep the summary subordinate to the course title. */
+.classroom-overview-heading { margin-bottom: 20px; }
+.classroom-overview-summary { margin: 8px 0 0; color: var(--muted); font-size: .95rem; line-height: 1.6; }
 .classroom-overview-metrics {
   display: flex;
   flex-wrap: wrap;

@@ -60,3 +60,11 @@
 .checkout-coupon small { color:var(--muted); }
 .checkout-coupon small:empty { display:none; }
 @media(max-width:420px) { .checkout-coupon-controls { flex-wrap:wrap; } .checkout-coupon-controls input { flex-basis:100%; } }
+
+/* FIX: QA-007 — allow the coupon grid and its controls to shrink at tablet widths. */
+.checkout-coupon { min-width:0; grid-template-columns:minmax(0,1fr); }
+.checkout-coupon-controls { min-width:0; }
+@media(max-width:480px) {
+  .checkout-coupon-controls { flex-wrap:wrap; }
+  .checkout-coupon-controls input { flex:1 1 10rem; max-width:100%; }
+}

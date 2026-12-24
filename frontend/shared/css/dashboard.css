@@ -739,3 +739,22 @@ body.dashboard-body { overflow-x: clip; }
 .dashboard-body:not(.rebuilt-admin) .learning-item:focus-within {
   border-color:var(--brand);
 }
+
+/* FIX: QA-004 — use the theme's readable text color for navigation labels. */
+:root .student-nav-label,
+:root .topbar-overline,
+:root .dashboard-body:not(.rebuilt-admin) .topbar-overline {
+  color: var(--muted);
+}
+/* FIX: UI-004 — keep progress-card content stacked at every viewport width. */
+.welcome-progress-card { display: block; min-width: 0; }
+
+/* FIX: UI-005 — keep long page titles clear of the top-bar controls. */
+.student-topbar .topbar-leading { flex: 1 1 auto; }
+.student-topbar .topbar-leading > div { min-width: 0; overflow: hidden; }
+.student-topbar .topbar-leading h1 { overflow: hidden; text-overflow: ellipsis; }
+.student-topbar .sidebar-toggle { flex-shrink: 0; }
+@media (max-width: 420px) {
+  .student-topbar .topbar-user { min-width: 44px; min-height: 44px; padding: 3px; gap: 0; }
+  .student-topbar .topbar-user .student-avatar.small { width: 36px; height: 36px; }
+}
