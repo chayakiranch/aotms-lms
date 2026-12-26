@@ -170,8 +170,8 @@ function createReviewCard(root,courseId,item,state,updateVotes) {
   article.append(header);
   const body=courseNode('p',item.body||'','information-review-text');article.append(body);
   if(String(item.body||'').length>240){
-    body.classList.add('review-collapsed');const more=courseNode('button','Show more','information-review-more');more.type='button';more.setAttribute('aria-expanded','false');
-    more.addEventListener('click',()=>{const expanded=body.classList.toggle('review-collapsed')===false;more.textContent=expanded?'Show less':'Show more';more.setAttribute('aria-expanded',String(expanded));});article.append(more);
+    body.classList.add('review-collapsed');const more=courseNode('button','More','information-review-more disclosure-link');more.type='button';more.setAttribute('aria-expanded','false');
+    more.addEventListener('click',()=>{const expanded=body.classList.toggle('review-collapsed')===false;more.textContent=expanded?'Less':'More';more.setAttribute('aria-expanded',String(expanded));});article.append(more);
   }
   if(state.signedIn&&item.id){
     const votes=courseNode('div','','information-review-votes');votes.append(courseNode('span','Helpful?'));
@@ -232,7 +232,7 @@ async function loadInformationReviews(root,course,state){
     sidebar.append(breakdown,search,sort);
     const right=courseNode('div','','information-review-results');const feedback=courseNode('p');feedback.setAttribute('role','status');
     const list=courseNode('div','','information-review-modal-list');
-    const more=courseNode('button','Show more reviews','btn btn-outline');more.type='button';more.hidden=true;more.addEventListener('click',()=>load(true));
+    const more=courseNode('button','More reviews','disclosure-link');more.type='button';more.hidden=true;more.setAttribute('aria-label','Load more reviews');more.addEventListener('click',()=>load(true));
     right.append(feedback,list,more);layout.append(sidebar,right);dialog.append(header,layout);root.append(dialog);
     function syncVote(changed){
       votes[changed.id]=changed.viewerVote;
@@ -367,8 +367,8 @@ function addInformationSections(page,course,source,preview){
   }
   const outcomeList=outcomes?.querySelector('ul');
   if(outcomeList?.children.length>6){
-    const show=courseNode('button','Show more','btn btn-outline btn-sm');show.type='button';show.setAttribute('aria-expanded','false');
-    const update=open=>{[...outcomeList.children].forEach((item,index)=>item.hidden=!open&&index>=6);show.textContent=open?'Show less':'Show more';show.setAttribute('aria-expanded',String(open));};
+    const show=courseNode('button','More','disclosure-link');show.type='button';show.setAttribute('aria-expanded','false');
+    const update=open=>{[...outcomeList.children].forEach((item,index)=>item.hidden=!open&&index>=6);show.textContent=open?'Less':'More';show.setAttribute('aria-expanded',String(open));};
     show.addEventListener('click',()=>update(show.getAttribute('aria-expanded')!=='true'));update(false);outcomes.append(show);
   }
 }

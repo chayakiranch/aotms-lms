@@ -5,6 +5,7 @@
   let pending;
   let resolvePending;
   let previousFocus;
+  let navigationTimer;
 
   function isDirty() {
     return [...checks].some(check => check());
@@ -12,6 +13,20 @@
 
   function allowNavigation() {
     allowed = true;
+    clearTimeout(navigationTimer);
+    navigationTimer = setTimeout(disallowNavigation, 15000);
+  }
+
+  function disallowNavigation() {
+    allowed = false;
+    clearTimeout(navigationTimer);
+  }
+
+  async function confirmNavigation(options = {}) {
+    if (allowed || !isDirty()) return true;
+    if (!await confirmChanges(options)) return false;
+    allowNavigation();
+    return true;
   }
 
   function confirmChanges(options = {}) {
@@ -67,7 +82,9 @@
       return () => checks.delete(check);
     },
     confirm: confirmChanges,
-    allowNavigation
+    allowNavigation,
+    disallowNavigation,
+    confirmNavigation
   };
 
   // Browser-controlled reloads and tab closes can only use the native prompt.
@@ -77,7 +94,7 @@
       event.returnValue = '';
     }
   });
-  window.addEventListener('pageshow', () => { allowed = false; });
+  window.addEventListener('pageshow', disallowNavigation);
 
   // Capture before the portal's navigation and sign-out handlers run.
   window.addEventListener('click', async event => {
@@ -95,11 +112,12 @@
     }
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (await confirmChanges()) {
-      allowNavigation();
+    const signingOut = link.matches('#adminSidebarSignout, #signOutLink, #logout');
+    if (await confirmNavigation(signingOut ? {
+      message:'You have unsaved changes. Signing out will discard them.',
+      confirmLabel:'Sign out without saving'
+    } : {})) {
       link.click();
-      // Restore protection if a sign-out or navigation fails.
-      setTimeout(() => { allowed = false; }, 15000);
     }
   }, true);
 })();

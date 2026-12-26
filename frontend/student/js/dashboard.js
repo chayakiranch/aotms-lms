@@ -68,35 +68,41 @@ document.querySelectorAll('#welcomeName, #sidebarName, #topbarName, #profilePane
   element.textContent = studentName;
 });
 document.querySelectorAll('#sidebarAvatar, #topbarAvatar, #panelAvatar').forEach((element) => {
-  element.textContent = studentName.charAt(0).toUpperCase();
+  if (!element.querySelector('img')) element.textContent = studentName.charAt(0).toUpperCase();
 });
 
 const certificateCount = document.querySelector('#dashboardCertificates');
 if (!certificateCount) return;
 document.addEventListener('DOMContentLoaded', async () => {
   const list = document.querySelector('#dashboardAchievementsList');
+  const more = document.querySelector('#moreAchievements');
+  const achievementIcon = kind => PortalNavigation.icon(kind === 'certificate' ? 'file-text' : 'award');
   const renderAchievements = (items = []) => {
     if (!list) return;
     list.replaceChildren();
+    if (more) { more.hidden = true; more.setAttribute('aria-expanded', 'false'); more.textContent = 'More'; }
     if (!items.length) {
       const empty = document.createElement('div');
       empty.className = 'achievement-content achievement-empty';
-      empty.innerHTML = '<span class="achievement-medal" aria-hidden="true">★</span><div>' +
-        '<span class="section-kicker">CERTIFICATES &amp; MILESTONES</span>' +
+      empty.innerHTML = '<span class="achievement-medal" aria-hidden="true"></span><div>' +
         '<h3>No achievements yet</h3>' +
         '<p>Complete lessons, pass assessments, or finish an eligible course to unlock your first achievement.</p>' +
         '<a class="text-link" href="courses.html">Explore courses <span aria-hidden="true">→</span></a></div>';
+      empty.querySelector('.achievement-medal').append(achievementIcon('milestone'));
       list.append(empty);
       return;
     }
-    for (const item of items) {
+    const cards = [];
+    for (const [index, item] of items.slice(0, 3).entries()) {
       const card = document.createElement('a');
-      card.className = 'achievement-content';
+      card.className = 'achievement-content achievement-entry';
+      card.dataset.kind = item.kind;
+      card.hidden = index >= 2;
       card.href = item.href || 'certificates.html';
       const medal = document.createElement('span');
       medal.className = 'achievement-medal';
       medal.setAttribute('aria-hidden', 'true');
-      medal.textContent = item.kind === 'certificate' ? '★' : '✓';
+      medal.append(achievementIcon(item.kind));
       const copy = document.createElement('div');
       const kicker = document.createElement('span');
       kicker.className = 'section-kicker';
@@ -104,10 +110,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       const title = document.createElement('h3');
       title.textContent = item.title;
       const desc = document.createElement('p');
-      desc.textContent = item.subtitle + (item.date ? ' · ' + new Date(item.date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '');
+      desc.textContent = item.subtitle || '';
       copy.append(kicker, title, desc);
+      if (item.date) {
+        const time = document.createElement('time');
+        time.dateTime = item.date;
+        time.textContent = new Date(item.date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        copy.append(time);
+      }
       card.append(medal, copy);
       list.append(card);
+      cards.push(card);
+    }
+    if (more && cards.length > 2) {
+      more.hidden = false;
+      more.onclick = () => {
+        const expanded = more.getAttribute('aria-expanded') !== 'true';
+        cards.slice(2).forEach(card => { card.hidden = !expanded; });
+        more.setAttribute('aria-expanded', String(expanded));
+        more.textContent = expanded ? 'Less' : 'More';
+      };
     }
   };
   const loadCerts = async () => {

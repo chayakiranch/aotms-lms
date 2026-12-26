@@ -7,18 +7,18 @@
   <title>Overview | AOTMS Admin</title>
   <link rel="icon" type="image/png" href="/shared/assets/logo-icon.png">
   <script src="/shared/js/theme-init.js?v=light-default-1"></script>
-  <link rel="stylesheet" href="/shared/css/common.css?v=signout-spinner-1">
-  <link rel="stylesheet" href="/shared/css/dashboard.css?v=responsive-ui-2">
-  <link rel="stylesheet" href="/admin/css/portal.css?v=responsive-overview-1-admin-sidebar-bottom">
+  <link rel="stylesheet" href="/shared/css/common.css?v=disclosure-1">
+  <link rel="stylesheet" href="/shared/css/dashboard.css?v=dashboard-courses-1">
+  <link rel="stylesheet" href="/admin/css/portal.css?v=admin-sidebar-fit-4">
   <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
-  <script defer src="/shared/js/portal-navigation.js?v=sidebar-accounts-3"></script>
+  <script defer src="/shared/js/portal-navigation.js?v=admin-sidebar-fit-4"></script>
   <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
-  <script defer src="/admin/js/shell.js?v=sidebar-accounts-3"></script>
+  <script defer src="/admin/js/shell.js?v=account-menu-1"></script>
   <script defer src="/admin/js/dashboard-charts.js?v=chart-motion-1"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="/student/js/auth-client.js"></script>
-  <script defer src="/admin/js/overview.js?v=chart-motion-1"></script>
-<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=2">
+  <script defer src="/admin/js/overview.js?v=disclosure-1"></script>
+<link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=lucide-icons-2">
 </head>
 <body class="dashboard-body rebuilt-admin">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -28,7 +28,6 @@
   <div class="student-main">
     <div data-rebuilt-admin-topbar data-title="Overview"></div>
     <main class="dashboard-content admin-content admin-overview-page" id="main">
-      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li>Administration</li><li aria-current="page">Overview</li></ol></nav>
 
       <section class="welcome-panel admin-welcome-panel" aria-labelledby="adminWelcomeTitle">
         <div class="welcome-copy">
@@ -184,7 +183,7 @@
                 <div class="dash-skeleton dash-skel-row"></div>
                 <div class="dash-skeleton dash-skel-row"></div>
               </div>
-              <button type="button" id="popularCoursesMore" class="dash-retry-btn" aria-expanded="false" aria-controls="popularCoursesList" hidden>Show more</button>
+              <button type="button" id="popularCoursesMore" class="disclosure-link" aria-expanded="false" aria-controls="popularCoursesList" hidden>More</button>
             </div>
           </article>
 
@@ -274,7 +273,7 @@
               <tbody id="topCoursesRows"></tbody>
             </table>
           </div>
-          <button type="button" id="topCoursesMore" class="dash-retry-btn" aria-expanded="false" aria-controls="topCoursesWrap" hidden>Show more</button>
+          <button type="button" id="topCoursesMore" class="disclosure-link" aria-expanded="false" aria-controls="topCoursesWrap" hidden>More</button>
         </section>
 
         <section class="dashboard-grid admin-two-col" aria-label="Recent platform activity and audit log" id="sectionActivity">

@@ -66,7 +66,7 @@ html[data-theme="dark"][data-session-pending] body {
 /* Render the public layout immediately; authenticated requests supply private data. */
 html[data-progressive-session] .student-session-loading { display: none !important; }
 html[data-progressive-session][data-session-pending] body > [hidden] { display: none !important; }
-html[data-progressive-session][data-session-pending] #welcomeName,
-html[data-progressive-session][data-session-pending] #sidebarName,
-html[data-progressive-session][data-session-pending] #topbarName,
-html[data-progressive-session][data-session-pending] #profilePanelTitle { visibility: hidden; }
+html[data-progressive-session][data-session-pending]:not([data-cached-student-identity]) #welcomeName,
+html[data-progressive-session][data-session-pending]:not([data-cached-student-identity]) #sidebarName,
+html[data-progressive-session][data-session-pending]:not([data-cached-student-identity]) #topbarName,
+html[data-progressive-session][data-session-pending]:not([data-cached-student-identity]) #profilePanelTitle { visibility: hidden; }

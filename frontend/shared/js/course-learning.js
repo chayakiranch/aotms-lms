@@ -123,14 +123,14 @@ function renderClassroomOverview(host, version, modules, progress, metadata = {}
       addSection(instructors.length > 1 ? 'Instructors' : 'Instructor', body);
     }
   }
-  const toggle = courseNode('button', 'Show more', 'classroom-overview-toggle');
+  const toggle = courseNode('button', 'More', 'classroom-overview-toggle disclosure-link');
   toggle.type = 'button';
   toggle.setAttribute('aria-controls', expanded.id);
   toggle.setAttribute('aria-expanded', 'false');
   toggle.addEventListener('click', () => {
     const open = expanded.hidden;
     expanded.hidden = !open;
-    toggle.textContent = open ? 'Show less' : 'Show more';
+    toggle.textContent = open ? 'Less' : 'More';
     toggle.setAttribute('aria-expanded', String(open));
     if (!open && host.getBoundingClientRect().top < 80) {
       host.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });

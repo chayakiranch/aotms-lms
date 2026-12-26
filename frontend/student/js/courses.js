@@ -183,7 +183,7 @@ function renderFacets(){
       row.append(input,text,total);box.append(row);
     }
     if(items.length>4){
-      const more=document.createElement('button');more.type='button';more.className='facet-more';more.textContent=expanded.has(key)?'Show less':'Show more';
+      const more=document.createElement('button');more.type='button';more.className='facet-more disclosure-link';more.textContent=expanded.has(key)?'Less':'More';more.setAttribute('aria-expanded',String(expanded.has(key)));
       more.addEventListener('click',()=>{if(expanded.has(key))expanded.delete(key);else expanded.add(key);renderFacets();box.querySelector('.facet-more')?.focus();});box.append(more);
     }
   }

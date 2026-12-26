@@ -229,7 +229,8 @@
     ]) {
       const expanded = courseListExpanded[kind];
       control.hidden = items.length <= courseListDefaults[kind] && !expanded;
-      control.textContent = expanded ? 'Show less' : 'Show more';
+      control.removeAttribute('data-retry');
+      control.textContent = expanded ? 'Less' : 'More';
       control.setAttribute('aria-expanded', String(expanded));
     }
   }
@@ -268,6 +269,7 @@
       courseListExpanded[kind] = courseListLimits[kind] > courseListDefaults[kind];
       renderCoursesData(data);
     } catch {
+      control.dataset.retry = 'true';
       control.textContent = 'Try again';
     } finally {
       control.disabled = false; control.removeAttribute('aria-busy');

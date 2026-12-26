@@ -17,6 +17,7 @@ function connectDashboardSearch() {
     ['Certificates','View earned certificates','certificates.html','awards'],
     ['My Purchases','Orders and receipts','my-purchases.html','payments'],
     ['Compiler','Open the coding workspace','compiler.html','code tools'],
+    ['Support Center','View and raise support tickets','support.html','help contact issues'],
     ['Settings','Manage your account','settings.html','profile password']
   ];
   let version = 0, timer;
@@ -57,6 +58,8 @@ function connectDashboardSearch() {
     }, 220);
   }
   function open(value, focus = false) {
+    if (value) document.querySelectorAll('#profileButton[aria-expanded="true"], #notificationButton[aria-expanded="true"]')
+      .forEach(button => button.click());
     panel.hidden = !value; button.setAttribute('aria-expanded',String(value));
     if (value) { render(); input.focus(); }
     else { ++version; clearTimeout(timer); if (focus) button.focus(); }
@@ -110,17 +113,31 @@ function connectStudentNotifications() {
       detail.textContent = [item.detail, item.time ? new Date(item.time).toLocaleDateString() : ''].filter(Boolean).join(' · ');
       link.append(title, detail); list.append(link);
     }
-    dot.hidden = !events.some(item => !readIds().includes(item.id));
+    const read = readIds();
+    const unread = events.filter(item => !read.includes(item.id)).length;
+    dot.hidden = !unread;
+    window.PortalNavigation?.setNotificationCount(button, unread);
+    window.PortalNavigation?.setNavAlert('support', events.filter(item => String(item.id).startsWith('support:') && !read.includes(item.id)).length);
   }
   async function load() {
     if (pending || typeof courseApi === 'undefined') return;
     pending = true;
     try {
+      if (!window.studentAuthClient && document.readyState !== 'complete') {
+        await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once:true }));
+      }
       const session = await courseApi.session();
       const context = window.studentPortalContext ? await window.studentPortalContext : null;
       if (!session || context?.preview) { events = []; render(); return; }
       key = 'aotms-notifications-read:' + session.user.id;
-      events = await courseApi.request('me/notifications', { signedIn: true });
+      const [learningEvents, supportEvents] = await Promise.all([
+        courseApi.request('me/notifications', { signedIn: true }),
+        courseApi.request('support/notifications', { signedIn: true }).catch(() => [])
+      ]);
+      events = [...learningEvents, ...supportEvents.map(item => ({
+        id:'support:' + item.id, title:item.label, detail:'Ticket #' + item.ticketId,
+        time:item.time, href:'support.html?ticket=' + item.ticketId
+      }))].sort((a,b) => new Date(b.time) - new Date(a.time)).slice(0, 20);
       render();
       if (!panel.hidden) markRead();
     } catch {
@@ -136,10 +153,14 @@ function connectStudentNotifications() {
     if (!key) return;
     try { localStorage.setItem(key, JSON.stringify(events.map(item => item.id))); } catch {}
     dot.hidden = true;
+    window.PortalNavigation?.setNotificationCount(button, 0);
+    window.PortalNavigation?.setNavAlert('support', 0);
   }
   button.addEventListener('click', () => {
     if (!panel.hidden) { markRead(); load(); }
   });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  setInterval(() => { if (!document.hidden) load(); }, 60000);
   load();
 }
 document.addEventListener('student:portal-mounted', connectStudentNotifications);

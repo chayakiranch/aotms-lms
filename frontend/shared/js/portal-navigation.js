@@ -15,6 +15,187 @@ const PortalNavigation = (() => {
     }
   }
 
+  // Lucide outline icons are bundled locally. See the license in portal-icons.svg.
+  const iconSprite = new URL('shared/assets/portal-icons.svg', frontend).href;
+  function createIcon(name, className = '') {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    for (const [key, value] of Object.entries({
+      viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', 'stroke-width':'1.8',
+      'stroke-linecap':'round', 'stroke-linejoin':'round', 'aria-hidden':'true',
+      focusable:'false', width:'1em', height:'1em'
+    })) svg.setAttribute(key, value);
+    svg.setAttribute('class', ('portal-icon ' + className).trim());
+    const use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', iconSprite + '#' + name);
+    svg.append(use);
+    return svg;
+  }
+
+  // Both portals use the same icon for the same destination.
+  const navigationIcons = {
+    overview:'layout-dashboard', courses:'book-open', 'browse-courses':'search',
+    'my-courses':'library', 'study-planner':'calendar-days', compiler:'code-xml',
+    certificates:'award', 'my-purchases':'receipt-text', support:'life-buoy',
+    settings:'settings', categories:'grid-2x2', grading:'clipboard-check',
+    learners:'users-round', moderation:'shield-check', orders:'receipt-text',
+    plans:'package', coupons:'ticket', 'learner-log':'list-ordered', audit:'scroll-text'
+  };
+
+  function navigationIcon(key) {
+    return createIcon(navigationIcons[key] || navigationIcons.overview);
+  }
+
+  function accountIcon(key) {
+    const icons = {
+      overview:navigationIcons.overview, courses:navigationIcons.courses,
+      learners:navigationIcons.learners, certificates:navigationIcons.certificates,
+      settings:navigationIcons.settings, audit:navigationIcons.audit,
+      security:'shield-check', signout:'log-out', external:'external-link', close:'x'
+    };
+    return createIcon(icons[key] || icons.overview);
+  }
+
+  function decorateInterfaceIcons(root) {
+    const glyphs = {
+      '✓':'check', '✔':'check', '×':'x', '✦':'sparkles', '✧':'sparkles',
+      '★':'award', '☆':'award', '◷':'clock-3', '▤':'library', '▦':'grid-2x2',
+      '♙':'users-round', '♧':'award', '◇':'shield-check', '◈':'ticket',
+      '⚙':'settings', '☑':'clipboard-check', '✎':'pencil', '◐':'sun',
+      '↪':'log-out', '↩':'refresh-cw', '→':'arrow-right', '←':'chevron-left'
+    };
+    const stats = {
+      '₹':'receipt-text', '⚡':'activity', '⌘':'code-xml', '⌕':'search'
+    };
+    root.querySelectorAll('[aria-hidden="true"]').forEach(node => {
+      if (node.children.length) return;
+      const glyph = node.textContent.trim();
+      const name = glyphs[glyph] || (node.classList.contains('stat-icon') ? stats[glyph] : null);
+      if (name) node.replaceChildren(createIcon(name));
+    });
+    const quickIcons = {
+      'course.html':'plus', 'courses.html':'book-open', 'learners.html':'users-round',
+      'orders.html':'receipt-text', 'certificates.html':'award'
+    };
+    root.querySelectorAll('.dash-quick-btn > span:first-child').forEach(node => {
+      const page = node.parentElement.getAttribute('href')?.split('/').at(-1);
+      if (quickIcons[page] && !node.querySelector('svg')) {
+        node.setAttribute('aria-hidden', 'true');
+        node.replaceChildren(createIcon(quickIcons[page]));
+      }
+    });
+    root.querySelectorAll('.help-spark').forEach(node => {
+      if (!node.querySelector('svg')) node.replaceChildren(createIcon('sparkles'));
+    });
+    const controls = [
+      ['.site-search-button > svg, .site-search-field > svg', 'search'],
+      ['.notification-button > svg', 'bell'],
+      ['.theme-icon-sun', 'sun'], ['.theme-icon-moon', 'moon'],
+      ['.sidebar-pin > svg, [data-sidebar-pin] > svg', 'pin']
+    ];
+    for (const [selector, name] of controls) {
+      root.querySelectorAll(selector).forEach(svg => {
+        if (!svg.classList.contains('portal-icon')) svg.replaceWith(createIcon(name, svg.getAttribute('class') || ''));
+      });
+    }
+  }
+
+  function decorateAccountIcons(root) {
+    root.querySelectorAll('[data-account-icon]').forEach(node => {
+      node.replaceChildren(accountIcon(node.dataset.accountIcon));
+      node.setAttribute('aria-hidden', 'true');
+    });
+  }
+
+  function groupNavigation(nav, groups, keyForLink) {
+    if (!nav) return;
+    const links = new Map([...nav.querySelectorAll('.student-nav-link')].map(link => [keyForLink(link), link]));
+    const ordered = [];
+    for (const [label, keys] of groups) {
+      const members = keys.map(key => [key, links.get(key)]).filter(([, link]) => link);
+      if (!members.length) continue;
+      if (label) {
+        const heading = document.createElement('span');
+        heading.className = 'student-nav-label nav-group-label';
+        heading.textContent = label;
+        ordered.push(heading);
+      }
+      for (const [key, link] of members) {
+        link.dataset.navKey = key;
+        link.querySelector('.nav-icon').replaceChildren(navigationIcon(key));
+        ordered.push(link);
+        links.delete(key);
+      }
+    }
+    ordered.push(...links.values());
+    nav.replaceChildren(...ordered);
+  }
+
+  function addTopbarBreadcrumb(header, admin = false) {
+    const overline = header.querySelector('.topbar-overline');
+    const title = header.querySelector('h1')?.textContent;
+    if (!overline || !title) return;
+    const nav = document.createElement('nav');
+    nav.className = 'portal-top-breadcrumb';
+    nav.setAttribute('aria-label', 'Breadcrumb');
+    const home = document.createElement('a');
+    home.href = admin ? '/admin/html/index.html' : '/student/html/dashboard.html';
+    home.textContent = 'Overview';
+    const separator = document.createElement('span');
+    separator.textContent = '/';
+    separator.setAttribute('aria-hidden', 'true');
+    const current = document.createElement('span');
+    current.textContent = title;
+    current.setAttribute('aria-current', 'page');
+    if (/^(overview|dashboard)$/i.test(title)) nav.append(current);
+    else nav.append(home, separator, current);
+    overline.replaceWith(nav);
+  }
+
+  function setNavAlert(key, count = 0) {
+    const link = document.querySelector('.student-nav-link[data-nav-key="' + key + '"]');
+    if (!link) return;
+    link.querySelector('.nav-alert-count')?.remove();
+    link.classList.toggle('has-nav-alert', count > 0);
+    const label = link.querySelector('.nav-label-copy')?.textContent || '';
+    link.setAttribute('aria-label', count > 0 ? label + ', ' + count + ' pending' : label);
+    if (count > 0) {
+      const badge = document.createElement('span');
+      badge.className = 'nav-alert-count';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.textContent = count > 99 ? '99+' : String(count);
+      link.append(badge);
+    }
+  }
+
+  function setNotificationCount(button, count, admin = false) {
+    if (!button) return;
+    let badge = button.querySelector('.notification-count');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'notification-count';
+      badge.setAttribute('aria-hidden', 'true');
+      button.append(badge);
+    }
+    button.dataset.notificationCount = String(count);
+    badge.hidden = count <= 0;
+    badge.textContent = count > 99 ? '99+' : String(count);
+    button.setAttribute('aria-label', 'Open notifications' + (count > 0 ? ', ' + count + (admin ? ' pending alerts' : ' unread') : ''));
+  }
+
+  function setAdminLearnerView(activity) {
+    const nav = document.querySelector('[data-rebuilt-admin-shell] .student-nav');
+    if (!nav) return;
+    for (const key of ['learners', 'learner-log']) {
+      const link = nav.querySelector('[data-nav-key="' + key + '"]');
+      const current = key === (activity ? 'learner-log' : 'learners');
+      if (!link) continue;
+      link.classList.toggle('active', current);
+      if (current) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
   function sidebarPin(key, enabled, disabled, defaultPinned = false) {
     let pinned = defaultPinned;
     try {
@@ -84,6 +265,7 @@ const PortalNavigation = (() => {
         <a class="student-nav-link" href="certificates.html"><span class="nav-icon" aria-hidden="true">✧</span><span class="nav-label-copy">Certificates</span></a>
         <a class="student-nav-link" href="my-purchases.html"><span class="nav-icon" aria-hidden="true">₹</span><span class="nav-label-copy">My Purchases</span></a>
         <a class="student-nav-link" href="compiler.html"><span class="nav-icon" aria-hidden="true">⌘</span><span class="nav-label-copy">Compiler</span></a>
+        <a class="student-nav-link" href="support.html"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label-copy">Support Center</span></a>
         <a class="student-nav-link" href="settings.html"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label-copy">Settings</span></a>
 
       </nav>
@@ -143,23 +325,24 @@ const PortalNavigation = (() => {
               <div class="profile-panel-head">
                 <span class="student-avatar profile-panel-avatar" id="panelAvatar" aria-hidden="true">S</span>
                 <div class="profile-panel-identity"><h2 id="profilePanelTitle">Student</h2><span><i></i> Student account</span></div>
-                <button class="notification-close icon-btn" id="profileClose" type="button" aria-label="Close account menu">×</button>
+                <button class="notification-close icon-btn" id="profileClose" type="button" aria-label="Close account menu"><span data-account-icon="close"></span></button>
               </div>
               <div class="profile-stats student-profile-stats" aria-label="Learning summary">
                 <div><b data-profile-course-total>—</b><span>Courses</span></div>
                 <div><b data-profile-lesson-total>—</b><span>Lessons completed</span></div>
               </div>
               <div class="profile-course-progress">
-                <div class="profile-section-title"><b>Your course progress</b><span data-profile-active></span></div>
+                <div class="profile-section-title"><b>Recent course progress</b></div>
                 <div data-profile-course-list aria-live="polite"></div>
+                <a class="profile-view-all" href="my-courses.html" data-profile-view-all hidden>View all courses <span aria-hidden="true">→</span></a>
               </div>
               <nav class="profile-quick-links" aria-label="Account shortcuts">
-                <a href="dashboard.html">Dashboard <span aria-hidden="true">→</span></a>
-                <a href="my-courses.html">My courses <span aria-hidden="true">→</span></a>
-                <a href="certificates.html">Certificates <span aria-hidden="true">→</span></a>
+                <a href="dashboard.html"><span data-account-icon="overview"></span> Dashboard</a>
+                <a href="my-courses.html"><span data-account-icon="courses"></span> My courses</a>
+                <a href="certificates.html"><span data-account-icon="certificates"></span> Certificates</a>
               </nav>
-              <a class="profile-settings" href="settings.html"><span aria-hidden="true">⚙</span> Settings</a>
-              <a class="profile-signout" id="profileSignout" href="login.html"><span aria-hidden="true">↪</span> Sign out</a>
+              <a class="profile-settings" href="settings.html"><span data-account-icon="settings"></span> Settings</a>
+              <a class="profile-signout" id="profileSignout" href="login.html"><span data-account-icon="signout"></span> Sign out</a>
             </section>
           </div>
         </div>
@@ -167,10 +350,41 @@ const PortalNavigation = (() => {
   };
 
   function mount(root = document) {
+    // Render the last signed-in student's display name before inserting the navigation.
+    // This cache is presentation-only. Session verification still runs independently.
+    let cachedStudentName = '', cachedStudentPhoto = '';
+    try {
+      const preview = new URLSearchParams(location.search).get('adminPreview') === '1' ||
+        new URLSearchParams(location.search).get('portalPreview') === '1' ||
+        sessionStorage.getItem('aotmsAdminStudentPreview') === '1';
+      const cachedId = sessionStorage.getItem('aotmsStudentId');
+      if (!preview && cachedId && cachedId !== 'admin-preview') {
+        cachedStudentName = sessionStorage.getItem('aotmsStudentName') || '';
+        cachedStudentPhoto = sessionStorage.getItem('aotmsStudentPhoto') || '';
+      }
+    } catch { /* Storage is optional. */ }
+    if (cachedStudentName) document.documentElement.dataset.cachedStudentIdentity = '';
     for (const placeholder of root.querySelectorAll('[data-student-navigation]')) {
       const variant = placeholder.dataset.studentNavigation;
       const component = render(studentLayouts[variant]);
-      if (variant === 'topbar') component.querySelector('h1').textContent = placeholder.dataset.title;
+      if (variant === 'topbar') decorateAccountIcons(component);
+      if (cachedStudentName && (variant === 'sidebar' || variant === 'topbar')) {
+        component.querySelectorAll('#sidebarName, #topbarName, #profilePanelTitle').forEach(node => {
+          node.textContent = cachedStudentName;
+        });
+        component.querySelectorAll('#sidebarAvatar, #topbarAvatar, #panelAvatar').forEach(node => {
+          if (/^data:image\/(png|jpeg|webp);base64,/i.test(cachedStudentPhoto)) {
+            const image = document.createElement('img');
+            image.alt = '';
+            image.src = cachedStudentPhoto;
+            node.replaceChildren(image);
+          } else node.textContent = cachedStudentName.charAt(0).toUpperCase();
+        });
+      }
+      if (variant === 'topbar') {
+        component.querySelector('h1').textContent = placeholder.dataset.title;
+        addTopbarBreadcrumb(component);
+      }
       if (variant === 'sidebar') {
         for (const link of component.querySelectorAll('.student-nav-link, .student-signout')) {
           const label = link.querySelector('.nav-label-copy, .signout-label')?.textContent.trim();
@@ -179,19 +393,13 @@ const PortalNavigation = (() => {
         }
       }
       markCurrent(component, 'a[href]', 'href', placeholder.dataset.current);
-      const icons = {
-        'dashboard.html': 'M3 4h8v7H3z M13 4h8v7h-8z M3 13h8v7H3z M13 13h8v7h-8z',
-        'my-courses.html': 'M4 5h16v14H4z M8 5v14 M11 9h6 M11 13h6',
-        'courses.html': 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M16 16l5 5',
-        'study-planner.html': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l4 2',
-        'certificates.html': 'M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10z M8 13l-2 8 6-3 6 3-2-8',
-        'my-purchases.html': 'M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h8',
-        'compiler.html': 'M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18'
-      };
-      if (variant === 'sidebar') for (const link of component.querySelectorAll('.student-nav-link')) {
-        const path = icons[link.getAttribute('href')];
-        if (path) link.querySelector('.nav-icon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
-      }
+      if (variant === 'sidebar') groupNavigation(component.querySelector('.student-nav'), [
+        ['', ['overview']], ['Learning', ['my-courses', 'browse-courses', 'study-planner', 'compiler']],
+        ['Achievements', ['certificates']], ['Account', ['my-purchases', 'support', 'settings']]
+      ], link => {
+        const page = link.getAttribute('href').replace('.html', '');
+        return page === 'dashboard' ? 'overview' : page === 'courses' ? 'browse-courses' : page;
+      });
       component.querySelector('.student-nav-link[aria-current="page"]')?.classList.add('active');
       if (placeholder.dataset.returnToDashboard !== undefined) {
         const dashboardLink = document.createElement('a');
@@ -203,6 +411,7 @@ const PortalNavigation = (() => {
       }
       placeholder.replaceWith(component);
     }
+    decorateInterfaceIcons(root);
     connectStudent(root);
   }
 
@@ -234,7 +443,7 @@ const PortalNavigation = (() => {
       <a class="student-signout" href="../../student/html/index.html"><span class="signout-icon" aria-hidden="true">↪</span><span class="admin-nav-label">Exit admin preview</span></a>
     </aside>`;
   const adminPages = {
-    overview: 'index.html', students: 'learners.html', courses: 'courses.html', lecturers: 'courses.html',
+    overview: 'index.html', students: 'learners.html', support: 'support.html', courses: 'courses.html', lecturers: 'courses.html',
     certificates: 'certificates.html', activity: 'learner-log.html', payments: 'orders.html', audit: 'audit.html', settings: 'settings.html'
   };
 
@@ -266,6 +475,11 @@ const PortalNavigation = (() => {
       link.addEventListener('click', guardNavigation);
     }
     markCurrent(sidebar, '[data-view]', 'data-view', active);
+    sidebar.querySelectorAll('[data-view]').forEach(link => {
+      const key = {students:'learners', lecturers:'learners', activity:'learner-log', payments:'orders'}[link.dataset.view] || link.dataset.view;
+      link.firstElementChild.replaceChildren(navigationIcon(key));
+    });
+    decorateInterfaceIcons(sidebar);
     brand.addEventListener('click', guardNavigation);
     function guardNavigation(event) {
       if (!navigate || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -415,6 +629,8 @@ const PortalNavigation = (() => {
       link.href = adminUrl(link.dataset.openView);
     }
     header.querySelector('.profile-signout').href = studentHome();
+    decorateAccountIcons(header);
+    decorateInterfaceIcons(header);
     return header;
   }
   function mountRebuiltAdmin(root = document) {
@@ -434,6 +650,20 @@ const PortalNavigation = (() => {
     sidebar.querySelector('#sidebarAvatar').textContent = 'A';
     sidebar.querySelector('#sidebarName').textContent = 'Administrator';
     sidebar.querySelector('.student-profile-copy small').textContent = 'Admin portal';
+    try {
+      const cached = JSON.parse(sessionStorage.getItem('aotmsAdminProfileCache') || 'null');
+      if (cached?.name && Date.now() - cached.at < 300000) {
+        sidebar.querySelector('#sidebarName').textContent = cached.name;
+        const avatar = sidebar.querySelector('#sidebarAvatar');
+        avatar.textContent = cached.name.charAt(0).toUpperCase();
+        if (/^data:image\/(png|jpeg|webp);base64,/i.test(cached.photo || '')) {
+          const image = document.createElement('img');
+          image.alt = '';
+          image.src = cached.photo;
+          avatar.replaceChildren(image);
+        }
+      }
+    } catch { /* The profile will load after session verification. */ }
     sidebar.querySelector('.sidebar-help').remove();
     // FIX: UI-002 — use the same sidebar sign-out presentation for administrators.
     const sidebarSignOut = sidebar.querySelector('.student-signout');
@@ -453,14 +683,18 @@ const PortalNavigation = (() => {
       ['categories', 'Categories', '/admin/html/categories.html', '▦'],
       ['grading', 'Grading', '/admin/html/grading.html', '☑'],
       ['learners', 'Learners', '/admin/html/learners.html', '♙'],
+      ['learner-log', 'Learners log', '/admin/html/learners.html?view=activity', '◷'],
+      ['support', 'Support Tickets', '/admin/html/support.html', '◉'],
       ['certificates', 'Certificates', '/admin/html/certificates.html', '♧'],
       ['moderation', 'Moderation', '/admin/html/moderation.html', '◇'],
       ['orders', 'Orders', '/admin/html/orders.html', '▤'],
+      ['plans', 'Plans and bundles', '/admin/html/plans.html', '▤'],
         ['coupons', 'Coupons', '/admin/html/coupons.html', '◇'],
         ['settings', 'Settings', '/admin/html/settings.html', '⚙'],
       ['audit', 'Audit log', '/admin/html/audit.html', '≡']
     ]) {
       const link = linkTemplate.cloneNode(true);
+      link.dataset.navKey = key;
       link.href = new URL(path, frontend);
       link.querySelector('.nav-icon').textContent = icon;
       link.querySelector('.nav-label-copy').textContent = label;
@@ -472,10 +706,25 @@ const PortalNavigation = (() => {
       }
       nav.append(link);
     }
+    groupNavigation(nav, [
+      ['', ['overview']], ['Academics', ['courses', 'categories', 'grading', 'certificates']],
+      ['People', ['learners', 'learner-log', 'support']], ['Commerce', ['orders', 'coupons', 'plans']],
+      ['Operations', ['moderation']],
+      ['System', ['settings', 'audit']]
+    ], link => link.dataset.navKey);
+    if (shell.dataset.rebuiltAdminShell === 'learners' && new URLSearchParams(location.search).get('view') === 'activity') {
+      for (const key of ['learners', 'learner-log']) {
+        const link = nav.querySelector('[data-nav-key="' + key + '"]');
+        link.classList.toggle('active', key === 'learner-log');
+        if (key === 'learner-log') link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+    }
 
     const topbar = render(studentLayouts.topbar);
     topbar.querySelector('h1').textContent = topbarSlot.dataset.title;
     topbar.querySelector('.topbar-overline').textContent = 'AOTMS ADMINISTRATION';
+    addTopbarBreadcrumb(topbar, true);
     const trailing = topbar.querySelector('.topbar-trailing');
     const theme = trailing.querySelector('[data-theme-toggle]');
     const signOut = document.createElement('button');
@@ -487,6 +736,8 @@ const PortalNavigation = (() => {
 
     sidebarSlot.replaceWith(sidebar);
     topbarSlot.replaceWith(topbar);
+    decorateInterfaceIcons(root);
+
     connectStudent(root, 'aotmsRebuiltAdminSidebarPinned');
     root.dispatchEvent(new CustomEvent('admin:editor-mounted'));
   }
@@ -544,6 +795,7 @@ const PortalNavigation = (() => {
 
     function update() {
       document.documentElement.dataset.portalSidebarPinned = String(pinned);
+      document.documentElement.classList.toggle('portal-drawer-open', drawer && !desktop.matches);
       shell.classList.toggle('sidebar-pinned', pinned);
       shell.classList.toggle('sidebar-open', drawer);
       sidebar.inert = !desktop.matches && !drawer;
@@ -574,11 +826,19 @@ const PortalNavigation = (() => {
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeDrawer(true);
+      if (event.key === 'Tab' && drawer && !desktop.matches) {
+        const targets = [...sidebar.querySelectorAll('a[href], button:not([disabled])'), toggle]
+          .filter(node => node.getClientRects().length && !node.closest('[hidden]'));
+        const first = targets[0], last = targets.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
     });
     desktop.addEventListener('change', () => { drawer = false; update(); });
     studentControls.set(shell, update);
     update();
   }
 
-  return { mount, mountRebuiltAdmin, connectStudent, createAdminSidebar, createAdminTopbar, adminPages, adminUrl, studentHome };
+  return { mount, mountRebuiltAdmin, connectStudent, createAdminSidebar, createAdminTopbar, adminPages, adminUrl, studentHome, setNavAlert, setAdminLearnerView, setNotificationCount, decorateAccountIcons, icon:createIcon };
 })();
+window.PortalNavigation = PortalNavigation;

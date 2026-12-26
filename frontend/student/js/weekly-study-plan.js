@@ -220,14 +220,12 @@
       const time = node('time');
       time.dateTime = item.day;
       time.append(node('strong', date.toLocaleDateString(undefined, {weekday: 'short'})),
-        node('small', date.toLocaleDateString(undefined, {month: 'short', day: 'numeric'})),
-        node('span', ' · ' + item.minutes + ' min', 'plan-mobile-minutes'));
+        node('small', date.toLocaleDateString(undefined, {month: 'short', day: 'numeric'})));
       copy.append(node('h3', item.kind === 'review' ? 'Review: ' + item.title : item.title),
-        node('p', kinds[item.kind] + detail));
+        node('p', kinds[item.kind] + ' · ' + item.minutes + ' min' + detail));
       if (item.carried) copy.append(node('p', 'Moved to ' + dateLabel(item.movedTo)));
       const actions = sessionActions(item);
-      row.append(time, copy, node('span', item.minutes + ' min', 'plan-time-label'),
-        node('span', statusLabels[item.status], 'plan-chip plan-status-' + item.status));
+      row.append(time, copy, node('span', statusLabels[item.status], 'plan-chip plan-status-' + item.status));
       if (actions.childElementCount) row.append(actions);
       list.append(row);
     }

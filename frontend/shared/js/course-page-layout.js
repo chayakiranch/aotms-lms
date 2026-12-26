@@ -65,7 +65,7 @@ coursePageLayout.innerHTML = `  <main class="dashboard-content" id="courseFallba
             </ul>
             <div class="python-more" data-python-only>
               <div id="pythonMoreOutcomes" hidden><ul><li>Use input validation to handle unexpected guesses.</li><li>Read simple error messages and test edge cases.</li></ul></div>
-              <button type="button" id="pythonToggleOutcomes" aria-expanded="false" aria-controls="pythonMoreOutcomes">Show more</button>
+              <button type="button" class="disclosure-link" id="pythonToggleOutcomes" aria-expanded="false" aria-controls="pythonMoreOutcomes">More</button>
             </div>
           </section>
           <section data-course-section="topics" data-python-only>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-session-pending data-progressive-session data-requires-student>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Support Center | AOTMS</title>
+  <link rel="icon" href="/shared/assets/logo-icon.png">
+  <script src="/shared/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/shared/css/common.css?v=disclosure-1">
+  <link rel="stylesheet" href="/shared/css/dashboard.css?v=dashboard-courses-1">
+  <link rel="stylesheet" href="/student/css/session-loading.css">
+  <link rel="stylesheet" href="/shared/css/support-center.css?v=10">
+  <link rel="stylesheet" href="/shared/css/unsaved-changes.css?v=1">
+  <script defer src="/shared/js/platform-branding.js"></script>
+  <script src="/shared/js/portal-navigation.js?v=lucide-icons-1"></script>
+  <script defer src="/student/vendor/supabase-js-2.120.1/supabase.umd.js"></script>
+  <script defer src="/student/js/auth-client.js?v=support-1"></script>
+  <script defer src="/student/js/student-session.js"></script>
+  <script defer src="/shared/js/theme-toggle.js"></script>
+  <script src="/shared/js/course-api.js?v=dashboard-courses-1"></script>
+  <script defer src="/student/js/dashboard.js"></script>
+  <script defer src="/student/js/dashboard-search.js"></script>
+  <script defer src="/shared/js/unsaved-changes.js?v=2"></script>
+  <script defer src="/shared/js/support-center.js?v=10"></script>
+</head>
+<body class="dashboard-body" data-support-role="student">
+  <section class="student-session-loading"><h1>Opening your learning space</h1><p role="status">Checking your session…</p></section>
+  <a class="skip-link" href="#supportMain">Skip to support</a>
+  <div class="student-shell" id="studentShell">
+    <div data-student-navigation="sidebar" data-current="support.html"></div>
+    <div class="student-main">
+      <div data-student-navigation="topbar" data-title="Support Center"></div>
+      <main class="dashboard-content support-page" id="supportMain" tabindex="-1">
+        <header class="support-heading"><div><span class="section-kicker">HELP AND SUPPORT</span><h1>Support Center</h1><p>Get help with your account, courses, payments or technical issues.</p></div><div class="support-heading-actions"><button class="btn btn-outline" id="refreshTickets" type="button">Refresh</button><button class="btn btn-primary" id="newTicket" type="button">Raise a ticket</button></div></header>
+        <div id="supportWorkspace"></div>
+        <footer class="dashboard-footer"><span>© 2026 AOTMS · <a href="index.html#about">Learn without limits</a></span></footer>
+      </main>
+    </div>
+  </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close dashboard menu" hidden></button>
+  <script>PortalNavigation.mount();</script>
+</body>
+</html>

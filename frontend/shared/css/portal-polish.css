@@ -29,3 +29,18 @@ form :is(input,select,textarea)[data-polish-error] { border-color:var(--red,#b42
 }
 @keyframes portal-progress-in { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 @keyframes portal-empty-in { from { opacity:0; } to { opacity:1; } }
+.portal-icon { flex:none; vertical-align:middle; }
+.stat-icon > .portal-icon,
+.dash-quick-btn > span > .portal-icon,
+.help-spark > .portal-icon { width:18px; height:18px; }
+.signout-icon > .portal-icon { width:18px; height:18px; }
+.goal-check > .portal-icon { width:12px; height:12px; }
+.workspace-icon > .portal-icon { width:17px; height:17px; }
+@media (prefers-reduced-motion:no-preference) {
+  .student-nav-link .portal-icon,
+  .student-signout .portal-icon,
+  .dash-quick-btn .portal-icon { transition:transform 160ms ease; }
+  .student-nav-link:hover .portal-icon,
+  .student-signout:hover .portal-icon,
+  .dash-quick-btn:hover .portal-icon { transform:translateY(-1px); }
+}

@@ -132,35 +132,59 @@ function prefetchPublicCourse(event) {
 document.addEventListener('pointerover', prefetchPublicCourse);
 document.addEventListener('focusin', prefetchPublicCourse);
 
-document.addEventListener('click', async (event) => {
-  if (!event.target.closest('#profileButton')) return;
+let profileCoursesRequest;
+let profileCoursesLoadedAt = 0;
+async function loadProfileCourses(force = false) {
   const list = document.querySelector('[data-profile-course-list]');
-  if (!list || document.querySelector('#profilePanel').hidden) return;
-  if (!list.childElementCount) list.textContent = 'Loading course progress…';
+  if (!list) return;
+  const viewAll = document.querySelector('[data-profile-view-all]');
+  if (!force && profileCoursesRequest && Date.now() - profileCoursesLoadedAt < 25000) return profileCoursesRequest;
+  list.textContent = 'Loading course progress…';
+  if (viewAll) viewAll.hidden = true;
+  profileCoursesRequest = (async () => {
   try {
-    const courses = await courseApi.enrollments();
+    // The dashboard endpoint returns full totals in recent activity order.
+    const courses = await courseApi.request('me/dashboard/courses', { signedIn: true });
     let completed = 0;
-    const rows = courses.map(course => {
+    for (const course of courses) completed += courseApi.progress(course).completed;
+    const rows = courses.slice(0, 3).map(course => {
       const progress = courseApi.progress(course);
-      completed += progress.completed;
       const row = document.createElement('div');
       row.className = 'profile-course-row';
       const meter = document.createElement('progress');
       meter.max = 100;
       meter.value = progress.percent;
       meter.setAttribute('aria-label', course.title + ' progress');
-      row.append(Object.assign(document.createElement('span'), { textContent: course.title }),
+      const title = document.createElement('a');
+      title.textContent = course.title;
+      title.href = (course.active ? 'learning.html?course=' : 'course.html?course=') + encodeURIComponent(course.id);
+      row.append(title,
         Object.assign(document.createElement('b'), { textContent: progress.percent + '%' }), meter);
       return row;
     });
     document.querySelector('[data-profile-course-total]').textContent = courses.length;
     document.querySelector('[data-profile-lesson-total]').textContent = completed;
-    document.querySelector('[data-profile-active]').textContent = courses.filter(course => course.active).length + ' active';
-    list.replaceChildren(...rows.slice(0, 3));
+    list.replaceChildren(...rows);
     if (!rows.length) list.textContent = 'No enrolled courses yet.';
+    if (viewAll) viewAll.hidden = courses.length <= 3;
   } catch {
-    list.textContent = 'Course progress could not be loaded.';
+    profileCoursesRequest = undefined;
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'profile-retry';
+    retry.textContent = 'Try again';
+    retry.addEventListener('click', () => loadProfileCourses(true));
+    list.replaceChildren(document.createTextNode('Course progress could not be loaded. '), retry);
+    document.querySelector('[data-profile-course-total]').textContent = '—';
+    document.querySelector('[data-profile-lesson-total]').textContent = '—';
   }
+  })();
+  profileCoursesLoadedAt = Date.now();
+  return profileCoursesRequest;
+}
+
+document.addEventListener('click', (event) => {
+  if (event.target.closest('#profileButton') && !document.querySelector('#profilePanel')?.hidden) loadProfileCourses();
 });
 
 function mountCourseLists(event) {
@@ -175,9 +199,12 @@ function mountCourseLists(event) {
     return;
   }
   (featured ? courseApi.publicCourses() : courseApi.enrollments()).then((courses) => {
-    list.querySelector('.course-card-placeholder')?.remove();
-    const visibleCourses = featured ? courses : courses.slice(0, 3);
-    for (const course of visibleCourses) {
+    list.replaceChildren();
+    const resumeCourse = enrolled && (courses.find(course => course.active && course.lessonCount > 0 &&
+      courseApi.progress(course).completed < course.lessonCount && (course.lastViewedLessonId || course.completedCount > 0)) ||
+      courses.find(course => course.active && course.lessonCount > 0 && courseApi.progress(course).completed < course.lessonCount) || courses[0]);
+    const visibleCourses = featured ? courses : [resumeCourse, ...courses.filter(course => course !== resumeCourse)].filter(Boolean).slice(0, 3);
+    for (const [index, course] of visibleCourses.entries()) {
       const link = document.createElement('a');
       link.className = featured ? 'course-preview' : 'learning-item dashboard-course-card';
       const lessonParam = course.nextLessonId && course.active ? '&lessonId=' + encodeURIComponent(course.nextLessonId) : '';
@@ -193,10 +220,13 @@ function mountCourseLists(event) {
         link.append(art, title, summary);
       } else {
         const { completed, percent } = courseApi.progress(course);
-        const python = /python/i.test(course.title);
+        const isResume = index === 0;
+        link.classList.add(isResume ? 'dashboard-course-featured' : 'dashboard-course-compact');
         const art = document.createElement('div');
         art.className = 'course-art my-course-art';
         art.setAttribute('aria-hidden', 'true');
+        const initials = (course.title || 'Course').split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+        art.append(Object.assign(document.createElement('span'), { textContent: initials }));
         if (course.cover || course.catalogueImage) {
           const img = new Image();
           img.className = 'course-cover-img';
@@ -205,19 +235,14 @@ function mountCourseLists(event) {
           img.src = course.cover || course.catalogueImage;
           img.addEventListener('error', () => img.remove());
           art.append(img);
-        } else {
-          art.append(Object.assign(document.createElement('span'), { textContent: (course.title || 'Course').split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase() }));
         }
         const info = document.createElement('div');
         info.className = 'learning-info';
         const meta = document.createElement('div');
         meta.className = 'learning-meta';
-        const category = document.createElement('span');
-        category.className = 'course-tag';
-        category.textContent = completed > 0 && percent < 100 ? 'Continue learning' : 'Course';
         const state = document.createElement('span');
         state.textContent = !course.active ? 'Access expired' : percent >= 100 ? 'Completed' : completed || course.lastViewedLessonId ? 'In progress' : 'Not started';
-        meta.append(category, state);
+        meta.append(state);
         const caption = document.createElement('p'); caption.className = 'my-course-progress-caption';
         caption.textContent = completed + ' of ' + course.lessonCount + ' lessons complete';
         const nextLine = document.createElement('p');
@@ -241,8 +266,17 @@ function mountCourseLists(event) {
         actionBtn.className = 'learning-resume-btn';
         actionBtn.setAttribute('aria-hidden', 'true');
         actionBtn.textContent = !course.active ? 'View access' : percent >= 100 ? 'Review course' : completed > 0 || course.lastViewedLessonId ? 'Continue learning' : 'Start learning';
-        info.append(meta, title, caption, row, nextLine);
-        link.append(art, info, actionBtn);
+        if (isResume) info.append(meta);
+        info.append(title, caption, row, nextLine);
+        link.append(art, info);
+        if (isResume) link.append(actionBtn);
+        else {
+          const arrow = document.createElement('span');
+          arrow.className = 'learning-row-arrow';
+          arrow.setAttribute('aria-hidden', 'true');
+          arrow.textContent = '→';
+          link.append(arrow);
+        }
       }
       list.append(link);
     }

@@ -8,9 +8,20 @@ function loadStudentAccount() {
 }
 
 function showStudentAccount(account) {
-  try { sessionStorage.setItem('aotmsStudentName', account.name); } catch { /* Optional cache. */ }
+  if (!account?.name) return;
+  try {
+    sessionStorage.setItem('aotmsStudentName', account.name);
+    if (account.id) sessionStorage.setItem('aotmsStudentId', account.id);
+  } catch { /* Optional cache. */ }
+  try {
+    if (/^data:image\/(png|jpeg|webp);base64,/i.test(account.photo || '') && account.photo.length <= 1400000) {
+      sessionStorage.setItem('aotmsStudentPhoto', account.photo);
+    } else sessionStorage.removeItem('aotmsStudentPhoto');
+  } catch {
+    try { sessionStorage.removeItem('aotmsStudentPhoto'); } catch { /* Storage can be blocked. */ }
+  }
   document.querySelectorAll('#welcomeName, #sidebarName, #topbarName, #profilePanelTitle').forEach(node => {
-    node.textContent = account.name;
+    if (node.textContent !== account.name) node.textContent = account.name;
   });
   document.querySelectorAll('#sidebarAvatar, #topbarAvatar, #panelAvatar').forEach(node => {
     if (account.photo) {
@@ -32,7 +43,7 @@ function showStudentAccount(account) {
   let signingOut = false;
 
   function leave() {
-    for (const key of ['aotmsStudentName', 'aotmsStudentId', 'aotmsDemoSettings']) {
+    for (const key of ['aotmsStudentName', 'aotmsStudentId', 'aotmsStudentPhoto', 'aotmsDemoSettings']) {
       try { sessionStorage.removeItem(key); } catch { /* Storage can be blocked. */ }
     }
     window.location.replace(loginUrl.href);
@@ -141,7 +152,9 @@ function showStudentAccount(account) {
       const name = user.email.split('@')[0].replace(/[._+-]+/g, ' ')
         .replace(/\b\w/g, (letter) => letter.toUpperCase());
       try {
-        sessionStorage.setItem('aotmsStudentName', name || 'Student');
+        const sameStudent = sessionStorage.getItem('aotmsStudentId') === user.id;
+        const displayName = user.account?.name || (sameStudent && sessionStorage.getItem('aotmsStudentName')) || name || 'Student';
+        sessionStorage.setItem('aotmsStudentName', displayName);
         sessionStorage.setItem('aotmsStudentId', user.id);
         // [NEW] Discard the retired browser-only planner entries.
         for (let index = sessionStorage.length - 1; index >= 0; index--) {
@@ -150,7 +163,11 @@ function showStudentAccount(account) {
         }
       } catch { /* The page can display a fallback name. */ }
       const welcome = document.querySelector('#studentName');
-      if (welcome) welcome.textContent = name || 'Student';
+      if (welcome) {
+        let displayName = name || 'Student';
+        try { displayName = sessionStorage.getItem('aotmsStudentName') || displayName; } catch { /* Optional cache. */ }
+        if (welcome.textContent !== displayName) welcome.textContent = displayName;
+      }
       client.auth.onAuthStateChange((event) => {
         if (event === 'SIGNED_OUT' && !signingOut) leave();
       });

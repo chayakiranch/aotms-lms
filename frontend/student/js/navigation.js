@@ -1,57 +1,90 @@
-// The landing page defers both scripts. Mount before decorating the public menu.
-if (document.body.classList.contains('landing')) PortalNavigation.mount();
-
+// Mount the landing header before wiring its links.
 if (document.body.classList.contains('landing')) {
-  const about = document.querySelector('#about');
+  PortalNavigation.mount();
   const header = document.querySelector('.site-header');
-  const navLinks = [...document.querySelectorAll('.public-nav a, .mobile-menu nav a')];
-  const aboutLinks = navLinks.filter(link => new URL(link.href).hash === '#about');
-  let frame = 0;
+  const links = [...document.querySelectorAll('.public-nav a, .mobile-menu nav a')];
+  const sections = {
+    home: document.querySelector('main'),
+    courses: document.querySelector('#courses'),
+    about: document.querySelector('#about')
+  };
 
-  function showAbout(updateHistory) {
-    if (!about) return;
+  for (const link of links) {
+    const url = new URL(link.href);
+    let key;
+    if (url.hash === '#about') key = 'about';
+    else if (url.pathname.endsWith('/courses.html')) {
+      key = 'courses';
+      link.setAttribute('href', 'index.html#courses');
+    } else if (url.pathname.endsWith('/index.html') && !url.hash) key = 'home';
+    if (key) {
+      link.dataset.landingSection = key;
+      link.classList.remove('active');
+    }
+  }
+  for (const section of Object.values(sections)) {
+    if (section && !section.hasAttribute('tabindex')) section.tabIndex = -1;
+  }
+
+  let frame = 0;
+  function updateCurrent() {
+    frame = 0;
+    const marker = (header?.getBoundingClientRect().height || 0) + 20;
+    const containsMarker = section => {
+      if (!section) return false;
+      const rect = section.getBoundingClientRect();
+      return rect.top <= marker && rect.bottom > marker;
+    };
+    const active = containsMarker(sections.about) ? 'about' :
+      containsMarker(sections.courses) ? 'courses' : 'home';
+    header?.classList.toggle('scrolled', window.scrollY > 8);
+    for (const link of links) {
+      if (link.dataset.landingSection === active) {
+        link.setAttribute('aria-current', active === 'home' ? 'page' : 'location');
+      } else if (link.dataset.landingSection) link.removeAttribute('aria-current');
+    }
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(updateCurrent);
+  }
+  function showSection(key, push, focus) {
+    const section = sections[key];
+    if (!section) return;
     window.dispatchEvent(new Event('landing:skip-opening'));
-    if (updateHistory && location.hash !== '#about') history.pushState(null, '', '#about');
+    const hash = key === 'home' ? '' : '#' + key;
+    if (push && location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
     const offset = header?.getBoundingClientRect().height || 0;
-    window.scrollTo({ top: Math.max(0, window.scrollY + about.getBoundingClientRect().top - offset), behavior: 'instant' });
-    if (updateHistory) about.focus({ preventScroll: true });
+    const top = key === 'home' ? 0 : window.scrollY + section.getBoundingClientRect().top - offset - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+    if (focus) section.focus({ preventScroll: true });
     updateCurrent();
   }
 
-  function updateCurrent() {
-    frame = 0;
-    if (!about) return;
-    const marker = (header?.getBoundingClientRect().height || 0) + 16;
-    const active = about.getBoundingClientRect().top <= marker && about.getBoundingClientRect().bottom > marker;
-    for (const link of navLinks) {
-      if (aboutLinks.includes(link)) {
-        if (active) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      } else if (new URL(link.href).pathname.endsWith('/index.html')) {
-        if (active) link.removeAttribute('aria-current');
-        else link.setAttribute('aria-current', 'page');
-      }
-    }
-  }
-
   document.addEventListener('click', event => {
-    const link = event.target.closest('a[href]');
-    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const url = new URL(link.href);
-    if (url.origin !== location.origin || url.hash !== '#about' ||
-        (url.pathname !== location.pathname && !url.pathname.endsWith('/student/html/index.html'))) return;
+    const link = event.target.closest('[data-landing-section]');
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    showAbout(true);
+    showSection(link.dataset.landingSection, true, true);
   });
-  window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(updateCurrent); }, { passive: true });
-  window.addEventListener('resize', updateCurrent);
-  window.addEventListener('hashchange', () => { if (location.hash === '#about') showAbout(false); });
-  if (location.hash === '#about') {
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('hashchange', () => {
+    const key = location.hash.slice(1);
+    if (key === 'about' || key === 'courses') showSection(key, false, false);
+    else schedule();
+  });
+  if (location.hash === '#about' || location.hash === '#courses') {
     let interacted = false;
     for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
       window.addEventListener(type, () => { interacted = true; }, { once: true, passive: true });
     }
-    const align = () => { if (!interacted && location.hash === '#about') requestAnimationFrame(() => showAbout(false)); };
+    const align = () => {
+      const key = location.hash.slice(1);
+      if (!interacted && (key === 'about' || key === 'courses')) {
+        requestAnimationFrame(() => showSection(key, false, false));
+      }
+    };
     if (document.readyState === 'complete') align();
     else window.addEventListener('load', align, { once: true });
   }
@@ -89,4 +122,13 @@ if (menu) {
       menu.querySelector('summary')?.focus();
     }
   });
+  document.addEventListener('pointerdown', event => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  });
+  menu.addEventListener('focusout', event => {
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+  });
+  const desktopMenu = window.matchMedia(document.body.classList.contains('landing')
+    ? '(min-width: 851px)' : '(min-width: 721px)');
+  desktopMenu.addEventListener('change', () => { if (desktopMenu.matches) menu.open = false; });
 }

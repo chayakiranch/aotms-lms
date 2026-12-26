@@ -10,11 +10,13 @@
     { key: 'categories', label: 'Categories', desc: 'Catalog grouping and display order', href: '/admin/html/categories.html', icon: '▦' },
     { key: 'grading', label: 'Grading & Exams', desc: 'Assessments and coding results', href: '/admin/html/grading.html', icon: '☑' },
     { key: 'learners', label: 'Learners', desc: 'Student directory and enrollments', href: '/admin/html/learners.html', icon: '♙' },
+    { key: 'support', label: 'Support Tickets', desc: 'Respond to student support requests', href: '/admin/html/support.html', icon: '◉' },
     { key: 'learner-log', label: 'Learners Log', desc: 'Platform-wide learner events', href: '/admin/html/learner-log.html', icon: '◷' },
     { key: 'certificates', label: 'Certificates', desc: 'Issued credentials and verification', href: '/admin/html/certificates.html', icon: '♧' },
     { key: 'moderation', label: 'Moderation', desc: 'Community reports and hidden items', href: '/admin/html/moderation.html', icon: '◇' },
     { key: 'orders', label: 'Orders & Payments', desc: 'Transactions, receipts, and refunds', href: '/admin/html/orders.html', icon: '₹' },
     { key: 'coupons', label: 'Coupons', desc: 'Discount codes and expiry rules', href: '/admin/html/coupons.html', icon: '◈' },
+    { key: 'plans', label: 'Plans and bundles', desc: 'Manage commerce plans and bundles', href: '/admin/html/plans.html', icon: '▤' },
     { key: 'settings', label: 'Settings', desc: 'Academy profile, branding, and services', href: '/admin/html/settings.html', icon: '⚙' },
     { key: 'audit', label: 'Audit Log', desc: 'Recorded administrative actions', href: '/admin/html/audit.html', icon: '≡' }
   ];
@@ -61,6 +63,9 @@
   }
 
   async function api(path, options = {}) {
+    if (!window.studentAuthClient && document.readyState !== 'complete') {
+      await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once:true }));
+    }
     const client = await window.studentAuthClient;
     if (!client) throw new Error('Authentication unavailable.');
     const { data, error } = await client.auth.getSession();
@@ -154,39 +159,28 @@
     return formatDate(value);
   }
 
-  function ensureBreadcrumbs() {
-    const main = document.getElementById('main');
-    if (!main || main.querySelector('.breadcrumbs')) return;
-    const shell = document.querySelector('[data-rebuilt-admin-shell]');
-    const topbarSlot = document.querySelector('.student-topbar h1');
-    const title = topbarSlot?.textContent?.trim() || document.title.split('|')[0].trim();
-    const isOverview = shell?.dataset.rebuiltAdminShell === 'overview';
-    if (isOverview) return;
-
-    const nav = el('nav', '', 'breadcrumbs');
-    nav.setAttribute('aria-label', 'Breadcrumb');
-    const ol = el('ol');
-    const rootLi = el('li');
-    const rootLink = el('a', 'Overview');
-    rootLink.href = '/admin/html/index.html';
-    rootLi.append(rootLink);
-    const curLi = el('li', title);
-    curLi.setAttribute('aria-current', 'page');
-    ol.append(rootLi, curLi);
-    nav.append(ol);
-    main.prepend(nav);
-  }
-
   let notifyDot = null;
   let notifyList = null;
   let notifyLoaded = false;
+  let supportAlertCount = 0;
+  let lastPendingData = null;
 
   function syncNotifications(pendingData) {
     if (!notifyList || !notifyDot) return;
+    lastPendingData = pendingData;
     notifyLoaded = true;
     const items = (pendingData?.items || []).filter((item) => item.count > 0);
-    const total = Number(pendingData?.totalPending || 0);
+    if (supportAlertCount) items.unshift({label:'Support updates', count:supportAlertCount,
+      description:'Student tickets and replies need attention.', href:'/admin/html/support.html'});
+    const total = Number(pendingData?.totalPending || 0) + supportAlertCount;
     notifyDot.hidden = total <= 0;
+    window.PortalNavigation?.setNotificationCount(document.querySelector('#adminNotifyBtn'), total, true);
+    window.PortalNavigation?.setNavAlert('support', supportAlertCount);
+    for (const [key, page] of [['orders','orders.html'], ['moderation','moderation.html']]) {
+      const count = items.filter(item => item.href && new URL(item.href, location.origin).pathname.endsWith('/' + page))
+        .reduce((sum, item) => sum + Number(item.count || 0), 0);
+      window.PortalNavigation?.setNavAlert(key, count);
+    }
 
     if (!items.length) {
       const empty = el('div', '', 'notification-empty');
@@ -216,7 +210,10 @@
     if (!notifyList) return;
     notifyList.replaceChildren(el('p', 'Checking platform alerts…', 'admin-notify-status'));
     try {
-      const data = await api('admin/dashboard/pending-actions');
+      const [data, support] = await Promise.all([
+        api('admin/dashboard/pending-actions'), api('support/notifications').catch(() => [])
+      ]);
+      supportAlertCount = support.length;
       syncNotifications(data);
     } catch {
       notifyList.replaceChildren(el('p', 'Notifications unavailable right now.', 'admin-notify-status'));
@@ -244,7 +241,7 @@
       }
     }
     const emailNode = document.getElementById('adminProfileEmail');
-    if (emailNode) emailNode.textContent = email || 'Single Admin portal';
+    if (emailNode) { emailNode.textContent = email || ''; emailNode.hidden = !email; }
     try {
       sessionStorage.setItem('aotmsAdminProfileCache', JSON.stringify({ at: Date.now(), name: display, email: email || '', photo: photo || '' }));
     } catch { /* ignore */ }
@@ -257,6 +254,11 @@
 
   async function signOutAdmin(button) {
     if (button.dataset.signingOut === 'true') return;
+    if (window.UnsavedChanges && !await window.UnsavedChanges.confirmNavigation({
+      message:'You have unsaved changes. Signing out will discard them.',
+      confirmLabel:'Sign out without saving'
+    })) return;
+    if (button.dataset.signingOut === 'true') return;
     button.nextElementSibling?.matches('.signout-feedback') && button.nextElementSibling.remove();
     button.dataset.signingOut = 'true';
     button.disabled = true; button.setAttribute('aria-busy', 'true');
@@ -267,8 +269,10 @@
       if (!response.ok) throw new Error('Sign-out unavailable');
       const client = await window.studentAuthClient;
       if (client) await client.auth.signOut({ scope: 'local' });
+      try { sessionStorage.removeItem('aotmsAdminProfileCache'); } catch { /* Storage is optional. */ }
       window.location.replace(LOGIN_URL);
     } catch {
+      window.UnsavedChanges?.disallowNavigation();
       button.dataset.signingOut = 'false';
       button.disabled = false; button.removeAttribute('aria-busy');
       button.removeAttribute('aria-disabled');
@@ -301,6 +305,7 @@
     searchBtn.setAttribute('aria-label', 'Search admin portal (Ctrl+K)');
     searchBtn.title = 'Search admin portal (Ctrl+K)';
     searchBtn.setAttribute('aria-expanded', 'false');
+    searchBtn.setAttribute('aria-controls', 'adminGlobalSearchPanel');
     searchBtn.append(svgEl([{ circle: ['10.8', '10.8', '6.8'] }, 'm16 16 5 5'], '0 0 24 24', ''));
 
     const searchPanel = el('section', '', 'site-search-panel');
@@ -332,6 +337,7 @@
     notifyBtn.id = 'adminNotifyBtn';
     notifyBtn.setAttribute('aria-label', 'Open notifications');
     notifyBtn.setAttribute('aria-expanded', 'false');
+    notifyBtn.setAttribute('aria-controls', 'adminNotifyPanel');
     notifyDot = el('span', '', 'notification-dot');
     notifyDot.hidden = true;
     notifyBtn.append(svgEl(['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4']), notifyDot);
@@ -363,6 +369,7 @@
     profileBtn.id = 'adminProfileBtn';
     profileBtn.setAttribute('aria-label', 'Open administrator menu');
     profileBtn.setAttribute('aria-expanded', 'false');
+    profileBtn.setAttribute('aria-controls', 'adminProfilePanel');
     const topAvatar = el('span', 'A', 'student-avatar small');
     topAvatar.id = 'adminTopbarAvatar';
     topAvatar.setAttribute('aria-hidden', 'true');
@@ -370,7 +377,7 @@
     const topName = el('b', 'Administrator');
     topName.id = 'adminTopbarName';
     topMeta.append(topName, el('small', 'Admin portal'));
-    profileBtn.append(topAvatar, topMeta, el('span', '⌄', 'profile-chevron'));
+    profileBtn.append(topAvatar, topMeta);
 
     const profilePanel = el('section', '', 'profile-panel');
     profilePanel.id = 'adminProfilePanel';
@@ -383,47 +390,62 @@
     const pIdentity = el('div', '', 'profile-panel-identity');
     const pTitle = el('h2', 'Administrator');
     pTitle.id = 'adminProfilePanelTitle';
-    const pRole = el('span');
-    const pEmail = el('span', 'Single Admin portal');
+    const pRole = el('span', 'Admin account');
+    const pEmail = el('span', '', 'profile-account-email');
     pEmail.id = 'adminProfileEmail';
-    pRole.append(el('i'), pEmail);
-    pIdentity.append(pTitle, pRole);
-    const pClose = el('button', '×', 'notification-close icon-btn');
+    pEmail.hidden = true;
+    pRole.prepend(el('i'));
+    pIdentity.append(pTitle, pRole, pEmail);
+    const pClose = el('button', '', 'notification-close icon-btn');
+    const closeIcon = el('span');
+    closeIcon.dataset.accountIcon = 'close';
+    pClose.append(closeIcon);
     pClose.type = 'button';
     pClose.setAttribute('aria-label', 'Close account menu');
     pHead.append(pAvatar, pIdentity, pClose);
 
     const pLinks = el('nav', '', 'profile-quick-links');
     pLinks.setAttribute('aria-label', 'Admin shortcuts');
-    for (const [label, href] of [
-      ['Overview', '/admin/html/index.html'],
-      ['Courses', '/admin/html/courses.html'],
-      ['Learners', '/admin/html/learners.html']
+    for (const [label, href, iconKey] of [
+      ['Overview', '/admin/html/index.html', 'overview'],
+      ['Courses', '/admin/html/courses.html', 'courses'],
+      ['Learners', '/admin/html/learners.html', 'learners'],
+      ['Audit log', '/admin/html/audit.html', 'audit']
     ]) {
       const a = el('a', label);
       a.href = href;
-      a.append(el('span', '→'));
+      const icon = el('span');
+      icon.dataset.accountIcon = iconKey;
+      a.prepend(icon);
       pLinks.append(a);
     }
 
     const pSettings = el('a', '', 'profile-settings');
     pSettings.href = '/admin/html/settings.html';
-    pSettings.append(el('span', '⚙'), ' Settings & Integrations');
+    const settingsIcon = el('span'); settingsIcon.dataset.accountIcon = 'settings';
+    pSettings.append(settingsIcon, ' Settings');
+    const security = el('a', '', 'profile-settings');
+    security.href = '/admin/html/settings.html#security';
+    const securityIcon = el('span'); securityIcon.dataset.accountIcon = 'security';
+    security.append(securityIcon, ' Account security');
 
     const logoutBtn = existingLogout || el('button', 'Sign out');
     logoutBtn.type = 'button';
     logoutBtn.id = 'logout';
     logoutBtn.className = 'profile-signout admin-profile-signout';
     logoutBtn.textContent = '';
-    logoutBtn.append(el('span', '↪'), ' Sign out');
+    const signoutIcon = el('span'); signoutIcon.dataset.accountIcon = 'signout';
+    logoutBtn.append(signoutIcon, ' Sign out');
     logoutBtn.addEventListener('click', () => signOutAdmin(logoutBtn));
 
     const studentView = el('a', '', 'profile-settings');
     studentView.href = '/student/html/dashboard.html?portalPreview=1';
     studentView.target = '_blank';
     studentView.rel = 'noopener';
-    studentView.append(el('span', '↗'), ' View as Student');
-    profilePanel.append(pHead, pLinks, pSettings, studentView, logoutBtn);
+    const studentIcon = el('span'); studentIcon.dataset.accountIcon = 'external';
+    studentView.append(studentIcon, ' View as student');
+    profilePanel.append(pHead, pLinks, pSettings, security, studentView, logoutBtn);
+    window.PortalNavigation?.decorateAccountIcons(profilePanel);
     profileWrap.append(profileBtn, profilePanel);
 
     trailing.replaceChildren(todayLabel, searchWrap, ...(themeBtn ? [themeBtn] : []), notifyWrap, divider, profileWrap);
@@ -521,6 +543,10 @@
       }
     });
     searchInput.addEventListener('input', () => runGlobalSearch(searchInput.value));
+    searchInput.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown') { event.preventDefault(); searchResults.querySelector('a')?.focus(); }
+      if (event.key === 'Enter') { event.preventDefault(); searchResults.querySelector('a')?.click(); }
+    });
 
     notifyBtn.addEventListener('click', () => {
       const opening = notifyPanel.hidden;
@@ -555,7 +581,11 @@
       }
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeAll(null);
+      if (event.key === 'Escape') {
+        const opener = !searchPanel.hidden ? searchBtn : !notifyPanel.hidden ? notifyBtn : !profilePanel.hidden ? profileBtn : null;
+        closeAll(null);
+        opener?.focus();
+      }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         closeAll('search');
@@ -592,8 +622,24 @@
     }
   }
 
-  ensureBreadcrumbs();
+  // The shared top bar provides the page breadcrumb.
   enhanceTopbar();
+  async function refreshSupportAlerts() {
+    if (document.hidden) return;
+    try {
+      const alerts = await api('support/notifications');
+      supportAlertCount = alerts.length;
+      if (lastPendingData) syncNotifications(lastPendingData);
+      else if (notifyDot) {
+        notifyDot.hidden = !supportAlertCount;
+        window.PortalNavigation?.setNotificationCount(document.querySelector('#adminNotifyBtn'), supportAlertCount, true);
+        window.PortalNavigation?.setNavAlert('support', supportAlertCount);
+      }
+    } catch { /* The rest of the portal remains available if support is offline. */ }
+  }
+  refreshSupportAlerts();
+  document.addEventListener('visibilitychange', refreshSupportAlerts);
+  setInterval(refreshSupportAlerts, 60000);
   // FIX: UI-002 — sidebar and account menu share the administrator sign-out flow.
   const sidebarSignOut = document.querySelector('#adminSidebarSignout');
   sidebarSignOut?.addEventListener('click', event => {

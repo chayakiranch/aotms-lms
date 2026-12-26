@@ -44,6 +44,16 @@ const courseIconPaths = {
 
 function makeCourseIcon(name) {
   if (!Object.hasOwn(courseIconPaths, name)) return null;
+  const icons = {
+    book:'book-open', lesson:'file-text', code:'code-xml', quiz:'clipboard-check',
+    clock:'clock-3', calendar:'calendar-days', language:'globe', check:'check',
+    target:'target', award:'award', file:'file-text', download:'download',
+    link:'link', video:'video', info:'info', warning:'info',
+    help:'circle-question-mark', lock:'lock-keyhole'
+  };
+  if (window.PortalNavigation?.icon && icons[name]) {
+    return window.PortalNavigation.icon(icons[name], 'course-content-icon');
+  }
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');

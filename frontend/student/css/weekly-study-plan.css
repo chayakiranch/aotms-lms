@@ -247,3 +247,172 @@
 .weekly-plan #planSetup { justify-self:start; }
 .plan-day-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; padding:12px 2px 4px; }
 .plan-day-heading span { color:var(--muted); font-size:.8rem; }
+
+/* Size the plan to its available space, including when the sidebar is pinned. */
+.weekly-plan { min-width:0; }
+.weekly-plan .plan-header > div,
+.weekly-plan .plan-today > div,
+.weekly-plan .plan-week-heading > div,
+.weekly-plan .plan-columns > section { min-width:0; }
+.weekly-plan .plan-header { flex-direction:row; flex-wrap:wrap; align-items:end; }
+.weekly-plan .plan-header > div { flex:1 1 330px; }
+.weekly-plan #planCourseField { flex:0 1 260px; max-width:100%; }
+.weekly-plan .plan-today {
+  grid-template-columns:minmax(0,1fr);
+  align-items:start;
+  gap:16px;
+}
+.weekly-plan .plan-today h2 {
+  font-size:clamp(22px, 3cqi, 30px);
+  line-height:1.25;
+  overflow-wrap:anywhere;
+  max-width:75ch;
+}
+.weekly-plan .plan-hero-controls,
+.weekly-plan #planNextActions,
+.weekly-plan .plan-hero-controls .plan-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  width:auto;
+  min-width:0;
+}
+.weekly-plan .plan-hero-controls .btn {
+  min-height:44px;
+  width:auto;
+  max-width:100%;
+  white-space:normal;
+  padding:9px 16px;
+}
+.weekly-plan .plan-columns { grid-template-columns:minmax(0,1fr); align-items:start; }
+.weekly-plan .plan-week { container-type:inline-size; }
+.weekly-plan .plan-week-heading { flex-direction:row; flex-wrap:wrap; align-items:center; }
+.weekly-plan .plan-week-heading .plan-actions { flex-wrap:nowrap; }
+.weekly-plan .plan-week-heading button { min-height:44px; }
+.weekly-plan .plan-session .btn { min-height:40px; }
+.weekly-plan .plan-session > .plan-actions { flex-wrap:wrap; }
+.weekly-plan .plan-session > .plan-actions .btn { width:auto; }
+.weekly-plan .plan-session-copy { overflow-wrap:anywhere; }
+
+@container (min-width:800px) {
+  .weekly-plan .plan-columns { grid-template-columns:minmax(0,2fr) minmax(230px, .9fr); }
+}
+@container (min-width:1050px) {
+  .weekly-plan .plan-today {
+    grid-template-columns:minmax(0, 1fr) minmax(0, 42%);
+    align-items:center;
+    gap:24px;
+  }
+  .weekly-plan .plan-hero-controls { justify-content:flex-end; }
+}
+@container (max-width:600px) {
+  .weekly-plan .plan-header { flex-direction:column; align-items:stretch; gap:12px; }
+  .weekly-plan .plan-header > div { flex:initial; }
+  .weekly-plan #planCourseField { flex:initial; width:100%; }
+  .weekly-plan .panel { padding:16px; }
+  .weekly-plan .plan-session {
+    grid-template-columns:48px minmax(0,1fr);
+    gap:8px 10px;
+  }
+  .weekly-plan .plan-session time { grid-column:1; grid-row:1 / span 2; display:grid; }
+  .weekly-plan .plan-session .plan-session-copy { grid-column:2; grid-row:1; }
+  .weekly-plan .plan-session > .plan-chip { grid-column:2; grid-row:2; justify-self:start; }
+  .weekly-plan .plan-session > .plan-actions { grid-column:1 / -1; grid-row:3; }
+}
+@container (max-width:420px) {
+  .weekly-plan .plan-today { gap:14px; }
+  .weekly-plan .plan-hero-controls,
+  .weekly-plan #planNextActions,
+  .weekly-plan .plan-hero-controls .plan-actions { width:100%; }
+  .weekly-plan .plan-hero-controls .btn { width:100%; }
+  .weekly-plan .plan-week-heading { align-items:stretch; }
+  .weekly-plan .plan-week-heading .plan-actions { width:100%; }
+  .weekly-plan .plan-week-heading #planCurrent { flex:1; }
+  .weekly-plan .plan-session > .plan-actions .btn { flex:1 1 auto; }
+}
+
+/* Session cards use the weekly panel's width to place actions and status. */
+.weekly-plan .plan-week .plan-session {
+  display:grid;
+  grid-template-columns:60px minmax(0,1fr) auto;
+  grid-template-rows:auto auto;
+  align-items:center;
+  gap:8px 12px;
+  padding:14px;
+  border-radius:12px;
+}
+.weekly-plan .plan-week .plan-session time {
+  grid-column:1;
+  grid-row:1 / span 2;
+  display:grid;
+  align-self:start;
+  justify-items:center;
+  gap:2px;
+  padding:8px 4px;
+  border-radius:9px;
+  background:var(--plan-quiet);
+  text-align:center;
+  white-space:nowrap;
+}
+.weekly-plan .plan-week .plan-session time strong { font-size:15px; line-height:1.2; }
+.weekly-plan .plan-week .plan-session time small { font-size:12px; line-height:1.3; color:var(--plan-muted); }
+.weekly-plan .plan-week .plan-session-copy {
+  grid-column:2;
+  grid-row:1;
+  min-width:0;
+}
+.weekly-plan .plan-week .plan-session-copy h3 { font-size:16px; line-height:1.35; }
+.weekly-plan .plan-week .plan-session-copy p { margin-top:4px; font-size:13px; line-height:1.4; }
+.weekly-plan .plan-week .plan-session > .plan-chip {
+  grid-column:3;
+  grid-row:1;
+  justify-self:end;
+  align-self:start;
+}
+.weekly-plan .plan-week .plan-session > .plan-actions {
+  grid-column:2 / -1;
+  grid-row:2;
+  justify-content:flex-start;
+  margin:0;
+}
+.weekly-plan .plan-week .plan-session .btn {
+  min-height:40px;
+  padding:7px 12px;
+  width:auto;
+  flex:0 1 auto;
+  font-size:13px;
+}
+@container (min-width:680px) {
+  .weekly-plan .plan-week .plan-session {
+    grid-template-columns:60px minmax(0,1fr) auto auto;
+    grid-template-rows:auto;
+    gap:12px;
+  }
+  .weekly-plan .plan-week .plan-session time { grid-row:1; align-self:center; }
+  .weekly-plan .plan-week .plan-session > .plan-chip { grid-row:1; align-self:center; }
+  .weekly-plan .plan-week .plan-session > .plan-actions {
+    grid-column:4;
+    grid-row:1;
+    justify-content:flex-end;
+    max-width:240px;
+  }
+}
+@container (max-width:440px) {
+  .weekly-plan .plan-week .plan-session {
+    grid-template-columns:56px minmax(0,1fr);
+    grid-template-rows:auto auto auto;
+    align-items:start;
+    gap:8px 10px;
+    padding:12px;
+  }
+  .weekly-plan .plan-week .plan-session time { grid-row:1; }
+  .weekly-plan .plan-week .plan-session > .plan-chip {
+    grid-column:2;
+    grid-row:2;
+    justify-self:start;
+  }
+  .weekly-plan .plan-week .plan-session > .plan-actions { grid-column:1 / -1; grid-row:3; }
+  .weekly-plan .plan-week .plan-session .btn { min-height:44px; }
+}

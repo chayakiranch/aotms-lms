@@ -1239,6 +1239,8 @@
       remove: ['M3 6h18 M9 6V4h6v2 M6 6l1 14h10l1-14 M10 10v6 M14 10v6']
     };
     function icon(kind) {
+      const names = { grip:'grip-vertical', up:'chevron-up', down:'chevron-down', edit:'pencil', remove:'x' };
+      if (window.PortalNavigation?.icon && names[kind]) return window.PortalNavigation.icon(names[kind]);
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
       for (const d of paths[kind]) {

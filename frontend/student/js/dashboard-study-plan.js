@@ -3,12 +3,32 @@
   const bars = document.querySelector('#dashboardActivityBars');
   const goalsHost = document.querySelector('#dashboardGoals');
   const goalCount = document.querySelector('#dashboardGoalCount');
+  const goalProgress = document.querySelector('#dashboardGoalProgress');
   const plannerCta = document.querySelector('#plannerCta');
   if (!summary && !bars) return;
 
   const date = new Date();
-  const dateKey = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+  const localDay = value => [value.getFullYear(), value.getMonth() + 1, value.getDate()]
     .map((part, index) => String(part).padStart(index ? 2 : 4, '0')).join('-');
+  const dateKey = localDay(date);
+
+  function fetchActivity(period, day) {
+    const path = 'me/dashboard/activity?period=' + encodeURIComponent(period) + '&today=' + day;
+    return window.StudentDashboardData?.fetchCached
+      ? window.StudentDashboardData.fetchCached('activity:' + period + ':' + day, path)
+      : courseApi.request(path, { signedIn: true });
+  }
+
+  function previousActivity(period) {
+    const day = new Date(date);
+    if (period === 'month') {
+      day.setDate(1);
+      day.setDate(0);
+      return fetchActivity('month', localDay(day));
+    }
+    if (period === 'last_week') day.setDate(day.getDate() - 7);
+    return fetchActivity('last_week', localDay(day));
+  }
 
   const formatDuration = minutes => {
     if (!minutes) return { value: '0', unit: 'hrs' };
@@ -31,14 +51,13 @@
     const chartWrap = document.querySelector('#activityChartWrap');
     const yLabels = document.querySelector('#activityYLabels');
     const legend = document.querySelector('#activityLegend');
+    const comparison = document.querySelector('#activityComparison');
     const studyStat = document.querySelector('#dashboardStudyTime');
 
     if (statusEl) statusEl.textContent = 'Loading study activity…';
+    if (comparison) comparison.hidden = true;
     try {
-      const path = 'me/dashboard/activity?period=' + encodeURIComponent(period) + '&today=' + dateKey;
-      const data = window.StudentDashboardData?.fetchCached
-        ? await window.StudentDashboardData.fetchCached('activity:' + period + ':' + dateKey, path)
-        : await courseApi.request(path, { signedIn: true });
+      const data = await fetchActivity(period, dateKey);
       if (requestId !== activityRequest) return;
 
       const formatted = formatDuration(data.totalMinutes || 0);
@@ -68,16 +87,21 @@
       bars.replaceChildren();
       for (const bucket of days) {
         const col = document.createElement('div');
-        col.className = 'chart-day';
+        const isToday = period === 'week' && bucket.date === dateKey;
+        col.className = 'chart-day' + (isToday ? ' chart-today' : '');
         const bar = document.createElement('span');
-        const pct = bucket.minutes > 0 ? Math.max(8, Math.round((bucket.minutes / scaleMax) * 100)) : 4;
+        const pct = bucket.minutes > 0 ? Math.round((bucket.minutes / scaleMax) * 100) : 0;
         bar.className = 'bar' + (bucket.minutes > 0 ? ' active-bar' : '');
         bar.style.setProperty('--bar-height', pct + '%');
-        bar.title = `${bucket.label}: ${bucket.minutes} min`;
-        bar.setAttribute('aria-label', `${bucket.label}: ${bucket.minutes} minutes`);
+        bar.title = `${isToday ? 'Today · ' : ''}${bucket.label}: ${bucket.minutes} min`;
+        bar.setAttribute('role', 'img');
+        bar.setAttribute('aria-label', `${isToday ? 'Today, ' : ''}${bucket.label}: ${bucket.minutes} minutes`);
+        const slot = document.createElement('span');
+        slot.className = 'chart-bar-slot';
+        slot.append(bar);
         const label = document.createElement('small');
         label.textContent = bucket.label;
-        col.append(bar, label);
+        col.append(slot, label);
         bars.append(col);
       }
 
@@ -91,6 +115,15 @@
           ? 'Estimated time for completed tasks ' + (labelMap[period] || '')
           : 'No completed scheduled tasks ' + (labelMap[period] || '');
       }
+      if (comparison) previousActivity(period).then(previous => {
+        if (requestId !== activityRequest || !(previous.totalMinutes > 0)) return;
+        const difference = (data.totalMinutes || 0) - previous.totalMinutes;
+        const reference = period === 'month' ? 'last month' : period === 'last_week' ? 'the week before' : 'last week';
+        const amount = formatDuration(Math.abs(difference));
+        comparison.textContent = difference === 0 ? 'Same as ' + reference
+          : amount.value + ' ' + amount.unit + (difference > 0 ? ' more than ' : ' less than ') + reference;
+        comparison.hidden = false;
+      }).catch(() => { /* The chart remains available if comparison data cannot be loaded. */ });
     } catch (error) {
       if (requestId !== activityRequest || error.name === 'AbortError') return;
       if (hoursEl) hoursEl.textContent = '—';
@@ -132,7 +165,16 @@
         : await courseApi.request(path, { signedIn: true });
 
       const goals = data.goals || [];
-      if (goalCount) goalCount.textContent = (data.completedCount || 0) + ' of ' + (data.totalCount || 0) + ' done';
+      const completed = data.completedCount ?? goals.filter(goal => goal.completed).length;
+      const total = data.totalCount ?? goals.length;
+      if (goalCount) goalCount.textContent = completed + ' of ' + total + ' completed';
+      if (goalProgress) {
+        const percent = total ? Math.min(100, Math.round(completed * 100 / total)) : 0;
+        goalProgress.hidden = !total;
+        goalProgress.setAttribute('aria-valuenow', String(percent));
+        goalProgress.setAttribute('aria-valuetext', completed + ' of ' + total + ' goals completed');
+        goalProgress.firstElementChild.style.width = percent + '%';
+      }
       if (!goals.length) {
         const more = document.querySelector('#showAllDashboardGoals');
         if (more) more.hidden = true;
@@ -142,49 +184,70 @@
           goalsHost.replaceChildren();
           goalsHost.hidden = true;
         }
-        if (plannerCta) plannerCta.textContent = 'Create study goal';
+        if (plannerCta) setPlannerCta('Create study goal');
         return;
       }
 
       summary.textContent = '';
       summary.hidden = true;
-      if (plannerCta) plannerCta.textContent = 'Open Study Plan';
+      if (plannerCta) setPlannerCta('Open Study Plan');
       if (goalsHost) {
         goalsHost.hidden = false;
         goalsHost.replaceChildren();
         const more = document.querySelector('#showAllDashboardGoals');
         let expanded = false;
+        const groupFor = goal => goal.completed ? 'Completed' : goal.day === dateKey ? 'Today'
+          : goal.day < dateKey ? 'Earlier this week' : 'Upcoming';
+        const ordered = ['Today', 'Earlier this week', 'Upcoming', 'Completed']
+          .map(label => ({ label, goals: goals.filter(goal => groupFor(goal) === label) }));
         const renderGoals = () => {
           goalsHost.replaceChildren();
-          for (const goal of (expanded ? goals : goals.slice(0, 4))) {
-          const row = document.createElement('a');
-          row.className = 'goal-row';
-          row.href = 'learning.html?course=' + encodeURIComponent(goal.courseId) + '&lessonId=' + encodeURIComponent(goal.lessonId);
-          const check = document.createElement('span');
-          check.className = 'goal-check' + (goal.completed ? ' done' : '');
-          check.textContent = goal.completed ? '✓' : '';
-          check.setAttribute('aria-hidden', 'true');
-          const copy = document.createElement('span');
-          const title = document.createElement('b');
-          title.textContent = goal.title;
-          const due = new Date(goal.day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-          const sub = document.createElement('small');
-          sub.textContent = `${goal.courseTitle} · Due ${due} · ${goal.minutes} min`;
-          copy.append(title, sub);
-          const badge = document.createElement('span');
-          badge.className = 'goal-status ' + (goal.completed ? 'done-status' : 'upcoming-status');
-          badge.textContent = goal.completed ? 'Done' : 'Scheduled';
-          row.append(check, copy, badge);
-            goalsHost.append(row);
+          let remaining = expanded ? Infinity : 4;
+          for (const group of ordered) {
+            const visible = group.goals.slice(0, remaining);
+            if (!visible.length) continue;
+            const section = document.createElement('section');
+            section.className = 'goal-group';
+            const heading = document.createElement('h3');
+            heading.textContent = group.label;
+            section.append(heading);
+            for (const goal of visible) {
+              const row = document.createElement('a');
+              row.className = 'goal-row' + (goal.completed ? ' goal-complete' : '');
+              row.href = 'learning.html?course=' + encodeURIComponent(goal.courseId) + '&lessonId=' + encodeURIComponent(goal.lessonId);
+              const check = document.createElement('span');
+              check.className = 'goal-check' + (goal.completed ? ' done' : '');
+              if (goal.completed) {
+                if (window.PortalNavigation?.icon) check.append(window.PortalNavigation.icon('check'));
+                else check.textContent = '✓';
+              }
+              check.setAttribute('aria-hidden', 'true');
+              const copy = document.createElement('span');
+              const title = document.createElement('b');
+              title.textContent = goal.title;
+              const due = goal.day === dateKey ? 'Today' : new Date(goal.day + 'T12:00:00')
+                .toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+              const sub = document.createElement('small');
+              sub.textContent = `${goal.kind === 'review' ? 'Review · ' : ''}${goal.courseTitle} · ${due} · ${goal.minutes} min`;
+              copy.append(title, sub);
+              const badge = document.createElement('span');
+              badge.className = 'goal-status ' + (goal.completed ? 'done-status' : 'upcoming-status');
+              badge.textContent = goal.completed ? 'Done' : group.label === 'Earlier this week' ? 'Past due' : 'Scheduled';
+              row.append(check, copy, badge);
+              section.append(row);
+            }
+            goalsHost.append(section);
+            remaining -= visible.length;
+            if (remaining <= 0) break;
           }
         };
         if (more) {
           more.hidden = goals.length <= 4;
-          more.textContent = 'Show more';
+          more.textContent = 'More';
           more.setAttribute('aria-expanded', 'false');
           more.onclick = () => {
             expanded = !expanded;
-            more.textContent = expanded ? 'Show less' : 'Show more';
+            more.textContent = expanded ? 'Less' : 'More';
             more.setAttribute('aria-expanded', String(expanded));
             renderGoals();
           };
@@ -193,6 +256,7 @@
       }
     } catch {
       summary.hidden = false;
+      if (goalProgress) goalProgress.hidden = true;
       if (goalCount) goalCount.textContent = 'Unavailable';
       summary.textContent = 'Study goals could not be loaded. ';
       const retry = document.createElement('button');
@@ -202,6 +266,14 @@
       retry.addEventListener('click', loadGoals);
       summary.append(retry);
     }
+  }
+
+  function setPlannerCta(label) {
+    if (!plannerCta) return;
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '→';
+    plannerCta.replaceChildren(document.createTextNode(label + ' '), arrow);
   }
 
   loadActivity('week');

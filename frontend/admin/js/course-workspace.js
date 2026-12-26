@@ -12,7 +12,10 @@
     return item;
   };
   const iconButton = (symbol, label, fn, disabled = false) => {
-    const item = button(symbol, fn, 'workspace-icon');
+    const icons = { '×':'x', '↑':'arrow-up', '↓':'arrow-down', '✎':'pencil', '▷':'play' };
+    const item = button('', fn, 'workspace-icon');
+    if (window.PortalNavigation?.icon && icons[symbol]) item.append(window.PortalNavigation.icon(icons[symbol]));
+    else item.textContent = symbol;
     item.title = label;
     item.setAttribute('aria-label', label);
     item.disabled = disabled;

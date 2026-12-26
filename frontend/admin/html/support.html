@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-page="support">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Support Tickets | AOTMS Admin</title>
+  <link rel="icon" href="/shared/assets/logo-icon.png">
+  <script src="/shared/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/shared/css/common.css?v=disclosure-1">
+  <link rel="stylesheet" href="/shared/css/dashboard.css?v=dashboard-courses-1">
+  <link rel="stylesheet" href="/admin/css/portal.css?v=admin-sidebar-fit-4">
+  <link rel="stylesheet" href="/shared/css/support-center.css?v=10">
+  <link rel="stylesheet" href="/shared/css/unsaved-changes.css?v=1">
+  <script defer src="/shared/js/platform-branding.js"></script>
+  <script defer src="/shared/js/portal-navigation.js?v=admin-sidebar-fit-4"></script>
+  <script defer src="/shared/js/theme-toggle.js"></script>
+  <script defer src="/admin/js/shell.js?v=account-menu-1"></script>
+  <script defer src="/student/vendor/supabase-js-2.120.1/supabase.umd.js"></script>
+  <script defer src="/student/js/auth-client.js"></script>
+  <script defer src="/shared/js/unsaved-changes.js?v=2"></script>
+  <script defer src="/shared/js/support-center.js?v=10"></script>
+</head>
+<body class="dashboard-body rebuilt-admin" data-support-role="admin">
+  <a class="skip-link" href="#supportMain">Skip to support</a>
+  <div class="student-shell" id="studentShell" data-rebuilt-admin-shell="support">
+    <div data-rebuilt-admin-sidebar></div>
+    <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close admin menu" hidden></button>
+    <div class="student-main">
+      <div data-rebuilt-admin-topbar data-title="Support Tickets"></div>
+      <main class="dashboard-content admin-content support-page" id="supportMain">
+        <header class="support-heading"><div><span class="section-kicker">STUDENT SUPPORT</span><h1>Support Tickets</h1><p>Review, respond to and resolve platform support requests.</p></div><button id="refreshTickets" type="button">Refresh</button></header>
+        <div id="supportWorkspace"></div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

@@ -91,7 +91,9 @@ form.addEventListener('submit', async (event) => {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
   try {
     sessionStorage.removeItem('aotmsDemoSettings');
+    sessionStorage.removeItem('aotmsStudentPhoto');
     sessionStorage.setItem('aotmsStudentName', emailName || 'Student');
+    sessionStorage.setItem('aotmsStudentId', session.user.id);
   } catch {
     // The dashboard can display a fallback name.
   }

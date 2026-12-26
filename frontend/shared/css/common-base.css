@@ -1089,3 +1089,35 @@ html.landing-loading .site-loader.is-dismissed .site-loader-panel-right { transf
   :root body .site-header .header-actions { margin-left: auto; }
   :root body .site-header .header-actions .btn { font-size: 12px; min-height: 36px; padding-inline: 10px; }
 }
+
+/* Shared expandable-content controls. */
+:root button.disclosure-link {
+  display:inline-flex; align-items:center; justify-content:flex-start; gap:5px;
+  width:fit-content; min-height:32px; padding:4px 0; border:0; border-radius:3px;
+  color:var(--brand); background-color:transparent;
+  background-image:linear-gradient(currentColor,currentColor); background-repeat:no-repeat;
+  background-position:left bottom; background-size:0 1px;
+  font:inherit; font-size:13px; font-weight:700; line-height:1.3;
+  text-decoration:none; box-shadow:none; cursor:pointer;
+  transition:background-size .22s ease, color .2s ease;
+}
+:root button.disclosure-link::after {
+  content:""; position:static; inset:auto; display:block; flex:none; width:14px; height:14px;
+  background:currentColor; border-radius:0; transform:none; opacity:1;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v15m-6-6 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v15m-6-6 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition:transform .2s ease;
+}
+:root button.disclosure-link[aria-expanded="true"]::after { transform:rotate(180deg); }
+:root button.disclosure-link[data-retry="true"]::after { display:none; }
+:root button.disclosure-link:is(:hover,:focus-visible) {
+  color:var(--brand); background-size:100% 1px; text-decoration:none; box-shadow:none;
+}
+:root button.disclosure-link:focus-visible { outline:2px solid var(--brand); outline-offset:3px; }
+:root button.disclosure-link[hidden] { display:none !important; }
+@media (pointer:coarse), (max-width: 768px) {
+  :root button.disclosure-link { min-height:44px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :root button.disclosure-link, :root button.disclosure-link::after { transition:none; }
+}

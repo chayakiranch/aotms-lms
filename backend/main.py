@@ -38,6 +38,7 @@ from course_certificates import register_certificates
 from course_community import register_course_community
 from compiler import register_compiler
 from study_planner import register_study_planner
+from support_center import register_support_center
 
 BACKEND_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BACKEND_DIR.parent / "frontend"
@@ -400,6 +401,7 @@ register_admin_review(app, current_user, require_admin, course_cursor, invalidat
 register_payments(app, current_user, require_admin, course_cursor)
 register_platform_settings(app, require_admin, course_cursor, clear_dashboard_cache)
 register_audit_routes(app, require_admin, course_cursor)
+register_support_center(app, current_user, is_admin, course_cursor)
 
 
 class PublicFiles(StaticFiles):
