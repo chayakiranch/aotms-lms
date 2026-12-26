@@ -97,6 +97,7 @@
   }
   async function mount({ panel, tab, id, course, draft, request, save, markDirty, readOnly }) {
     const working = structuredClone(draft);
+    const mediaUploadPath = (path, name) => path + '?' + new URLSearchParams({ course: id, name });
     working.curriculum = Array.isArray(working.curriculum) ? working.curriculum : [];
     let changed = false;
     let cleanWorking;
@@ -479,11 +480,15 @@
       if (lesson.type === 'video') {
         try {
           let source = safeUrl(lesson.video || '');
-          if (lesson.privateVideoId) {
+          if (lesson.streamVideoId) {
+            const ticket = await request('/api/v1/private-video/stream/preview/' + encodeURIComponent(lesson.streamVideoId), { method: 'POST' });
+            const frame = el('iframe'); frame.src = ticket.url; frame.title = lesson.title || 'Video preview'; frame.allowFullscreen = true; body.append(frame);
+          } else if (lesson.privateVideoId) {
             const ticket = await request('/api/v1/private-video/preview/' + encodeURIComponent(lesson.privateVideoId), { method: 'POST' });
             source = ticket.url;
           }
-          if (source && (source.startsWith('/api/') || /\.(mp4|webm)(\?|$)/i.test(source))) {
+          if (lesson.streamVideoId) { /* The Stream player is already attached. */ }
+          else if (source && (source.startsWith('/api/') || /\.(mp4|webm)(\?|$)/i.test(source))) {
             const video = el('video'); video.controls = true; video.src = source; body.append(video);
           } else if (source) {
             const link = el('a', 'Open hosted video'); link.href = source; link.target = '_blank'; link.rel = 'noopener noreferrer'; body.append(link);
@@ -524,8 +529,9 @@
         const uploadLabel = el('label', 'Upload private video', 'workspace-field');
         const upload = el('input'); upload.type = 'file'; upload.accept = 'video/mp4,video/webm';
         uploadLabel.append(upload);
-        const videoInfo = el('p', original?.privateVideoId ? 'Private video attached.' : '', 'section-help');
+        const videoInfo = el('p', original?.privateVideoId || original?.streamVideoId ? 'Private video attached.' : '', 'section-help');
         let privateVideoId = original?.privateVideoId || '';
+        let streamVideoId = original?.streamVideoId || '';
         let uploading = false;
         upload.addEventListener('change', async () => {
           const file = upload.files[0]; if (!file) return;
@@ -534,15 +540,26 @@
           }
           uploading = true; feedback.textContent = 'Uploading video…';
           try {
-            const result = await request('/api/v1/private-video/uploads', { method: 'POST', body: file });
-            privateVideoId = result.id; videoUrl.input.value = '';
-            videoInfo.textContent = 'Private video attached.'; feedback.textContent = '';
+            const config = await request('/api/v1/private-video/stream/config');
+            if (config.enabled) {
+              const result = await request('/api/v1/private-video/stream/uploads', { method: 'POST' });
+              const form = new FormData(); form.append('file', file);
+              const uploaded = await fetch(result.uploadURL, { method: 'POST', body: form });
+              if (!uploaded.ok) throw new Error('Stream upload failed. Please try again.');
+              streamVideoId = result.id; privateVideoId = '';
+              videoInfo.textContent = 'Stream video attached. Processing may take a few minutes before publishing.';
+            } else {
+              const result = await request(mediaUploadPath('/api/v1/private-video/uploads', title.input.value || file.name), { method: 'POST', body: file });
+              privateVideoId = result.id; streamVideoId = '';
+              videoInfo.textContent = 'Private video attached.';
+            }
+            videoUrl.input.value = ''; feedback.textContent = '';
           } catch (error) { feedback.textContent = error.message; feedback.dataset.state = 'error'; }
           finally { uploading = false; upload.value = ''; }
         });
-        videoUrl.input.addEventListener('input', () => { if (videoUrl.input.value) { privateVideoId = ''; videoInfo.textContent = ''; } });
+        videoUrl.input.addEventListener('input', () => { if (videoUrl.input.value) { privateVideoId = ''; streamVideoId = ''; videoInfo.textContent = ''; } });
         video.append(videoUrl.wrap, uploadLabel, videoInfo, button('Remove private video', () => {
-          privateVideoId = ''; videoInfo.textContent = 'Private video removed from this lesson.';
+          privateVideoId = ''; streamVideoId = ''; videoInfo.textContent = 'Private video removed from this lesson.';
         }));
         const article = field('Reading content', original?.text || '', { multiline: true, max: 15000 });
         const pdf = { wrap: el('div', '', 'workspace-type-fields') };
@@ -577,7 +594,7 @@
                 feedback.textContent = 'Choose PDF or PPTX files up to 25 MB each.'; continue;
               }
               feedback.textContent = 'Uploading ' + file.name + '…';
-              const result = await request('/api/v1/private-video/documents/uploads', {
+              const result = await request(mediaUploadPath('/api/v1/private-video/documents/uploads', file.name.replace(/\.(pdf|pptx)$/i, '')), {
                 method: 'POST', body: new Blob([file], { type: mime[kind] })
               });
               documents.push({ label: file.name.replace(/\.(pdf|pptx)$/i, ''), privateDocumentId: result.id, mode: 'read' });
@@ -635,7 +652,7 @@
         return { title, description, type, minutes, sample, required, videoUrl, article, pdf, codeLanguage, instructions, starter,
           tests, hiddenTests, selected, count, examCount, pass, duration, attempts, examInstructions,
           getDocuments: () => ({ documents, uploading: documentsUploading }),
-          getVideo: () => ({ privateVideoId, uploading }) };
+          getVideo: () => ({ privateVideoId, streamVideoId, uploading }) };
       }, (state) => {
         const video = state.getVideo();
         if (video.uploading) throw new Error('Wait for the video upload to finish.');
@@ -648,7 +665,7 @@
         if (type === 'video') {
           const url = state.videoUrl.input.value.trim();
           if (url && !safeUrl(url)) throw new Error('Use a valid HTTPS video URL.');
-          lesson.video = url; lesson.privateVideoId = video.privateVideoId;
+          lesson.video = url; lesson.privateVideoId = video.privateVideoId; lesson.streamVideoId = video.streamVideoId;
         } else if (type === 'article') lesson.text = state.article.input.value.trim();
         else if (type === 'pdf') {
           const stateDocuments = state.getDocuments();

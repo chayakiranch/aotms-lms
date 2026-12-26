@@ -9,6 +9,7 @@ from lesson_videos import VIDEO_LIMIT, register_lesson_videos
 
 
 def test_private_upload_and_playback(tmp_path, monkeypatch):
+    monkeypatch.setenv("MEDIA_STORAGE", "local")
     monkeypatch.setenv("LESSON_VIDEO_DIR", str(tmp_path))
     monkeypatch.setenv("APP_ENV", "development")
     lesson = {"id": "intro", "title": "Intro", "type": "video", "minutes": 1, "sample": True}

@@ -200,7 +200,7 @@ function courseHostedVideo(value) {
 }
 
 function courseLessonVideoSource(lesson) {
-  if (lesson.privateVideoId || lesson.videoAsset) return 'private';
+  if (lesson.privateVideoId || lesson.streamVideoId || lesson.videoAsset) return 'private';
   if (courseHostedVideo(lesson.video)) return 'url';
   const embed = courseVideoEmbed(lesson.video);
   if (!embed) return '';
@@ -253,10 +253,10 @@ function normalizeCourseAssessment(value) {
 function courseLessonContentOrder(lesson) {
   const isType = (type) => typeof type === 'string' && Object.hasOwn(courseLessonTypes, type);
   const primary = isType(lesson.type) ? lesson.type
-    : lesson.video || lesson.videoAsset || lesson.privateVideoId ? 'video' : lesson.text || !lesson.resources?.length ? 'article' : 'pdf';
+    : lesson.video || lesson.videoAsset || lesson.privateVideoId || lesson.streamVideoId ? 'video' : lesson.text || !lesson.resources?.length ? 'article' : 'pdf';
   const supporting = Array.isArray(lesson.supportingTypes) ? lesson.supportingTypes.filter((type) =>
     isType(type) && type !== 'quiz' && type !== 'exam') : [];
-  if (lesson.video || lesson.videoAsset || lesson.privateVideoId) supporting.push('video');
+  if (lesson.video || lesson.videoAsset || lesson.privateVideoId || lesson.streamVideoId) supporting.push('video');
   if (lesson.text) supporting.push('article');
   if (lesson.resources?.length) supporting.push('pdf');
   if (lesson.code && (lesson.code.instructions || lesson.code.starter || lesson.code.sampleTests?.length || lesson.code.hiddenTests?.length)) supporting.push('code');
@@ -292,6 +292,7 @@ function normalizeCourseCurriculum(input) {
         hiddenTests: Array.isArray(lesson?.code?.hiddenTests) ? lesson.code.hiddenTests : [] },
       videoAsset: typeof lesson?.videoAsset === 'string' && /^[\w-]+$/.test(lesson.videoAsset) ? lesson.videoAsset : '',
       privateVideoId: typeof lesson?.privateVideoId === 'string' && /^[a-f0-9-]{36}$/i.test(lesson.privateVideoId) ? lesson.privateVideoId : '',
+      streamVideoId: typeof lesson?.streamVideoId === 'string' && /^[a-f0-9]{32}$/i.test(lesson.streamVideoId) ? lesson.streamVideoId : '',
       assessment: normalizeCourseAssessment(lesson?.assessment),
       captions: courseText(lesson?.captions), minutes: Number.isInteger(lesson?.minutes) && lesson.minutes > 0 ? lesson.minutes : 0,
       resources: Array.isArray(lesson?.resources) ? lesson.resources.map((resource) => ({
@@ -446,7 +447,7 @@ function courseCurriculumIssues(curriculum, hasBuiltInCurriculum) {
       if (!lesson.title) add('title missing', index);
       if (!/^\d+$/.test(String(lesson.durationInput ?? lesson.minutes)) ||
           !Number.isSafeInteger(Number(lesson.durationInput ?? lesson.minutes))) add('duration must be a whole number of minutes', index);
-      const hasVideo = Boolean(lesson.video || lesson.videoAsset || lesson.privateVideoId);
+      const hasVideo = Boolean(lesson.video || lesson.videoAsset || lesson.privateVideoId || lesson.streamVideoId);
       const types = courseLessonContentOrder(lesson); // [NEW]
       if (types.includes('video') && !hasVideo) add('video missing', index);
       const selectedSource = lesson.videoSource === 'upload' ? 'private' : lesson.videoSource;

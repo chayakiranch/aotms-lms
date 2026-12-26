@@ -65,8 +65,29 @@ html[data-theme="dark"][data-session-pending] body {
 
 /* Render the public layout immediately; authenticated requests supply private data. */
 html[data-progressive-session] .student-session-loading { display: none !important; }
+html[data-session-error] .student-session-loading { display: block !important; }
+html[data-session-error] body > :not(.student-session-loading) { display: none !important; }
+html[data-session-error] .student-session-loading button { margin-top: 1rem; }
 html[data-progressive-session][data-session-pending] body > [hidden] { display: none !important; }
 html[data-progressive-session][data-session-pending]:not([data-cached-student-identity]) #welcomeName,
 html[data-progressive-session][data-session-pending]:not([data-cached-student-identity]) #sidebarName,
 html[data-progressive-session][data-session-pending]:not([data-cached-student-identity]) #topbarName,
 html[data-progressive-session][data-session-pending]:not([data-cached-student-identity]) #profilePanelTitle { visibility: hidden; }
+
+/* FIX: SESSION-RESTORE — only show recovery controls after a failed check. */
+.session-recovery-error[hidden],
+.session-recovery-error [hidden] { display: none !important; }
+
+.session-recovery-error {
+  box-sizing: border-box;
+  width: min(26rem, calc(100% - 2rem));
+  margin: clamp(2rem, 12vh, 6rem) auto;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.session-recovery-error h1 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.session-recovery-error p { margin: .5rem 0 0; }

@@ -22,14 +22,34 @@ async function createStudentAuthClient(recovery = false) {
 
 window.studentAuthClient = createStudentAuthClient(document.documentElement.hasAttribute('data-password-recovery'));
 
+// A refresh can race with token renewal. Retry a rejected token once through
+// Supabase, and keep transport failures distinct from a signed-out session.
+async function verifyStudentSession(client, session) {
+  const check = token => fetch('/api/v1/auth/session', {
+    headers: { Authorization: 'Bearer ' + token },
+    signal: AbortSignal.timeout(8000),
+    cache: 'no-store'
+  });
+  let response = await check(session.access_token);
+  if (response.status === 401) {
+    const { data, error } = await client.auth.refreshSession();
+    if (error && ![400, 401, 403].includes(error.status)) throw error;
+    if (error || !data.session) throw Object.assign(new Error('Sign-in required.'), { status: 401 });
+    response = await check(data.session.access_token);
+  }
+  if (!response.ok) throw Object.assign(new Error('Unable to verify portal role.'), { status: response.status });
+  return response.json();
+}
+
 // Portal role and preview are derived from an authenticated server session.
 (() => {
   const eligible = /\/student\/html\/(dashboard|courses|course|my-courses|study-planner|certificates|my-purchases|settings|compiler|course-discussion|learning|checkout|support)\.html$/.test(location.pathname);
   if (!eligible) return;
   const query = new URLSearchParams(location.search);
   const coursePreview = query.get('adminPreview') === '1';
-  const portalPreview = query.get('portalPreview') === '1' || sessionStorage.getItem('aotmsAdminStudentPreview') === '1';
-  const demoProfile = { id: 'admin-preview', name: 'Preview Student', email: '', mobile: '', photo: '' };
+  const portalPreview = query.get('portalPreview') === '1' || coursePreview ||
+    (window.top === window && sessionStorage.getItem('aotmsAdminStudentPreview') === '1');
+  const demoProfile = { id: 'admin-preview', name: 'Preview Student', email: 'preview@student.invalid', mobile: '', photo: '' };
   // The classroom response already verifies the user and their role.
   // Reuse that result so opening a lesson needs no separate session request.
   if (location.pathname.endsWith('/learning.html') && !coursePreview && !portalPreview && window.classroomVerifiedSession) {
@@ -46,21 +66,18 @@ window.studentAuthClient = createStudentAuthClient(document.documentElement.hasA
   }
   window.studentPortalContext = (async () => {
     const client = await window.studentAuthClient;
-    const session = client && (await client.auth.getSession()).data.session;
+    const result = client && await client.auth.getSession();
+    if (result?.error) throw result.error;
+    const session = result?.data.session;
     if (!session) return { admin: false, preview: false };
-    const response = await fetch('/api/v1/auth/session', {
-      headers: { Authorization: 'Bearer ' + session.access_token },
-      signal: AbortSignal.timeout(8000)
-    });
-    if (!response.ok) throw new Error('Unable to verify portal role.');
-    const user = await response.json();
+    const user = await verifyStudentSession(client, session);
     const admin = user.role === 'admin';
     if (admin && !portalPreview && !coursePreview) {
       location.replace('/admin/html/index.html');
       return { admin: true, preview: false, redirecting: true };
     }
     const preview = admin && (portalPreview || coursePreview);
-    if (admin && portalPreview) sessionStorage.setItem('aotmsAdminStudentPreview', '1');
+    if (admin && portalPreview && window.top === window) sessionStorage.setItem('aotmsAdminStudentPreview', '1');
     if (!admin) sessionStorage.removeItem('aotmsAdminStudentPreview');
     if (preview && location.pathname.endsWith('/checkout.html')) {
       location.replace('/student/html/courses.html?portalPreview=1');
@@ -69,41 +86,42 @@ window.studentAuthClient = createStudentAuthClient(document.documentElement.hasA
     if (preview) {
       if (!location.pathname.endsWith('/learning.html')) {
         document.documentElement.dataset.adminStudentPreview = 'true';
-        const style = document.createElement('style');
-        style.textContent = `@media(min-width:821px){
-          html[data-admin-student-preview] .student-sidebar .student-profile{height:66px;min-height:66px;box-sizing:border-box;}
-          html[data-admin-student-preview] .student-sidebar .student-nav{grid-template-columns:minmax(0,1fr);min-width:0;}
-          html[data-admin-student-preview] .student-sidebar .student-nav-link{min-width:0;}
-          html[data-admin-student-preview] .student-sidebar .student-nav-label{display:block;height:22px;min-height:22px;min-width:0;overflow:hidden;white-space:nowrap;visibility:hidden;box-sizing:border-box;}
-          html[data-admin-student-preview] .student-sidebar:hover .student-nav-label,
-          html[data-admin-student-preview] .student-sidebar:focus-within .student-nav-label,
-          html[data-admin-student-preview] .student-shell.sidebar-pinned .student-nav-label{visibility:visible;}
-        }`;
-        document.head.append(style);
       }
-      sessionStorage.setItem('aotmsStudentName', demoProfile.name);
-      sessionStorage.setItem('aotmsStudentId', demoProfile.id);
       if (location.pathname.endsWith('/courses.html') && typeof mountCataloguePortal === 'function') {
         const catalogue = document.querySelector('#view.catalogue');
         if (catalogue && !document.querySelector('#studentShell')) mountCataloguePortal(catalogue);
       }
       const mountBanner = () => {
         if (location.pathname.endsWith('/learning.html')) return;
-        const root = document.querySelector('#view') || document.querySelector('.student-main');
+        const root = document.querySelector('#view') || document.querySelector('.student-main > main');
         if (!root) return;
         const existing = document.querySelector('[data-admin-preview-banner]');
         if (existing) { if (existing.parentElement !== root) root.prepend(existing); return; }
         const banner = document.createElement('div');
         banner.dataset.adminPreviewBanner = '';
         banner.setAttribute('role', 'status');
-        banner.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 16px;background:var(--brand-soft);color:var(--ink);border-bottom:1px solid var(--line);font-size:13px;';
+        banner.className = 'admin-preview-banner';
+        const copy = document.createElement('div');
         const label = document.createElement('strong');
-        label.textContent = 'Administrator Preview Mode · Read-only demonstration';
+        label.textContent = coursePreview ? 'Student preview · Saved draft' : 'Student preview · Read only';
+        const description = document.createElement('small');
+        description.textContent = 'Changes and enrollments are disabled.';
+        copy.append(label, description);
+        const actions = document.createElement('div');
+        actions.className = 'admin-preview-actions';
+        if (coursePreview && query.get('course') && location.pathname.endsWith('/course.html')) {
+          const classroom = document.createElement('a');
+          classroom.href = '/student/html/learning.html?course=' + encodeURIComponent(query.get('course')) + '&adminPreview=1&portalPreview=1';
+          classroom.textContent = 'Preview classroom';
+          actions.append(classroom);
+        }
         const back = document.createElement('a');
         back.href = '/admin/html/index.html';
-        back.textContent = 'Return to Admin Portal ↗';
+        back.target = '_top';
+        back.textContent = 'Return to admin';
         back.addEventListener('click', () => sessionStorage.removeItem('aotmsAdminStudentPreview'));
-        banner.append(label, back);
+        actions.append(back);
+        banner.append(copy, actions);
         root.prepend(banner);
       };
       const decorateLinks = () => {
@@ -161,7 +179,7 @@ window.studentAuthClient = createStudentAuthClient(document.documentElement.hasA
         event.preventDefault(); event.stopImmediatePropagation();
       }, true);
     }
-    return { admin, preview, portalPreview: admin && portalPreview, demoProfile };
+    return { admin, preview, portalPreview: admin && portalPreview, demoProfile, user };
   })();
   window.studentPortalContext.catch(() => {});
 })();

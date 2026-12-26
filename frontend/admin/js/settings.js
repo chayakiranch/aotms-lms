@@ -1,6 +1,7 @@
 (() => {
   const Shell = window.AdminRebuildShell;
   const nav = document.getElementById('settingsNav');
+  const sectionPicker = document.getElementById('settingsSectionPicker');
   const panelsHost = document.getElementById('settingsPanels');
   const skeleton = document.getElementById('settingsSkeleton');
   const taxDialog = document.getElementById('taxRuleDialog');
@@ -9,7 +10,7 @@
   const taxCancel = document.getElementById('taxRuleCancel');
 
   const SECTIONS = [
-    'general', 'landing', 'profile', 'security', 'payments', 'tax',
+    'general', 'landing', 'profile', 'roles', 'security', 'payments', 'tax',
     'seller', 'learning', 'certificates', 'analytics', 'integrations'
   ];
 
@@ -55,9 +56,26 @@
     taxOnUpdate: null
   };
 
+  // FIX: SETTINGS-RESPONSIVE — mirror only the sections available to this account.
+  function syncSectionPicker() {
+    const buttons = [...nav.querySelectorAll('[data-settings-tab]')].filter(button => !button.hidden);
+    const keys = buttons.map(button => button.dataset.settingsTab).join(',');
+    if (sectionPicker.dataset.keys !== keys) {
+      sectionPicker.replaceChildren(...buttons.map(button => {
+        const option = document.createElement('option');
+        option.value = button.dataset.settingsTab;
+        option.textContent = button.textContent.trim();
+        return option;
+      }));
+      sectionPicker.dataset.keys = keys;
+    }
+    sectionPicker.value = activeSection;
+  }
+
   function selectSection(key, pushHash = true) {
     if (!SECTIONS.includes(key)) key = 'general';
     activeSection = key;
+    syncSectionPicker();
     nav.querySelectorAll('[data-settings-tab]').forEach((btn) => {
       if (btn.dataset.settingsTab === key) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
@@ -75,6 +93,8 @@
     if (!btn) return;
     selectSection(btn.dataset.settingsTab, true);
   });
+  sectionPicker.addEventListener('change', () => selectSection(sectionPicker.value));
+  syncSectionPicker();
 
   window.addEventListener('hashchange', () => {
     selectSection(initialSection(), false);
@@ -1581,12 +1601,137 @@
     return section;
   }
 
+  // FIX: USER-ROLES — the server decides who can see and use this section.
+  function renderUserRoles() {
+    const section = el('section', 'settings-card role-management');
+    section.dataset.section = 'roles';
+    section.hidden = activeSection !== 'roles';
+    const head = el('div', 'settings-card-head');
+    head.append(el('h2', '', 'User roles'), el('p', 'section-help',
+      'New accounts start as students. The owner can grant or remove administrator access.'));
+    const search = document.createElement('input');
+    search.type = 'search'; search.placeholder = 'Search by name or email';
+    search.setAttribute('aria-label', 'Search users');
+    const filter = document.createElement('select');
+    filter.setAttribute('aria-label', 'Filter by role');
+    for (const [value, label] of [['all','All roles'],['owner','Owner'],['admin','Administrators'],['student','Students']]) {
+      const opt = el('option', '', label); opt.value = value; filter.append(opt);
+    }
+    const controls = el('div', 'role-controls'); controls.append(search, filter);
+    const list = el('div', 'role-list');
+    const status = el('p', 'settings-feedback'); status.setAttribute('role', 'status');
+    const pager = el('div', 'role-pager'); pager.hidden = true;
+    const prev = el('button', 'quiet-action', 'Previous'); prev.type = 'button';
+    const next = el('button', 'quiet-action', 'Next'); next.type = 'button';
+    const pageLabel = el('span', 'section-help'); pager.append(prev, pageLabel, next);
+    const dialog = document.createElement('dialog'); dialog.className = 'role-confirm';
+    const title = el('h2', '', 'Confirm role change');
+    const description = el('p', 'section-help');
+    const actions = el('div', 'role-dialog-actions');
+    const cancel = el('button', 'quiet-action', 'Cancel'); cancel.type = 'button';
+    const confirm = el('button', 'primary', 'Confirm'); confirm.type = 'button';
+    actions.append(cancel, confirm); dialog.append(title, description, actions);
+    section.append(head, controls, status, list, pager, dialog);
+    const roleLabels = {owner:'Owner', admin:'Administrators', student:'Students'};
+    function protectedLabel() {
+      const label = el('span', 'role-protected');
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M7 10V7a5 5 0 0 1 10 0v3M6 10h12v10H6z');
+      svg.append(path); label.append(svg, document.createTextNode('Protected'));
+      return label;
+    }
+    let page = 1, total = 0, generation = 0, timer, feedbackTimer, pending = null;
+    async function load() {
+      const request = ++generation;
+      clearTimeout(feedbackTimer);
+      status.removeAttribute('data-state');
+      status.textContent = 'Loading users…';
+      prev.disabled = next.disabled = true;
+      try {
+        const params = new URLSearchParams({q:search.value.trim(), role:filter.value, page:String(page)});
+        const data = await Shell.api('admin/user-roles?' + params);
+        if (request !== generation) return;
+        total = data.total; list.replaceChildren();
+        let group = null, groupRole = '';
+        for (const user of data.users) {
+          if (groupRole !== user.role) {
+            groupRole = user.role;
+            group = el('div', 'role-group'); group.dataset.role = user.role;
+            group.append(el('h3', 'role-group-title', roleLabels[user.role]));
+            list.append(group);
+          }
+          const row = el('div', 'role-row');
+          row.dataset.role = user.role;
+          const words = (user.name || user.email || 'User').trim().split(/\s+/).filter(Boolean);
+          const initials = (words.length > 1 ? [words[0], words[words.length - 1]] : words)
+            .map(word => Array.from(word)[0] || '').join('').toUpperCase();
+          const avatar = el('span', 'role-avatar', initials); avatar.setAttribute('aria-hidden', 'true');
+          const identity = el('div', 'role-identity');
+          identity.append(el('strong', '', user.name || 'User'), el('small', '', user.email));
+          if (!user.active) identity.append(el('small', 'role-inactive', 'Inactive or unverified'));
+          const end = el('div', 'role-row-end');
+          const badge = el('span', 'role-badge', user.role[0].toUpperCase() + user.role.slice(1));
+          end.append(badge);
+          row.append(avatar, identity, end);
+          if (user.role === 'owner') end.append(protectedLabel());
+          else {
+            const button = el('button', 'quiet-action role-action', user.role === 'admin' ? 'Remove admin' : 'Make admin');
+            button.type = 'button'; button.disabled = user.role === 'student' && !user.active;
+            button.setAttribute('aria-label', `${button.textContent} for ${user.name || user.email}`);
+            button.addEventListener('click', () => {
+              pending = {user, role:user.role === 'admin' ? 'student' : 'admin'};
+              description.textContent = `Change ${user.email} to ${pending.role}? This changes their access immediately.`;
+              dialog.showModal(); cancel.focus();
+            });
+            end.append(button);
+          }
+          group.append(row);
+        }
+        status.textContent = total ? '' : 'No matching users.';
+        pageLabel.textContent = `Page ${page} of ${Math.max(1, Math.ceil(total / data.pageSize))}`;
+        pager.hidden = total <= data.pageSize;
+        prev.disabled = page <= 1; next.disabled = page * data.pageSize >= total;
+        return true;
+      } catch (error) {
+        if (request === generation) { list.replaceChildren(); status.textContent = error.message || 'Could not load users.'; }
+      }
+      return false;
+    }
+    cancel.addEventListener('click', () => dialog.close());
+    confirm.addEventListener('click', async () => {
+      if (!pending) return;
+      confirm.disabled = true;
+      try {
+        await Shell.api('admin/user-roles/' + encodeURIComponent(pending.user.id), {
+          method:'PATCH', body:JSON.stringify({role:pending.role})
+        });
+        dialog.close(); pending = null;
+        if (await load()) {
+          status.textContent = 'Role updated.';
+          status.dataset.state = 'success';
+          feedbackTimer = setTimeout(() => { status.textContent = ''; status.removeAttribute('data-state'); }, 5000);
+        }
+      } catch (error) { dialog.close(); status.textContent = error.message || 'Could not update role.'; }
+      finally { confirm.disabled = false; }
+    });
+    search.addEventListener('input', () => { clearTimeout(timer); page = 1; timer = setTimeout(load, 250); });
+    filter.addEventListener('change', () => { page = 1; load(); });
+    prev.addEventListener('click', () => { if (page > 1) { page--; load(); } });
+    next.addEventListener('click', () => { if (page * 30 < total) { page++; load(); } });
+    mounted.set('roles', section);
+    load();
+    return section;
+  }
+
   async function bootstrap() {
-    const [settingsRes, profileRes, sessionsRes, integrationsRes] = await Promise.allSettled([
+    const [settingsRes, profileRes, sessionsRes, integrationsRes, rolesAccess] = await Promise.allSettled([
       Shell.api('admin/settings'),
       Shell.api('me/account'),
       Shell.api('admin/settings/security/sessions'),
-      Shell.api('admin/settings/integrations')
+      Shell.api('admin/settings/integrations'),
+      Shell.api('admin/user-roles/access')
     ]);
 
     skeleton.hidden = true;
@@ -1630,6 +1775,11 @@
       renderAnalytics(settingsData),
       renderIntegrations(integrationsData)
     );
+
+    if (rolesAccess.status === 'fulfilled' && rolesAccess.value.canManage) {
+      document.getElementById('userRolesTab').hidden = false;
+      panelsHost.append(renderUserRoles());
+    } else if (activeSection === 'roles') activeSection = 'general';
 
     selectSection(activeSection, false);
   }

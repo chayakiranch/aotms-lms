@@ -9,6 +9,7 @@ __pycache__/
 *.key
 *.pem
 backend/private-lesson-videos/
+backend/cloudflare-setup.txt
 frontend/shared/assets/certificates/
 
 .vercel/

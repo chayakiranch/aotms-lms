@@ -243,8 +243,12 @@ async function main() {
         const side=document.querySelector('#studentSidebar'), nav=side.querySelector('.student-nav');
         const signout=side.querySelector('.student-signout').getBoundingClientRect();
         const links=[...nav.querySelectorAll('a,button')].filter(el=>el.getClientRects().length);
-        return links.length===14 && getComputedStyle(nav).overflowY==='visible' && signout.bottom<=innerHeight+1
-          && links.every(el=>el.getBoundingClientRect().bottom<=signout.top+1);
+        const navRect=nav.getBoundingClientRect(), previous=nav.scrollTop;
+        nav.scrollTop=nav.scrollHeight;
+        const last=links.at(-1)?.getBoundingClientRect();
+        nav.scrollTop=previous;
+        return links.length===14 && getComputedStyle(nav).overflowY==='auto' && signout.bottom<=innerHeight+1
+          && navRect.bottom<=signout.top+1 && last && last.bottom<=navRect.bottom+1;
       })()`),'Admin sidebar fits at height '+height);
     }
     await evaluate("document.querySelector('#sidebarPin').click()");
@@ -280,7 +284,7 @@ async function main() {
       assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
       if (page.startsWith('/admin/')) {
         assert.ok(await evaluate("document.querySelectorAll('.student-nav [data-nav-key]').length===14 && !!document.querySelector('.student-nav [data-nav-key=orders]')"));
-        assert.ok(await evaluate("getComputedStyle(document.querySelector('.student-nav')).overflowY==='visible'"));
+        assert.ok(await evaluate("getComputedStyle(document.querySelector('.student-nav')).overflowY==='auto'"));
       }
       await evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
       await waitFor("document.querySelector('#sidebarToggle').getAttribute('aria-expanded')==='false'");

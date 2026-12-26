@@ -77,10 +77,12 @@ def test_admin_dashboard_authorization_enforcement(monkeypatch):
 
     client = TestClient(lms_main.app)
 
-    # 1. Unauthenticated access to protected page redirects to login
+    # 1. Protected pages restore the session at the original URL without exposing the shell.
     page_res = client.get("/admin/html/index.html", follow_redirects=False)
-    assert page_res.status_code in (302, 307)
-    assert "/student/html/login.html?resume=admin" in page_res.headers["location"]
+    assert page_res.status_code == 200
+    assert page_res.headers["cache-control"] == "no-store"
+    assert "session-recovery.js" in page_res.text
+    assert "admin-welcome-panel" not in page_res.text
 
     # 2. Unauthenticated API calls return 401
     endpoints = [

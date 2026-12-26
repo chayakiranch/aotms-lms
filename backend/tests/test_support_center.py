@@ -121,3 +121,85 @@ def test_storage_error_is_specific_and_does_not_log_database_details(caplog):
     assert "support migration" in response.json()["detail"]
     assert "42P01" in caplog.text
     assert "private database details" not in caplog.text
+
+
+def test_admin_notification_reads_are_independent():
+    # FIX: USER-ROLES — one administrator must not clear another's alerts.
+    from contextlib import contextmanager
+    from fastapi import FastAPI, Header
+    from fastapi.testclient import TestClient
+    from support_center import register_support_center
+
+    reads = set()
+
+    class Cursor:
+        rows = []
+
+        def execute(self, query, args=()):
+            sql = " ".join(query.lower().split())
+            if sql.startswith("select id,user_id::text,subject"):
+                self.rows = [(1, "student", "Issue", "account", "normal", "open", None, None, None)]
+            elif sql.startswith("select n.id,n.ticket_id"):
+                self.rows = [] if args[0] in reads else [(1, 1, "New ticket", None)]
+            elif sql.startswith("insert into lms.support_admin_notification_reads"):
+                reads.add(args[0])
+            else:
+                raise AssertionError(sql)
+
+        def fetchone(self):
+            return self.rows[0] if self.rows else None
+
+        def fetchall(self):
+            return self.rows
+
+    @contextmanager
+    def cursor():
+        yield Cursor()
+
+    def user(x_user: str = Header()):
+        return {"id": x_user}
+
+    app = FastAPI()
+    register_support_center(app, user, lambda _: True, cursor)
+    client = TestClient(app)
+    assert client.post("/api/v1/support/tickets/1/read", headers={"x-user": "admin-a"}).status_code == 204
+    assert client.get("/api/v1/support/notifications", headers={"x-user": "admin-a"}).json() == []
+    assert len(client.get("/api/v1/support/notifications", headers={"x-user": "admin-b"}).json()) == 1
+
+
+def test_support_queue_summary_and_filters_require_admin():
+    # FIX: SUPPORT-DASHBOARD — students cannot inspect platform-wide support counts.
+    client, _ = setup()
+    assert client.get("/api/v1/support/summary").status_code == 403
+    assert client.get("/api/v1/support/tickets?queue=unresolved").status_code == 403
+    assert client.get("/api/v1/support/tickets?queue=invalid", headers={"x-user":"admin"}).status_code == 422
+
+
+def test_support_queue_summary_and_inbox_use_matching_filters():
+    queries = []
+
+    class Cursor:
+        def execute(self, sql, args=()):
+            queries.append(" ".join(sql.lower().split()))
+
+        def fetchone(self):
+            return (2, 3, 1, 5)
+
+        def fetchall(self):
+            return []
+
+    @contextmanager
+    def cursor():
+        yield Cursor()
+
+    app = FastAPI()
+    register_support_center(app, lambda: {"id":"admin"}, lambda _: True, cursor)
+    client = TestClient(app)
+    response = client.get("/api/v1/support/summary")
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json() == {"new":2, "needsReply":3, "high":1, "unresolved":5}
+    for queue in ("new", "needs-reply", "high", "unresolved"):
+        assert client.get("/api/v1/support/tickets", params={"queue":queue}).status_code == 200
+        assert "t.status in ('open','in_progress','waiting')" in queries[-1]
+    assert "not exists" in queries[1] and "order by m.id desc" in queries[2]
+    assert "t.priority='high'" in queries[3]

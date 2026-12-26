@@ -14,8 +14,6 @@ services:
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
         sync: false
-      - key: ADMIN_USER_ID
-        sync: false
       - key: COURSE_DATABASE_URL
         sync: false
       - key: RECOVERY_DATABASE_URL
@@ -24,3 +22,25 @@ services:
         value: supabase-db-ca.crt
       - key: RECOVERY_DB_CA_FILE
         value: supabase-db-ca.crt
+      - key: MEDIA_STORAGE
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_PUBLIC_BUCKET
+        sync: false
+      - key: R2_PRIVATE_BUCKET
+        sync: false
+      - key: R2_PUBLIC_BASE_URL
+        sync: false
+      - key: STREAM_ENABLED
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_STREAM_API_TOKEN
+        sync: false
+      - key: STREAM_CUSTOMER_CODE
+        sync: false

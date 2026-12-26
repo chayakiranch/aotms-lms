@@ -426,6 +426,13 @@ function installCoursePreview(page,source,adminPreview){
       const mediaRoot='/api/v1/private-video/samples/'+encodeURIComponent(slug)+'/'+encodeURIComponent(lesson.id);
       if(lesson.type==='video'){
         let direct=courseHostedVideo(lesson.video);
+        if ((adminPreview && lesson.streamVideoId) || lesson.sampleStreamVideo) {
+          const url = adminPreview
+            ? (await courseApi.request('private-video/stream/preview/'+encodeURIComponent(lesson.streamVideoId),{signedIn:true,method:'POST'})).url
+            : mediaRoot+'/stream';
+          if(id!==sequence)return;
+          const frame=document.createElement('iframe');frame.src=url;frame.title=lesson.title;frame.allowFullscreen=true;player.append(frame);return;
+        }
         if(adminPreview&&lesson.privateVideoId){const ticket=await courseApi.request('private-video/preview/'+encodeURIComponent(lesson.privateVideoId),{signedIn:true,method:'POST'});direct=ticket.url;}
         else if(lesson.samplePrivateVideo)direct=mediaRoot+'/video';
         if(id!==sequence)return;

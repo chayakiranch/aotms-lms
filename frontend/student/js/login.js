@@ -4,6 +4,12 @@ const loginButton = form.querySelector('[type="submit"]');
 const params = new URLSearchParams(window.location.search);
 let authClient;
 
+function adminReturnTarget() {
+  const target = params.get('returnTo') || '';
+  return /^\/admin(?:\/html\/[a-z0-9-]+\.html)?(?:\?[^#]*)?(?:#[a-z0-9_-]+)?$/i.test(target)
+    ? target : '/admin';
+}
+
 // Re-establish the server's admin cookie from an existing, verified session.
 if (params.get('resume') === 'admin') {
   (async () => {
@@ -15,7 +21,7 @@ if (params.get('resume') === 'admin') {
         method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token },
         signal: AbortSignal.timeout(8000)
       });
-      if (response.ok && (await response.json()).portal === 'admin') location.replace('/admin');
+      if (response.ok && (await response.json()).portal === 'admin') location.replace(adminReturnTarget());
     } catch {
       // The normal sign-in form remains available.
     }
@@ -75,7 +81,7 @@ form.addEventListener('submit', async (event) => {
     const { portal } = await response.json();
     form.elements.password.value = '';
     if (portal === 'admin') {
-      window.location.replace('/admin');
+      window.location.replace(params.get('resume') === 'admin' ? adminReturnTarget() : '/admin');
       return;
     }
     if (portal !== 'student') throw new Error('Unexpected portal');

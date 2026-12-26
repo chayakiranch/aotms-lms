@@ -17,6 +17,7 @@ def test_twenty_strictly_verified_session_requests(monkeypatch, caplog):
     monkeypatch.setattr(fast_auth, "signing_keys", lambda *_: {"test": private.public_key()})
     monkeypatch.setattr(main, "supabase_config", lambda: (project, "unused"))
     monkeypatch.setattr(main, "is_admin", lambda _: False)
+    monkeypatch.setattr(main, "read_user_role", lambda *_: "student")
     monkeypatch.setattr(main, "course_cursor", lambda: nullcontext(None))
     monkeypatch.setattr(main, "record_audit_event", lambda *args, **kwargs: None)
 

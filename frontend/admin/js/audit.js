@@ -190,6 +190,11 @@
         if (categoryFilter === key) return;
         categoryFilter = key;
         nextCursor = null;
+        feedEl.replaceChildren();
+        feedEl.hidden = true;
+        loadedCount = 0;
+        skeletonEl.hidden = false;
+        countEl.textContent = 'Loading records…';
         renderCategoryTabs();
         syncUrlFromState();
         loadAudit(false);
@@ -404,15 +409,20 @@
 
   async function loadAudit(append = false) {
     renderActiveFilterChips();
+    if (requestCtrl) requestCtrl.abort();
+    const gen = ++requestGen;
     if (fromEl.value && toEl.value && fromEl.value > toEl.value) {
+      feedEl.replaceChildren();
+      feedEl.hidden = true;
+      loadedCount = 0;
+      skeletonEl.hidden = true;
+      countEl.textContent = 'No records shown';
       errorBox.hidden = true;
       noticeEl.textContent = 'From date must be on or before To date.';
       noticeEl.hidden = false;
       return;
     }
-    if (requestCtrl) requestCtrl.abort();
     requestCtrl = new AbortController();
-    const gen = ++requestGen;
 
     errorBox.hidden = true;
     noticeEl.hidden = true;

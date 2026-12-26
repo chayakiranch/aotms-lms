@@ -2,9 +2,25 @@
   const root = document.querySelector('#supportWorkspace');
   if (!root) return;
   const admin = document.body.dataset.supportRole === 'admin';
+  // A preview has no student-owned tickets and cannot submit support requests.
+  if (!admin && (new URLSearchParams(location.search).get('portalPreview') === '1' ||
+      new URLSearchParams(location.search).get('adminPreview') === '1')) {
+    const raise = document.querySelector('#newTicket');
+    if (raise) { raise.disabled = true; raise.hidden = true; }
+    const refresh = document.querySelector('#refreshTickets');
+    if (refresh) { refresh.disabled = true; refresh.hidden = true; }
+    const notice = document.createElement('p');
+    notice.className = 'support-feedback';
+    notice.textContent = 'Support tickets are available when signed in as a student.';
+    root.replaceChildren(notice);
+    return;
+  }
   const categories = {account:'Account', payments:'Payments', courses:'Courses', certificates:'Certificates', technical:'Technical issues', other:'Other'};
   const statuses = {open:'Open', in_progress:'In progress', waiting:'Waiting for student', resolved:'Resolved', closed:'Closed'};
   const priorities = {low:'Low', normal:'Normal', high:'High'};
+  // FIX: SUPPORT-DASHBOARD — open the same queue used by the dashboard counts.
+  const queues = {'new':'New tickets', 'needs-reply':'Needs admin reply', high:'High priority', unresolved:'Unresolved'};
+  const query = new URLSearchParams(location.search);
   const node = (tag, text = '', cls = '') => {
     const el = document.createElement(tag);
     if (text) el.textContent = text;
@@ -58,14 +74,25 @@
   const category = select(categories, 'All categories');
   filters.append(field('Search', search), field('Status', status), field('Category', category));
   const priority = select(priorities, 'All priorities');
+  const queue = select(queues, 'All tickets');
+  if (admin && Object.hasOwn(queues, query.get('queue'))) queue.value = query.get('queue');
+  function syncQueueUrl() {
+    if (!admin) return;
+    const url = new URL(location.href);
+    if (queue.value) url.searchParams.set('queue', queue.value);
+    else url.searchParams.delete('queue');
+    history.replaceState(null, '', url);
+  }
   const assigned = node('input'); assigned.type = 'checkbox';
+  if (admin) filters.prepend(field('Queue', queue));
   if (admin) filters.append(field('Priority', priority), field('Assigned to me', assigned));
   const list = node('div', '', 'support-ticket-list');
   const feedback = node('p', '', 'support-feedback'); feedback.setAttribute('role','status');
   const resetFilters = button('Clear filters', () => {
     clearTimeout(timer);
-    search.value = status.value = category.value = priority.value = '';
+    search.value = status.value = category.value = priority.value = queue.value = '';
     assigned.checked = false;
+    syncQueueUrl();
     load();
   }, 'support-clear-filters');
   resetFilters.hidden = true;
@@ -74,7 +101,7 @@
   inbox.append(node('h2', admin ? 'Ticket inbox' : 'My tickets'), filters, resetFilters, feedback, list, more);
   layout.append(inbox, detail); root.append(layout);
   let offset = 0, generation = 0, selected = null, detailGeneration = 0, timer, conversation;
-  const queryId = new URLSearchParams(location.search).get('ticket');
+  const queryId = query.get('ticket');
   function emptyDetail() {
     detail.dataset.empty = 'true';
     const empty = node('div', '', 'support-empty-conversation');
@@ -95,7 +122,7 @@
   async function load(append = false, quiet = false) {
     const current = ++generation;
     const start = append ? offset : 0;
-    const filtered = Boolean(search.value.trim() || status.value || category.value || (admin && (priority.value || assigned.checked)));
+    const filtered = Boolean(search.value.trim() || status.value || category.value || (admin && (queue.value || priority.value || assigned.checked)));
     resetFilters.hidden = !filtered;
     if (!append && !quiet) { offset = 0; list.replaceChildren(); }
     if (!quiet) { feedback.textContent = 'Loading tickets…'; more.hidden = true; }
@@ -103,6 +130,7 @@
     if (status.value) params.set('status', status.value);
     if (category.value) params.set('category', category.value);
     if (admin && priority.value) params.set('priority', priority.value);
+    if (admin && queue.value) params.set('queue', queue.value);
     if (admin && assigned.checked) params.set('assigned','true');
     try {
       const data = await api('tickets?' + params);
@@ -125,7 +153,13 @@
     } catch (error) { if (current === generation) feedback.textContent = error.message; }
   }
   filters.addEventListener('submit', event => { event.preventDefault(); load(); });
-  filters.addEventListener('change', event => { if (event.target !== search) load(); });
+  filters.addEventListener('change', event => {
+    if (admin && event.target === queue) { status.value = ''; syncQueueUrl(); }
+    if (admin && event.target === status && ['resolved','closed'].includes(status.value)) {
+      queue.value = ''; syncQueueUrl();
+    }
+    if (event.target !== search) load();
+  });
   search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => load(), 250); });
   async function download(ticketId, attachment) {
     const auth = await session();

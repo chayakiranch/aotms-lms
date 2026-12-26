@@ -453,7 +453,6 @@ body.dark-theme .student-profile-copy small, body.dark-theme .topbar-user small,
 :root[data-theme="dark"] .site-search-field kbd, body.dark-theme .site-search-field kbd { border-color: #344258; }
 @media (max-width: 820px) { .welcome-progress-card { width: min(280px, 39%); margin-right: 0; } }
 @media (max-width: 560px) {
-  .site-search-panel { position: fixed; top: 66px; right: 13px; }
   .welcome-panel { align-items: flex-start; flex-wrap: wrap; }
   .welcome-progress-card { width: 100%; margin-top: 18px; padding: 13px 15px; }
   .welcome-progress-value { margin: 6px 0 7px; font-size: 30px; }
@@ -537,6 +536,38 @@ body.dashboard-body { overflow-x: clip; }
 :root .site-search-button:focus-visible { outline:2px solid var(--muted) !important; outline-offset:2px; box-shadow:none !important; }
 :root .site-search-panel { animation:none !important; transition:none !important; }
 
+/* Anchor search to the full top bar so it stays inside the viewport. */
+.student-topbar .site-search-wrap { position: static; }
+.student-topbar .site-search-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: clamp(14px, 3vw, 40px);
+  left: auto;
+  box-sizing: border-box;
+  width: min(390px, calc(100% - 28px));
+  max-height: calc(100vh - 92px);
+  max-height: calc(100dvh - 92px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 820px) {
+  .student-topbar .site-search-panel { right: 14px; }
+  .student-topbar .site-search-result { min-height: 44px; }
+}
+@media (max-width: 560px) {
+  .student-topbar .site-search-panel {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    padding: 10px;
+    border-radius: 14px;
+  }
+  .student-topbar .site-search-field input { font-size: 16px; }
+  .student-topbar .site-search-field kbd { display: none; }
+  .student-topbar .site-search-result { gap: 8px; padding: 8px 6px; }
+  .student-topbar .site-search-result b { white-space: normal; overflow-wrap: anywhere; }
+}
+
 /* Dashboard cards keep titles readable and period controls clear at narrow widths. */
 .dashboard-body #studyActivityPanel .panel-heading { flex-wrap: wrap; align-items: flex-start; gap: 10px; }
 .dashboard-body #studyActivityPanel .chart-period-tabs { flex-wrap: wrap; }
@@ -583,8 +614,34 @@ body.dashboard-body { overflow-x: clip; }
 .student-notification-list[hidden], .student-topbar .notification-empty[hidden] { display: none !important; }
 .student-sidebar .nav-icon svg { display: block; width: 19px; height: 19px; }
 
-/* Expand the rail over the page without changing the shell grid. */
+.admin-preview-banner {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 10px 16px; padding: 12px 16px; margin-bottom: 16px;
+  color: var(--ink); background: var(--brand-soft); border: 1px solid var(--line);
+  border-radius: 12px; font-size: 13px;
+}
+.admin-preview-banner strong, .admin-preview-banner small { display: block; }
+.admin-preview-banner small { margin-top: 3px; color: var(--muted); }
+.admin-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-preview-actions a {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px;
+  padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px;
+  color: var(--brand); background: var(--card); font-weight: 650; text-decoration: none;
+}
+.admin-preview-actions a:hover { border-color: var(--brand); }
+#courseStart[aria-disabled="true"] { opacity: .7; cursor: not-allowed; pointer-events: none; }
+@media (max-width: 520px) {
+  .admin-preview-banner { padding: 10px 12px; }
+  .admin-preview-actions { width: 100%; }
+  .admin-preview-actions a { flex: 1 1 auto; min-height: 44px; }
+}
+
+/* Reserve space for the expanded rail so navigation never covers the page. */
 @media (min-width: 821px) {
+  html[data-portal-sidebar-pinned="false"] .dashboard-body .student-shell:not(.sidebar-pinned):has(.student-sidebar:is(:hover, :focus-within)),
+  .dashboard-body .student-shell:not(.sidebar-pinned):has(.student-sidebar:is(:hover, :focus-within)) {
+    grid-template-columns: 252px minmax(0, 1fr);
+  }
   .student-shell:not(.sidebar-pinned) .student-sidebar {
     width: 78px;
     overflow: visible;

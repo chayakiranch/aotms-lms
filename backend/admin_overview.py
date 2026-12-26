@@ -10,7 +10,8 @@ def register_admin_overview(app, require_admin, course_cursor):
         with course_cursor() as cursor:
             cursor.execute(
                 """select
-                     (select count(*) from auth.users where id::text <> %s and deleted_at is null),
+                     (select count(*) from auth.users where id::text <> %s and deleted_at is null
+                        and id not in (select user_id from lms.user_roles)),
                      (select count(*) from lms.courses where published is not null and archived_at is null),
                      (select count(*) from lms.courses where published is null and archived_at is null),
                      (select count(*) from lms.enrollments),

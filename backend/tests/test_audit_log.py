@@ -76,8 +76,8 @@ def test_cursor_pagination_filters_and_verified_security_events(monkeypatch):
                 self.one = ("Asia/Kolkata",)
             elif "select 1 from auth.mfa_factors" in q:
                 self.one = (1,) if state["mfa_verified"] else None
-            elif "select 1 from auth.users where id" in q:
-                self.one = (1,) if args[1].lower() == "admin@aotms.in" else None
+            elif "from auth.users u join lms.user_roles r" in q:
+                self.one = (admin_id,) if args[0].lower() == "admin@aotms.in" else None
             elif "select 1 from lms.admin_events" in q:
                 self.one = None
             elif q.startswith("insert into lms.admin_events"):

@@ -354,11 +354,12 @@ const PortalNavigation = (() => {
     // This cache is presentation-only. Session verification still runs independently.
     let cachedStudentName = '', cachedStudentPhoto = '';
     try {
-      const preview = new URLSearchParams(location.search).get('adminPreview') === '1' ||
-        new URLSearchParams(location.search).get('portalPreview') === '1' ||
-        sessionStorage.getItem('aotmsAdminStudentPreview') === '1';
+      const params = new URLSearchParams(location.search);
+      const preview = params.get('adminPreview') === '1' || params.get('portalPreview') === '1' ||
+        (window.top === window && sessionStorage.getItem('aotmsAdminStudentPreview') === '1');
       const cachedId = sessionStorage.getItem('aotmsStudentId');
-      if (!preview && cachedId && cachedId !== 'admin-preview') {
+      if (preview) cachedStudentName = 'Preview Student';
+      else if (cachedId && cachedId !== 'admin-preview') {
         cachedStudentName = sessionStorage.getItem('aotmsStudentName') || '';
         cachedStudentPhoto = sessionStorage.getItem('aotmsStudentPhoto') || '';
       }

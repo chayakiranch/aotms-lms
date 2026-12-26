@@ -29,6 +29,7 @@
     const avatar = el('span', (name || 'Student').trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase(), 'learner-avatar');
     avatar.style.setProperty('--avatar-hue', String([...(name || '')].reduce((n,c)=>n+c.charCodeAt(0),0)%360));
     const label = el('div'); label.append(el('strong', name || 'Student'), el('small', email || ''));
+    if (email) label.lastElementChild.title = email;
     box.append(avatar, label); return box;
   }
   function row(values) {

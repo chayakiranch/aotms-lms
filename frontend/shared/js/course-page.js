@@ -185,21 +185,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       mountCataloguePortal(root.querySelector('#view'), 'Student view');
       configureCourseAccess(root, slug, draft.price, draft.enrollment, true, false, true);
       const start = root.querySelector('#courseStart');
-      if (draft.price > 0 && draft.enrollment === 'open') {
-        start.hidden = false;
-        start.textContent = 'Buy course';
-      }
+      start.hidden = false;
+      start.textContent = 'Enrollment disabled in preview';
       start.removeAttribute('href');
       start.setAttribute('aria-disabled', 'true');
       start.title = 'Purchase and enrollment are disabled in student preview.';
       root.querySelector('#courseBuy').inert = true;
       root.querySelector('#courseShare').inert = true;
-      const notice = courseNode('p', 'Student preview · Saved draft · Purchases and enrollments are disabled.');
-      notice.setAttribute('role', 'status');
-      const classroom = courseNode('a', 'Preview classroom ↗', 'btn btn-primary');
-      classroom.href = 'learning.html?course=' + encodeURIComponent(slug) + '&adminPreview=1';
-      notice.append(document.createTextNode(' '), classroom);
-      root.querySelector('#view').prepend(notice);
     } catch (error) {
       document.querySelector('#courseTitle').textContent = 'Student preview unavailable';
       document.querySelector('#courseStatus').textContent = error.status === 403 || error.status === 401 ?
@@ -263,7 +255,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (portal?.preview) {
         const start = root.querySelector('#courseStart');
         start.hidden = false;
-        start.textContent = course.price > 0 ? 'Buy course' : 'Enroll for free';
+        start.textContent = 'Enrollment disabled in preview';
         start.removeAttribute('href');
         start.setAttribute('aria-disabled', 'true');
         start.title = 'Purchases and enrollment are disabled in administrator preview.';

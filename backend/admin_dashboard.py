@@ -264,6 +264,7 @@ def _bucket_bounds_sql(granularity: str, start_dt: datetime, end_dt: datetime) -
 
 
 def fetch_overview_data(cursor, admin_id: str, period: DashboardPeriod) -> dict:
+    # FIX: USER-ROLES — learner metrics exclude every privileged account.
     has_events, has_orders, _, _ = _has_tables(cursor)
 
     active_cte = (
@@ -272,7 +273,7 @@ def fetch_overview_data(cursor, admin_id: str, period: DashboardPeriod) -> dict:
                 count(distinct user_id) filter (where happened_at >= %s and happened_at < %s) as active_today,
                 count(distinct user_id) filter (where happened_at >= %s and happened_at < %s) as active_yesterday
             from lms.learner_events
-            where user_id <> %s::uuid
+            where user_id <> %s::uuid and user_id not in (select user_id from lms.user_roles)
         )"""
         if has_events
         else """active_stats as (
@@ -280,7 +281,7 @@ def fetch_overview_data(cursor, admin_id: str, period: DashboardPeriod) -> dict:
                 count(*) filter (where last_sign_in_at >= %s and last_sign_in_at < %s) as active_today,
                 count(*) filter (where last_sign_in_at >= %s and last_sign_in_at < %s) as active_yesterday
             from auth.users
-            where id <> %s::uuid and deleted_at is null and email is not null
+            where id <> %s::uuid and id not in (select user_id from lms.user_roles) and deleted_at is null and email is not null
         )"""
     )
     orders_cte = (
@@ -325,10 +326,10 @@ def fetch_overview_data(cursor, admin_id: str, period: DashboardPeriod) -> dict:
         ),
         user_stats as (
             select
-                count(*) filter (where id <> %s::uuid and deleted_at is null and email is not null) as total_learners,
-                count(*) filter (where id <> %s::uuid and deleted_at is null and email is not null
+                count(*) filter (where id <> %s::uuid and id not in (select user_id from lms.user_roles) and deleted_at is null and email is not null) as total_learners,
+                count(*) filter (where id <> %s::uuid and id not in (select user_id from lms.user_roles) and deleted_at is null and email is not null
                                  and created_at >= %s and created_at < %s) as new_learners,
-                count(*) filter (where id <> %s::uuid and deleted_at is null and email is not null
+                count(*) filter (where id <> %s::uuid and id not in (select user_id from lms.user_roles) and deleted_at is null and email is not null
                                  and created_at >= %s and created_at < %s) as prev_new_learners
             from auth.users
         ),
@@ -435,7 +436,7 @@ def fetch_learner_analytics(cursor, admin_id: str, period: DashboardPeriod) -> d
                 count(*) filter (where happened_at >= %s and happened_at < %s) as comp_cur,
                 count(*) filter (where happened_at >= %s and happened_at < %s) as comp_prev
             from lms.learner_events
-            where user_id <> %s::uuid and action = 'Course completed'
+            where user_id <> %s::uuid and user_id not in (select user_id from lms.user_roles) and action = 'Course completed'
         )"""
         if has_events
         else """completion_events as (
@@ -458,7 +459,7 @@ def fetch_learner_analytics(cursor, admin_id: str, period: DashboardPeriod) -> d
                 count(*) filter (where kind = 'exam' and state = 'Passed') as exam_passed,
                 count(*) filter (where kind = 'exam') as exam_total
             from lms.assessment_attempts
-            where user_id <> %s::uuid
+            where user_id <> %s::uuid and user_id not in (select user_id from lms.user_roles)
               and state in ('Passed', 'Failed', 'Timed out')
               and coalesce(finished_at, deadline, started_at) >= %s
               and coalesce(finished_at, deadline, started_at) < %s
@@ -478,14 +479,14 @@ def fetch_learner_analytics(cursor, admin_id: str, period: DashboardPeriod) -> d
                 count(*) filter (where created_at >= %s and created_at < %s) as new_reg,
                 count(*) filter (where created_at >= %s and created_at < %s) as prev_reg
             from auth.users
-            where id <> %s::uuid and deleted_at is null and email is not null
+            where id <> %s::uuid and id not in (select user_id from lms.user_roles) and deleted_at is null and email is not null
         ),
         enroll_stats as (
             select
                 count(*) filter (where enrolled_at >= %s and enrolled_at < %s) as enr_cur,
                 count(*) filter (where enrolled_at >= %s and enrolled_at < %s) as enr_prev
             from lms.enrollments
-            where user_id <> %s::uuid
+            where user_id <> %s::uuid and user_id not in (select user_id from lms.user_roles)
         ),
         published_lessons as (
             select c.id as course_id, lesson->>'id' as lesson_id
@@ -513,7 +514,7 @@ def fetch_learner_analytics(cursor, admin_id: str, period: DashboardPeriod) -> d
             left join published_lessons pl on pl.course_id = e.course_id
             left join lms.lesson_progress lp on lp.user_id = e.user_id
                 and lp.course_id = e.course_id and lp.lesson_id = pl.lesson_id
-            where e.user_id <> %s::uuid
+            where e.user_id <> %s::uuid and e.user_id not in (select user_id from lms.user_roles)
             group by e.user_id, e.course_id, clt.total_lessons
         ),
         progress_totals as (
@@ -528,7 +529,7 @@ def fetch_learner_analytics(cursor, admin_id: str, period: DashboardPeriod) -> d
                 count(*) filter (where revoked_at is null and issued_on >= %s and issued_on <= %s) as certs_prev,
                 count(*) filter (where revoked_at is null) as total_active_certs
             from lms.issued_certificates
-            where user_id <> %s::uuid
+            where user_id <> %s::uuid and user_id not in (select user_id from lms.user_roles)
         )
         select r.new_reg, r.prev_reg, e.enr_cur, e.enr_prev,
                p.total_eligible, p.completed,
@@ -570,14 +571,14 @@ def fetch_learner_analytics(cursor, admin_id: str, period: DashboardPeriod) -> d
         cur_counts as (
             select date_trunc(%s, created_at at time zone 'UTC') as bucket, count(*) as total
             from auth.users
-            where id <> %s::uuid and deleted_at is null and email is not null
+            where id <> %s::uuid and id not in (select user_id from lms.user_roles) and deleted_at is null and email is not null
               and created_at >= %s and created_at < %s
             group by 1
         ),
         prev_counts as (
             select date_trunc(%s, created_at at time zone 'UTC') as bucket, count(*) as total
             from auth.users
-            where id <> %s::uuid and deleted_at is null and email is not null
+            where id <> %s::uuid and id not in (select user_id from lms.user_roles) and deleted_at is null and email is not null
               and created_at >= %s and created_at < %s
             group by 1
         )
@@ -905,7 +906,7 @@ def fetch_course_analytics(cursor, admin_id: str, period: DashboardPeriod, limit
                    count(*) as total_learners,
                    count(*) filter (where e.enrolled_at >= %s and e.enrolled_at < %s) as new_learners
             from lms.enrollments e
-            where e.user_id <> %s::uuid
+            where e.user_id <> %s::uuid and e.user_id not in (select user_id from lms.user_roles)
             group by e.course_id
         ),
         completion_counts as (
@@ -926,7 +927,7 @@ def fetch_course_analytics(cursor, admin_id: str, period: DashboardPeriod, limit
                 ) lesson on true
                 left join lms.lesson_progress lp on lp.user_id = e.user_id
                     and lp.course_id = e.course_id and lp.lesson_id = lesson->>'id'
-                where e.user_id <> %s::uuid
+                where e.user_id <> %s::uuid and e.user_id not in (select user_id from lms.user_roles)
                 group by e.user_id, e.course_id
             ) sub
             join lesson_counts lc on lc.course_id = sub.course_id
@@ -1040,7 +1041,7 @@ def fetch_recent_activities(
                 join auth.users u on u.id = e.user_id
                 left join lms.account_profiles p on p.user_id = u.id
                 left join lms.courses c on c.id = e.course_id
-                where u.deleted_at is null and u.email is not null and u.id <> %s::uuid
+                where u.deleted_at is null and u.email is not null and u.id <> %s::uuid and u.id not in (select user_id from lms.user_roles)
                   and {kind_filters[kind]}
                 order by e.happened_at desc, e.id desc
                 limit %s""",
@@ -1637,7 +1638,7 @@ def register_admin_dashboard(app, require_admin, course_cursor):
             cursor.execute(
                 """select u.id, """ + ACCOUNT_NAME + """, u.email
                    from auth.users u left join lms.account_profiles p on p.user_id = u.id
-                   where u.id <> %s::uuid and u.deleted_at is null and u.email is not null
+                   where u.id <> %s::uuid and u.id not in (select user_id from lms.user_roles) and u.deleted_at is null and u.email is not null
                      and strpos(lower(concat_ws(' ', """ + ACCOUNT_NAME + """, u.email)), lower(%s)) > 0
                    order by u.last_sign_in_at desc nulls last, u.created_at desc limit 5""",
                 (admin["id"], term),

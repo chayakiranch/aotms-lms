@@ -829,6 +829,18 @@ function mountCourseLearning(root, id, version, options = {}) {
   // Warm only the authorization for a video the learner points to.
   // The selected player streams the media directly, using HTTP ranges.
   const videoTickets = new Map();
+  let streamSdk;
+  function loadStreamSdk() {
+    if (window.Stream) return Promise.resolve(window.Stream);
+    if (!streamSdk) streamSdk = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://embed.cloudflarestream.com/embed/sdk.latest.js';
+      script.onload = () => window.Stream ? resolve(window.Stream) : reject(new Error('Player controls unavailable.'));
+      script.onerror = () => { script.remove(); streamSdk = null; reject(new Error('Player controls unavailable.')); };
+      document.head.append(script);
+    });
+    return streamSdk;
+  }
   function videoTicket(lesson) {
     const path = admin || studentPreview
       ? 'private-video/preview/' + encodeURIComponent(lesson.privateVideoId)
@@ -877,6 +889,51 @@ function mountCourseLearning(root, id, version, options = {}) {
     const selectedSource = lesson.videoSource === 'upload' ? 'private' : lesson.videoSource;
     if (admin && selectedSource && actualSource !== selectedSource) {
       host.append(courseNode('p', 'Add a video for the selected source to preview it.'));
+      return;
+    }
+    if (lesson.streamVideoId) {
+      try {
+        const path = admin || studentPreview
+          ? 'private-video/stream/preview/' + encodeURIComponent(lesson.streamVideoId)
+          : 'private-video/courses/' + encodeURIComponent(id) + '/lessons/' + encodeURIComponent(lesson.id) + '/stream';
+        const ticket = await courseApi.request(path, { method: 'POST', signedIn: true });
+        if (!alive || !host.isConnected) return;
+        const frame = courseNode('iframe');
+        Object.assign(frame, { src: ticket.url, title: lesson.title + ' video', allowFullscreen: true });
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        frame.addEventListener('load', () => {
+          host.classList.remove('classroom-video-loading', 'classroom-video-unavailable'); notice.hidden = true;
+        });
+        host.append(frame);
+        if (trackProgress) {
+          try {
+            const Stream = await loadStreamSdk();
+            if (!alive || !frame.isConnected) return;
+            const player = Stream(frame);
+            const savedTime = progress[lesson.id]?.videoTime;
+            player.addEventListener('loadedmetadata', () => {
+              if (savedTime > 0 && savedTime < player.duration) player.currentTime = savedTime;
+            });
+            const savePosition = () => {
+              if (!Number.isFinite(player.currentTime) || !Number.isFinite(player.duration) || player.duration <= 0) return;
+              const videoTime = player.ended ? 0 : Math.floor(player.currentTime);
+              const maxWatched = Math.max(progress[lesson.id]?.maxWatched || 0, player.ended ? player.duration : player.currentTime);
+              if (alive && active === lesson && !progress[lesson.id]?.done && maxWatched / player.duration * 100 >= videoCompletionPercent) {
+                progress[lesson.id] = { ...progress[lesson.id], videoTime, maxWatched }; complete(lesson); return;
+              }
+              if (videoTime === (progress[lesson.id]?.videoTime || 0) && maxWatched === (progress[lesson.id]?.maxWatched || 0)) return;
+              progress[lesson.id] = { ...progress[lesson.id], videoTime, maxWatched }; saveProgress();
+            };
+            player.addEventListener('timeupdate', () => {
+              if (Math.abs(player.currentTime - (progress[lesson.id]?.videoTime || 0)) >= 5) savePosition();
+            });
+            player.addEventListener('pause', savePosition);
+            player.addEventListener('ended', savePosition);
+            window.addEventListener('pagehide', savePosition);
+            stageCleanup.push(() => { window.removeEventListener('pagehide', savePosition); savePosition(); });
+          } catch { /* Manual lesson completion remains available if the SDK cannot load. */ }
+        }
+      } catch (error) { unavailable(error.message || 'The Stream video could not be opened.'); }
       return;
     }
     let source=courseHostedVideo(lesson.video), embed=courseVideoEmbed(lesson.video);

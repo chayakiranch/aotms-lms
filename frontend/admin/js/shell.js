@@ -1,4 +1,6 @@
 (() => {
+  // FIX: SESSION-RESTORE — reaching the protected shell confirms the cookie worked.
+  try { sessionStorage.removeItem('aotmsAdminRecoveryAttempt'); } catch { /* Optional storage. */ }
   if (typeof PortalNavigation !== 'undefined' && PortalNavigation.mountRebuiltAdmin) {
     PortalNavigation.mountRebuiltAdmin();
   }

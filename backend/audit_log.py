@@ -115,6 +115,9 @@ def _actor_fields(admin, explicit_role: str | None = None) -> tuple[str, str | N
     if not isinstance(admin, dict):
         return ("System", None, "System", explicit_role or "system")
     role = explicit_role or str(admin.get("role") or ("system" if admin.get("system") else "admin"))
+    # FIX: USER-ROLES — owner actions appear in the admin audit log.
+    if role == "owner":
+        role = "admin"
     if role == "system":
         return ("System", None, "System", "system")
     actor = str(admin.get("email") or admin.get("id") or "Admin")
@@ -518,15 +521,14 @@ def register_audit_routes(app, require_admin, course_cursor):
         client_ip = request.client.host if request.client else "unknown"
         if not _allow_failed_login_log(client_ip):
             return
-        admin_id = os.getenv("ADMIN_USER_ID", "").strip()
         masked = _mask_email(body.email)
         with course_cursor() as cursor:
-            is_admin_email = False
-            if admin_id and body.email.strip():
-                cursor.execute("select 1 from auth.users where id = %s::uuid and lower(email) = lower(%s)", (admin_id, body.email.strip()))
-                is_admin_email = bool(cursor.fetchone())
-            if not is_admin_email:
+            cursor.execute("""select u.id from auth.users u join lms.user_roles r on r.user_id=u.id
+                where lower(u.email)=lower(%s) and u.deleted_at is null""", (body.email.strip(),))
+            row = cursor.fetchone()
+            if not row:
                 return
+            admin_id = str(row[0])
             record_audit_event(
                 cursor,
                 {"email": masked, "id": admin_id, "role": "admin"},

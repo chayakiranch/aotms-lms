@@ -8,16 +8,16 @@
   <link rel="icon" type="image/png" href="/shared/assets/logo-icon.png">
   <script src="/shared/js/theme-init.js?v=light-default-1"></script>
   <link rel="stylesheet" href="/shared/css/common.css?v=disclosure-1">
-  <link rel="stylesheet" href="/shared/css/dashboard.css?v=dashboard-courses-1">
-  <link rel="stylesheet" href="/admin/css/portal.css?v=admin-sidebar-fit-4">
+  <link rel="stylesheet" href="/shared/css/dashboard.css?v=mobile-search-1">
+  <link rel="stylesheet" href="/admin/css/portal.css?v=support-queue-1">
   <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
   <script defer src="/shared/js/portal-navigation.js?v=admin-sidebar-fit-4"></script>
   <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
   <script defer src="/admin/js/shell.js?v=account-menu-1"></script>
   <script defer src="/admin/js/dashboard-charts.js?v=chart-motion-1"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="/student/vendor/supabase-js-2.120.1/supabase.umd.js"></script>
   <script defer src="/student/js/auth-client.js"></script>
-  <script defer src="/admin/js/overview.js?v=disclosure-1"></script>
+  <script defer src="/admin/js/overview.js?v=support-queue-1"></script>
 <link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6"><script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script><script src="/shared/js/portal-loading.js?v=layout-5" defer></script><script defer src="/shared/js/portal-prefetch.js?v=admin-primary-1"></script><link rel="stylesheet" href="/shared/css/tab-motion.css?v=3"><script src="/shared/js/tab-motion.js?v=2" defer></script>  <link rel="stylesheet" href="/shared/css/portal-polish.css?v=lucide-icons-2">
 </head>
 <body class="dashboard-body rebuilt-admin">
@@ -124,6 +124,22 @@
             <a class="dash-quick-btn" href="/admin/html/orders.html"><span>₹</span><div><strong>View orders</strong><small>Payments &amp; refunds</small></div></a>
             <a class="dash-quick-btn" href="/admin/html/certificates.html"><span>♧</span><div><strong>Manage certificates</strong><small>Verify or revoke</small></div></a>
           </div>
+        </section>
+
+        <!-- FIX: SUPPORT-DASHBOARD — the live support queue is independent of the date filter. -->
+        <section class="panel dash-support-panel" id="sectionSupport" aria-labelledby="supportQueueHeading">
+          <div class="panel-heading">
+            <div><span class="section-kicker">ATTENTION QUEUE</span><h2 id="supportQueueHeading">Support tickets</h2></div>
+            <a class="text-link" href="/admin/html/support.html?queue=unresolved">View tickets <span aria-hidden="true">→</span></a>
+          </div>
+          <p class="dash-support-status" id="supportQueueStatus" role="status">Checking the support queue…</p>
+          <div class="dash-support-metrics">
+            <a href="/admin/html/support.html?queue=new"><span>New tickets</span><strong data-support-count="new">—</strong><small>Awaiting first reply</small></a>
+            <a href="/admin/html/support.html?queue=needs-reply"><span>Needs admin reply</span><strong data-support-count="needsReply">—</strong><small>Latest message from student</small></a>
+            <a href="/admin/html/support.html?queue=high"><span>High priority</span><strong data-support-count="high">—</strong><small>Unresolved and marked high</small></a>
+            <a href="/admin/html/support.html?queue=unresolved"><span>Unresolved</span><strong data-support-count="unresolved">—</strong><small>All active tickets</small></a>
+          </div>
+          <button type="button" class="dash-retry-btn" id="retrySupportQueue" hidden>Retry</button>
         </section>
 
         <section class="dashboard-grid admin-two-col" aria-label="Pending actions and platform health">

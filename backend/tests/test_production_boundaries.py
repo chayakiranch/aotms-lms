@@ -52,7 +52,10 @@ def test_security_headers_and_authentication_boundary():
     assert response.headers["x-content-type-options"] == "nosniff"
     assert "frame-ancestors 'self'" in response.headers["content-security-policy"]
     assert client.get("/api/v1/admin/session").status_code == 401
-    assert client.get("/admin/html/settings.html", follow_redirects=False).status_code in (302, 307)
+    admin_page = client.get("/admin/html/settings.html", follow_redirects=False)
+    assert admin_page.status_code == 200
+    assert admin_page.headers["cache-control"] == "no-store"
+    assert "session-recovery" in admin_page.text
 
 
 def test_test_checkout_requires_explicit_development(monkeypatch):

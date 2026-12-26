@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, JsonValue, StringConstraints, ValidationE
 from database import database_cursor, database_read_cursor
 from course_certificates import certificate_requirements, certificate_template, issue_certificate
 from lesson_videos import video_file, document_file, prime_video_session
+from cloudflare_stream import require_ready_stream
 from database import set_admin_actor
 
 CourseId = Annotated[str, Path(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=80)]
@@ -220,6 +221,10 @@ def publication_data(version: dict) -> dict:
                 raise HTTPException(422, "Replace browser-only lesson uploads with hosted media before publishing.")
             if lesson.get("privateVideoId") and not video_file(lesson["privateVideoId"]):
                 raise HTTPException(422, "Reupload the missing private lesson video before publishing.")
+            if lesson.get("streamVideoId"):
+                if lesson.get("privateVideoId") or lesson.get("video"):
+                    raise HTTPException(422, "Choose one video source per lesson.")
+                require_ready_stream(lesson["streamVideoId"])
             if isinstance(resources, list) and any(
                 isinstance(r, dict) and r.get("privateDocumentId") and not document_file(r["privateDocumentId"])
                 for r in resources
@@ -360,6 +365,8 @@ def lesson_content(lesson: dict, enrolled: bool = False) -> dict:
         result[field] = safe_url(lesson.get(field))
     if enrolled and lesson.get("privateVideoId"):
         result["privateVideoId"] = lesson["privateVideoId"]
+    if enrolled and lesson.get("streamVideoId"):
+        result["streamVideoId"] = lesson["streamVideoId"]
     blocks = lesson.get("blocks")
     result["blocks"] = [
         {**{field: block[field] for field in (
@@ -388,6 +395,7 @@ def lesson_content(lesson: dict, enrolled: bool = False) -> dict:
         result["code"]["sampleTests"] = [case.model_dump() for case in CodingCases.model_validate(code).sampleTests]
     if not enrolled and lesson.get("sample"):
         result["samplePrivateVideo"] = bool(lesson.get("privateVideoId"))
+        result["sampleStreamVideo"] = bool(lesson.get("streamVideoId"))
         result["samplePrivateDocuments"] = [
             {"index": index, "label": resource.get("label", "Document")}
             for index, resource in enumerate(resources or [])

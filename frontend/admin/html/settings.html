@@ -8,17 +8,17 @@
   <link rel="icon" href="/shared/assets/logo-icon.png">
   <script src="/shared/js/theme-init.js?v=light-default-1"></script>
   <link rel="stylesheet" href="/shared/css/common.css?v=disclosure-1">
-  <link rel="stylesheet" href="/shared/css/dashboard.css?v=dashboard-courses-1">
+  <link rel="stylesheet" href="/shared/css/dashboard.css?v=mobile-search-1">
   <link rel="stylesheet" href="/shared/css/unsaved-changes.css?v=1">
-  <link rel="stylesheet" href="/admin/css/portal.css?v=admin-sidebar-fit-4">
+  <link rel="stylesheet" href="/admin/css/portal.css?v=settings-grid-1">
   <script defer src="/shared/js/platform-branding.js?v=native-pointer-1"></script>
   <script defer src="/shared/js/portal-navigation.js?v=admin-sidebar-fit-4"></script>
   <script defer src="/shared/js/theme-toggle.js?v=theme-wave-1"></script>
   <script defer src="/admin/js/shell.js?v=account-menu-1"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="/student/vendor/supabase-js-2.120.1/supabase.umd.js"></script>
   <script defer src="/student/js/auth-client.js"></script>
   <script defer src="/shared/js/unsaved-changes.js?v=2"></script>
-  <script defer src="/admin/js/settings.js?v=unsaved-2"></script>
+  <script defer src="/admin/js/settings.js?v=settings-responsive-1"></script>
   <link rel="stylesheet" href="/shared/css/portal-loading.css?v=layout-6">
   <script src="/shared/js/portal-skeleton-templates.js?v=4" defer></script>
   <script src="/shared/js/portal-loading.js?v=layout-5" defer></script>
@@ -41,10 +41,17 @@
         </header>
 
         <div class="settings-layout">
+          <!-- FIX: SETTINGS-RESPONSIVE — use a section picker when the sidebar and tabs cannot fit. -->
+          <label class="settings-section-picker" for="settingsSectionPicker">
+            <span>Settings section</span>
+            <select id="settingsSectionPicker" aria-label="Settings section"></select>
+          </label>
           <nav class="settings-nav" id="settingsNav" aria-label="Settings sections">
             <button type="button" data-settings-tab="general" aria-current="page">General Settings</button>
             <button type="button" data-settings-tab="landing">Landing Page</button>
             <button type="button" data-settings-tab="profile">My Profile</button>
+            <!-- FIX: USER-ROLES — only the owner sees this section. -->
+            <button type="button" data-settings-tab="roles" id="userRolesTab" hidden>User Roles</button>
             <button type="button" data-settings-tab="security">Account Security</button>
             <button type="button" data-settings-tab="payments">Payments</button>
             <button type="button" data-settings-tab="tax">Tax Settings</button>

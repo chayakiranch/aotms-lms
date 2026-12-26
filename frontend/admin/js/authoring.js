@@ -151,7 +151,8 @@
           (() => {
             const badge = node('span', course.status);
             badge.className = 'course-status-badge'; badge.dataset.status = course.status;
-            const rating = course.averageRating == null ? 'None yet' : '★ ' + Number(course.averageRating).toFixed(1) + ' (' + course.reviewCount + ')';
+            // FIX: COURSE-RATING — use a dash for courses without ratings.
+            const rating = course.averageRating == null ? '-' : '★ ' + Number(course.averageRating).toFixed(1);
             const price = course.access === 'free' ? 'Free' : Number(course.price) > 0 ? '₹' + Number(course.price).toLocaleString('en-IN') : 'Not set';
             const updated = node('span', formatUpdated(course.updatedAt));
             const fullDate = new Date(course.updatedAt);
@@ -200,6 +201,11 @@
   async function information() {
     const form = $('details');
     const id = new URLSearchParams(location.search).get('id');
+    function mediaUploadPath(endpoint, name) {
+      const course = id || slug(form.elements.slug.value || form.elements.title.value);
+      if (!course) throw new Error('Enter a course title before uploading images.');
+      return endpoint + '?' + new URLSearchParams({ course, name });
+    }
     const resetSlug = wireSlug(form, 'title');
     const [categories, course] = await Promise.all([
       request('categories'),
@@ -595,7 +601,7 @@
       if (!f || idx < 0 || !projectItems[idx]) return;
       message(projImgStatus, 'Uploading project image…');
       try {
-        const res = await request('course-image', { method: 'POST', body: f });
+        const res = await request(mediaUploadPath('course-image', projectItems[idx].title || f.name), { method: 'POST', body: f });
         projectItems[idx].image = res.url;
         drawProjects();
         markDirty();
@@ -670,7 +676,7 @@
       canvas.toBlob(async (blob) => {
         if (!blob) return;
         try {
-          const uploaded = await request('course-cover', { method: 'POST', body: blob });
+          const uploaded = await request(mediaUploadPath('course-cover', 'course-cover'), { method: 'POST', body: blob });
           coverValue = uploaded.featuredImage;
           coverChanged = true;
           posX.value = '50';
@@ -706,7 +712,7 @@
       message(coverStatus, 'Uploading cover…');
       try {
         if (image.size > 8 * 1024 * 1024) throw new Error('Choose an image under 8 MB.');
-        const uploaded = await request('course-cover', { method: 'POST', body: image });
+        const uploaded = await request(mediaUploadPath('course-cover', 'course-cover'), { method: 'POST', body: image });
         coverValue = uploaded.featuredImage;
         coverChanged = true;
         showCover();
@@ -930,7 +936,7 @@
       rtImgFile.value = '';
       if (!f) return;
       try {
-        const res = await request('course-image', { method: 'POST', body: f });
+        const res = await request(mediaUploadPath('course-image', 'description-' + f.name), { method: 'POST', body: f });
         rteEditor.focus();
         document.execCommand('insertHTML', false, `<p><img src="${res.url}" alt="Course illustration"></p>`);
         syncRteToField();
@@ -1034,7 +1040,7 @@
     $('unpublish-action').hidden = !published;
     const classroomPreview = $('learning-preview-action');
     classroomPreview.hidden = !id;
-    if (id) classroomPreview.href = '/student/html/learning.html?course=' + encodeURIComponent(id) + '&adminPreview=1';
+    if (id) classroomPreview.href = '/student/html/learning.html?course=' + encodeURIComponent(id) + '&adminPreview=1&portalPreview=1';
 
     // Responsive Student Preview Modal (Desktop/Tablet/Mobile + Light/Dark)
     const previewModalBtn = $('student-preview-modal-btn');
@@ -1044,7 +1050,7 @@
     const previewExt = $('student-preview-ext');
     if (previewModalBtn && previewDialog && id) {
       previewModalBtn.hidden = false;
-      const previewUrl = '/student/html/course.html?course=' + encodeURIComponent(id) + '&adminPreview=1';
+      const previewUrl = '/student/html/course.html?course=' + encodeURIComponent(id) + '&adminPreview=1&portalPreview=1';
       previewExt.href = previewUrl;
       let activePTheme = 'light';
       const VP_WIDTHS = { desktop: 1440, tablet: 768, mobile: 390 };

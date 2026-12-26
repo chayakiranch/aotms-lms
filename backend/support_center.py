@@ -13,6 +13,13 @@ from pydantic import BaseModel, Field, field_validator
 Category = Literal["account", "payments", "courses", "certificates", "technical", "other"]
 Status = Literal["open", "in_progress", "waiting", "resolved", "closed"]
 Priority = Literal["low", "normal", "high"]
+Queue = Literal["new", "needs-reply", "high", "unresolved"]
+# FIX: SUPPORT-DASHBOARD — use the same queue definitions for counts and inbox filters.
+ACTIVE_TICKETS = "t.status in ('open','in_progress','waiting')"
+NEW_TICKETS = "not exists (select 1 from lms.support_messages m where m.ticket_id=t.id and m.from_admin)"
+NEEDS_REPLY = "coalesce((select m.from_admin from lms.support_messages m where m.ticket_id=t.id order by m.id desc limit 1), false) = false"
+QUEUE_FILTERS = {"new": NEW_TICKETS, "needs-reply": NEEDS_REPLY,
+                 "high": "t.priority='high'", "unresolved": "true"}
 MAX_IMAGE = 2 * 1024 * 1024
 MAX_REQUEST = 9 * 1024 * 1024
 logger = logging.getLogger("lms.support")
@@ -142,18 +149,42 @@ def register_support_center(app, current_user, is_admin, course_cursor):
     def notifications(response: Response, user=user_dep):
         response.headers["Cache-Control"] = "no-store"
         with support_cursor() as cursor:
-            cursor.execute("""select id,ticket_id,label,created_at from lms.support_notifications
-                where for_admin=%s and (%s or recipient_id=%s::uuid) and read_at is null
-                order by id desc limit 20""", (is_admin(user), is_admin(user), user["id"]))
+            # FIX: USER-ROLES — reading an alert must not clear it for other admins.
+            if is_admin(user):
+                cursor.execute("""select n.id,n.ticket_id,n.label,n.created_at from lms.support_notifications n
+                    where n.for_admin and n.read_at is null and not exists (
+                      select 1 from lms.support_admin_notification_reads r
+                      where r.notification_id=n.id and r.user_id=%s::uuid)
+                    order by n.id desc limit 20""", (user["id"],))
+            else:
+                cursor.execute("""select id,ticket_id,label,created_at from lms.support_notifications
+                    where not for_admin and recipient_id=%s::uuid and read_at is null
+                    order by id desc limit 20""", (user["id"],))
             return [dict(id=n, ticketId=i, label=l, time=t) for n,i,l,t in cursor.fetchall()]
+
+    @router.get("/summary")
+    def queue_summary(response: Response, user=user_dep):
+        if not is_admin(user):
+            raise HTTPException(403, "Administrator access required.")
+        response.headers["Cache-Control"] = "no-store"
+        with support_cursor() as cursor:
+            cursor.execute(f"""select count(*) filter (where {NEW_TICKETS}),
+                count(*) filter (where {NEEDS_REPLY}), count(*) filter (where t.priority='high'),
+                count(*) from lms.support_tickets t where {ACTIVE_TICKETS}""")
+            new, needs_reply, high, unresolved = cursor.fetchone()
+        return {"new": new, "needsReply": needs_reply, "high": high, "unresolved": unresolved}
 
     @router.get("/tickets")
     def tickets(response: Response, user=user_dep, status: Status | None = None,
                 category: Category | None = None, priority: Priority | None = None,
                 search: str = Query("", max_length=160), assigned: bool = False,
+                queue: Queue | None = None,
                 offset: int = Query(0, ge=0, le=100000)):
         response.headers["Cache-Control"] = "no-store"
         admin = is_admin(user)
+        if queue and not admin:
+            raise HTTPException(403, "Administrator access required.")
+        queue_clause = f" and {ACTIVE_TICKETS} and ({QUEUE_FILTERS[queue]})" if queue else ""
         with support_cursor() as cursor:
             cursor.execute("""select t.id,t.user_id::text,t.subject,t.category,t.priority,t.status,
                 t.assigned_to::text,t.created_at,t.updated_at,u.email
@@ -163,7 +194,7 @@ def register_support_center(app, current_user, is_admin, course_cursor):
                 and (%s::text is null or t.priority=%s)
                 and (%s=false or t.assigned_to=%s::uuid)
                 and (strpos(lower(t.subject),lower(%s))>0 or cast(t.id as text)=%s
-                     or (%s and strpos(lower(u.email),lower(%s))>0))
+                     or (%s and strpos(lower(u.email),lower(%s))>0))""" + queue_clause + """
                 order by t.updated_at desc,t.id desc limit 31 offset %s""",
                 (admin,user["id"],status,status,category,category,priority,priority,
                  assigned and admin,user["id"],search.strip(),search.strip(),admin,search.strip(),offset))
@@ -207,9 +238,14 @@ def register_support_center(app, current_user, is_admin, course_cursor):
     def read_ticket(ticket_id: int, user=user_dep):
         with support_cursor() as cursor:
             ticket_row(cursor, ticket_id, user)
-            cursor.execute("""update lms.support_notifications set read_at=now()
-                where ticket_id=%s and for_admin=%s and (%s or recipient_id=%s::uuid) and read_at is null""",
-                (ticket_id,is_admin(user),is_admin(user),user["id"]))
+            if is_admin(user):
+                cursor.execute("""insert into lms.support_admin_notification_reads(notification_id,user_id)
+                    select id,%s::uuid from lms.support_notifications where ticket_id=%s and for_admin
+                    and read_at is null on conflict do nothing""", (user["id"], ticket_id))
+            else:
+                cursor.execute("""update lms.support_notifications set read_at=now()
+                    where ticket_id=%s and not for_admin and recipient_id=%s::uuid and read_at is null""",
+                    (ticket_id,user["id"]))
         return Response(status_code=204)
 
     @router.post("/tickets/{ticket_id}/messages", status_code=201)

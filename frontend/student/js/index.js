@@ -19,7 +19,7 @@ function loadAccountScript(src) {
 
 async function connectAccountLinks() {
   if (!window.studentAuthClient) {
-    if (!window.supabase) await loadAccountScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+    if (!window.supabase) await loadAccountScript('/student/vendor/supabase-js-2.120.1/supabase.umd.js');
     await loadAccountScript('../js/auth-client.js?v=3');
   }
   const client = await window.studentAuthClient;

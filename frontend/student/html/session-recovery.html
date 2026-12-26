@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AOTMS</title>
+  <link rel="stylesheet" href="/shared/css/common.css">
+  <link rel="stylesheet" href="/student/css/session-loading.css?v=session-restore-2">
+  <script defer src="/student/vendor/supabase-js-2.120.1/supabase.umd.js"></script>
+  <script defer src="/student/js/auth-client.js?v=session-restore-1"></script>
+  <script defer src="/student/js/session-recovery.js?v=2"></script>
+</head>
+<body>
+  <main class="session-recovery-error" hidden>
+    <h1>Unable to open your account</h1>
+    <p id="recoveryStatus" role="status"></p>
+    <p><button id="retryRecovery" class="btn btn-primary" type="button" hidden>Try again</button></p>
+    <p><a id="recoveryLogin" href="/student/html/login.html" hidden>Go to log in</a></p>
+  </main>
+  <noscript>Enable JavaScript to sign in to your account.</noscript>
+</body>
+</html>

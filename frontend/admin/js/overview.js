@@ -31,6 +31,7 @@
   const controllers = {};
   const generations = {
     overview: 0,
+    support: 0,
     pending: 0,
     health: 0,
     learners: 0,
@@ -354,6 +355,32 @@
     }));
   }
 
+  // FIX: SUPPORT-DASHBOARD — refresh independently of the selected reporting period.
+  async function loadSupportQueue(forceRefresh = false) {
+    const { gen, signal } = beginRequest('support');
+    const status = $('supportQueueStatus');
+    const panel = $('sectionSupport');
+    $('retrySupportQueue').hidden = true;
+    if (!panel.dataset.state) status.textContent = 'Checking the support queue…';
+    try {
+      const data = await shell.api('support/summary', { forceRefresh, signal });
+      if (gen !== generations.support) return;
+      panel.querySelectorAll('[data-support-count]').forEach(node => {
+        node.textContent = num.format(data[node.dataset.supportCount]);
+      });
+      panel.dataset.state = data.needsReply > 0 ? 'attention' : data.unresolved > 0 ? 'waiting' : 'clear';
+      status.textContent = data.needsReply > 0
+        ? `${num.format(data.needsReply)} ${data.needsReply === 1 ? 'ticket needs' : 'tickets need'} an admin reply.`
+        : data.unresolved > 0 ? 'No replies needed. Active tickets may be waiting for students.' : 'The support queue is clear.';
+    } catch (error) {
+      if (isAborted(error) || gen !== generations.support) return;
+      panel.dataset.state = 'error';
+      status.textContent = 'Could not load the support queue.';
+      panel.querySelectorAll('[data-support-count]').forEach(node => { node.textContent = '—'; });
+      $('retrySupportQueue').hidden = false;
+    }
+  }
+
   function renderActivities(data) {
     const actList = $('recentActivityList');
     const items = data.activities || [];
@@ -670,7 +697,7 @@
       
       shell.clearClientCache();
       try {
-        await Promise.allSettled([loadDateSensitiveSections(true), loadHealthSection(true)]);
+        await Promise.allSettled([loadDateSensitiveSections(true), loadHealthSection(true), loadSupportQueue(true)]);
       } finally {
         btn.disabled = false; btn.removeAttribute('aria-busy');
         btn.textContent = '↻ Refresh';
@@ -679,6 +706,7 @@
 
     $('retryOverview').addEventListener('click', () => loadOverviewSection(true));
     $('retryPending').addEventListener('click', () => loadPendingSection(true));
+    $('retrySupportQueue').addEventListener('click', () => loadSupportQueue(true));
     $('retryHealth').addEventListener('click', () => loadHealthSection(true));
     $('retryLearners').addEventListener('click', () => loadLearnersSection(true));
     $('retryRevenue').addEventListener('click', () => loadRevenueSection(true));
@@ -694,9 +722,12 @@
 
   bindControls();
   setupLazyObservers();
+  setInterval(() => { if (!document.hidden) loadSupportQueue(true); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadSupportQueue(true); });
   // Fire Priority 1, Priority 2, and independent Platform Health concurrently on load
   Promise.allSettled([
     loadOverviewSection(false),
+    loadSupportQueue(false),
     loadPendingSection(false),
     loadHealthSection(false),
     loadLearnersSection(false),

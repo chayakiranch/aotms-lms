@@ -1,6 +1,5 @@
 import base64
 import json
-import os
 import re
 from datetime import datetime, timezone
 from typing import Literal
@@ -103,7 +102,8 @@ def register_accounts(app, current_user, require_admin, course_cursor):
                            (user["id"], patch.get("name"), patch.get("mobile"), patch.get("photo"),
                             "mobile" in patch, "photo" in patch))
             updated = get_profile(cursor, user)
-            if user["id"] == os.getenv("ADMIN_USER_ID", "").strip():
+            # FIX: USER-ROLES — identify all administrators from verified roles.
+            if user.get("role") in ("admin", "owner"):
                 prev_diff = {"name": prev.get("name"), "mobile": prev.get("mobile") or "", "hasPhoto": bool(prev.get("photo"))}
                 next_diff = {"name": updated.get("name"), "mobile": updated.get("mobile") or "", "hasPhoto": bool(updated.get("photo"))}
                 action_label = "Updated profile picture" if ("photo" in patch and prev_diff["name"] == next_diff["name"] and prev_diff["mobile"] == next_diff["mobile"]) else "Updated admin profile"
@@ -120,18 +120,19 @@ def register_accounts(app, current_user, require_admin, course_cursor):
         response.headers["Cache-Control"] = "no-store"
         with course_cursor() as cursor:
             cursor.execute("select u.id, " + ACCOUNT_NAME + """, u.email, u.email_confirmed_at,
-                            u.banned_until > now(), u.last_sign_in_at
+                            u.banned_until > now(), u.last_sign_in_at, r.role
                             from auth.users u left join lms.account_profiles p on p.user_id=u.id
+                            left join lms.user_roles r on r.user_id=u.id
                             where u.deleted_at is null and u.email is not null order by u.created_at desc""")
             accounts = cursor.fetchall()
             enrollments = student_enrollments(cursor)
         students, admins = [], []
-        for owner, name, email, confirmed, blocked, last_active in accounts:
+        for owner, name, email, confirmed, blocked, last_active, role in accounts:
             owner = str(owner)
             status = "Suspended" if blocked else "Active" if confirmed else "Unverified"
             record = {"id": owner, "name": name, "email": email, "status": status, "lastActive": last_active,
                       "enrollments": enrollments.get(owner, [])}
-            (admins if owner == admin["id"] else students).append(record)
+            (admins if role in ("admin", "owner") else students).append(record)
         return {"students": students, "admins": admins}
 
     @router.get("/admin/learners")
@@ -139,13 +140,13 @@ def register_accounts(app, current_user, require_admin, course_cursor):
                           status: Literal["all", "active", "unverified", "suspended"] = "all",
                           page: int = Query(1, ge=1, le=100000), admin=Depends(require_admin)):
         response.headers["Cache-Control"] = "no-store"
-        conditions = """u.id<>%s::uuid and u.deleted_at is null and u.email is not null
+        conditions = """not exists (select 1 from lms.user_roles r where r.user_id=u.id) and u.deleted_at is null and u.email is not null
             and (%s='' or strpos(lower(concat_ws(' ', """ + ACCOUNT_NAME + """,u.email)),lower(%s))>0)
             and (%s='all' or (case when u.banned_until>now() then 'suspended'
                  when u.email_confirmed_at is null then 'unverified' else 'active' end)=%s)"""
-        args = (admin["id"], q.strip(), q.strip(), status, status)
+        args = (q.strip(), q.strip(), status, status)
         with course_cursor() as cursor:
-            cursor.execute("""select count(*),count(*) filter (where u.email_confirmed_at is not null and (u.banned_until is null or u.banned_until<=now())),count(*) filter (where u.email_confirmed_at is null and (u.banned_until is null or u.banned_until<=now())),count(*) filter (where u.banned_until>now()) from auth.users u where u.id<>%s::uuid and u.deleted_at is null and u.email is not null""",(admin["id"],))
+            cursor.execute("""select count(*),count(*) filter (where u.email_confirmed_at is not null and (u.banned_until is null or u.banned_until<=now())),count(*) filter (where u.email_confirmed_at is null and (u.banned_until is null or u.banned_until<=now())),count(*) filter (where u.banned_until>now()) from auth.users u where not exists (select 1 from lms.user_roles r where r.user_id=u.id) and u.deleted_at is null and u.email is not null""")
             counts=cursor.fetchone()
             cursor.execute("""with filtered as (
                 select u.id, """ + ACCOUNT_NAME + """ as name,u.email,
@@ -175,7 +176,8 @@ def register_accounts(app, current_user, require_admin, course_cursor):
             raise HTTPException(404, "Learner not found.")
         with course_cursor() as cursor:
             cursor.execute("""select id,course_id,course_title,amount_minor,status,created_at
-                from lms.test_orders where user_id=%s::uuid order by created_at desc limit 100""", (str(student_id),))
+                from lms.test_orders where user_id=%s::uuid
+                and user_id not in (select user_id from lms.user_roles) order by created_at desc limit 100""", (str(student_id),))
             return [dict(id=str(r[0]), courseId=r[1], title=r[2], amountMinor=r[3], status=r[4], createdAt=r[5])
                     for r in cursor.fetchall()]
 
@@ -189,7 +191,8 @@ def register_accounts(app, current_user, require_admin, course_cursor):
             cursor.execute("select " + ACCOUNT_NAME + """, u.email, u.email_confirmed_at,
                 u.banned_until > now(), u.last_sign_in_at, u.created_at, p.photo, p.mobile, u.banned_until
                 from auth.users u left join lms.account_profiles p on p.user_id=u.id
-                where u.id=%s::uuid and u.deleted_at is null and u.email is not null""", (user_id,))
+                where u.id=%s::uuid and u.deleted_at is null and u.email is not null
+                  and not exists (select 1 from lms.user_roles r where r.user_id=u.id)""", (user_id,))
             row = cursor.fetchone()
             if not row:
                 raise HTTPException(404, "Student not found.")
@@ -240,7 +243,7 @@ def register_accounts(app, current_user, require_admin, course_cursor):
             raise HTTPException(422,"Choose a future suspension end date.")
         until=body.until or datetime(9999,1,1,tzinfo=timezone.utc) if body.suspended else None
         with course_cursor() as cursor:
-            cursor.execute("select banned_until from auth.users where id=%s::uuid and deleted_at is null and email is not null for update",(str(student_id),))
+            cursor.execute("select banned_until from auth.users u where id=%s::uuid and deleted_at is null and email is not null and not exists (select 1 from lms.user_roles r where r.user_id=u.id) for update",(str(student_id),))
             row=cursor.fetchone()
             if not row: raise HTTPException(404,"Learner not found.")
             cursor.execute("update auth.users set banned_until=%s,updated_at=now() where id=%s::uuid",(until,str(student_id)))
@@ -254,7 +257,8 @@ def register_accounts(app, current_user, require_admin, course_cursor):
         with course_cursor() as cursor:
             cursor.execute("select u.id, " + ACCOUNT_NAME + """ as name
                 from auth.users u left join lms.account_profiles p on p.user_id=u.id
-                where u.id<>%s::uuid and u.deleted_at is null and u.email is not null
+                where u.id<>%s::uuid and u.id not in (select user_id from lms.user_roles)
+                and u.deleted_at is null and u.email is not null
                 order by lower(""" + ACCOUNT_NAME + "), u.id", (admin["id"],))
             students = [dict(id=str(owner), name=name) for owner, name in cursor.fetchall()]
             cursor.execute("""select id, coalesce(published->>'title',draft->>'title',id) as name
@@ -280,7 +284,8 @@ def register_accounts(app, current_user, require_admin, course_cursor):
         if start and end and start >= end:
             raise HTTPException(422, "Choose a valid date range.")
         page_size = 15
-        conditions = ["u.id<>%s::uuid", "u.deleted_at is null", "u.email is not null"]
+        conditions = ["u.id<>%s::uuid", "u.id not in (select user_id from lms.user_roles)",
+                      "u.deleted_at is null", "u.email is not null"]
         args = [admin["id"]]
         for clause, value in (
             ("e.happened >= %s", start), ("e.happened < %s", end),
@@ -338,7 +343,6 @@ def register_accounts(app, current_user, require_admin, course_cursor):
     @router.get("/admin/records", dependencies=[Depends(require_admin)])
     def activity(response: Response):
         response.headers["Cache-Control"] = "no-store"
-        admin_id = os.getenv("ADMIN_USER_ID", "").strip()
         with course_cursor() as cursor:
             cursor.execute("""with events as (
                                 select e.user_id,e.course_id,'Enrolled' as event,e.enrolled_at as happened
@@ -354,7 +358,8 @@ def register_accounts(app, current_user, require_admin, course_cursor):
                               from events join auth.users u on u.id=events.user_id
                               left join lms.account_profiles p on p.user_id=u.id
                               left join lms.courses c on c.id=events.course_id
-                              where u.id::text <> %s and u.deleted_at is null order by events.happened desc limit 100""", (admin_id,))
+                              where not exists (select 1 from lms.user_roles r where r.user_id=u.id)
+                              and u.deleted_at is null order by events.happened desc limit 100""")
             events = [{"student": name, "course": course, "event": event, "time": when, "studentId": str(owner)}
                       for name, course, event, when, owner in cursor.fetchall()]
             cursor.execute("select actor, category, action, target, created_at from lms.admin_events order by id desc limit 100")

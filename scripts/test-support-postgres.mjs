@@ -30,7 +30,7 @@ try {
       ('00000000-0000-0000-0000-000000000003','other@example.invalid');
     create table public.aotms_support_test_guard(marker text not null);
     insert into public.aotms_support_test_guard values ('isolated-support-test-v1');`);
-  for (const name of ['002_course_publishing_and_enrollment.sql', '040_support_center.sql']) {
+  for (const name of ['002_course_publishing_and_enrollment.sql', '040_support_center.sql', '041_user_roles.sql']) {
     await db.exec(await readFile(path.join(root, 'backend/migrations', name), 'utf8'));
   }
   await server.start();

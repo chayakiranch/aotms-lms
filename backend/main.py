@@ -39,6 +39,7 @@ from course_community import register_course_community
 from compiler import register_compiler
 from study_planner import register_study_planner
 from support_center import register_support_center
+from user_roles import read_user_role, register_user_roles
 
 BACKEND_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BACKEND_DIR.parent / "frontend"
@@ -119,6 +120,9 @@ def verify_user(token: str | None) -> dict[str, str]:
         return dict(pending.result())
     try:
         result = _verify_user_remote(token)
+        # FIX: USER-ROLES — resolve authorization from protected storage on every request.
+        with course_read_cursor() as cursor:
+            result["role"] = read_user_role(cursor, result["id"])
         pending.set_result(result)
         return dict(result)
     except Exception as error:
@@ -194,11 +198,8 @@ def _verify_user_remote(token: str | None) -> dict[str, str]:
 
 
 def is_admin(user: dict[str, str]) -> bool:
-    try:
-        admin_id = UUID(os.getenv("ADMIN_USER_ID", "").strip())
-    except ValueError:
-        return False
-    return user["id"] == str(admin_id)
+    # FIX: USER-ROLES — roles come from the server, never user metadata or JWT role claims.
+    return user.get("role") in ("admin", "owner")
 
 
 def require_admin(user: Annotated[dict[str, str], Depends(current_user)]) -> dict[str, str]:
@@ -320,7 +321,14 @@ async def protect_admin_pages(request: FastAPIRequest, call_next):
         except HTTPException as error:
             if error.status_code == 503:
                 return JSONResponse({"detail": error.detail}, status_code=503)
-            return RedirectResponse(LOGIN_PAGE + "?resume=admin", headers={"Cache-Control": "no-store"})
+            if request.url.path == "/admin" or request.url.path.startswith("/admin/html/"):
+                # Restore the verified cookie at the requested URL without a visible redirect page.
+                return FileResponse(
+                    FRONTEND_DIR / "student" / "html" / "session-recovery.html",
+                    media_type="text/html", headers={"Cache-Control": "no-store", "Vary": "Cookie"},
+                )
+            return JSONResponse({"detail": "Admin sign-in required."}, status_code=401,
+                                headers={"Cache-Control": "no-store"})
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         return response
@@ -391,6 +399,7 @@ register_compiler(app, current_user)
 register_study_planner(app, current_user)
 register_lesson_videos(app, current_user, require_admin, verify_user, is_admin, learning_version, private_lesson_video)
 register_accounts(app, current_user, require_admin, course_cursor)
+register_user_roles(app, require_admin, course_cursor)
 register_student_dashboard(app, current_user, course_cursor)
 register_learner_activity(app, current_user, require_admin, course_cursor)
 register_admin_overview(app, require_admin, course_cursor)

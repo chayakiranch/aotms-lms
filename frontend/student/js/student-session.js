@@ -1,6 +1,8 @@
 let studentAccountRequest;
 function loadStudentAccount() {
-  studentAccountRequest ??= courseApi.request('me/account', { signedIn: true }).catch(error => {
+  studentAccountRequest ??= Promise.resolve(window.studentPortalContext).then(context =>
+    context?.preview ? context.demoProfile : courseApi.request('me/account', { signedIn: true })
+  ).catch(error => {
     studentAccountRequest = undefined;
     throw error;
   });
@@ -9,11 +11,11 @@ function loadStudentAccount() {
 
 function showStudentAccount(account) {
   if (!account?.name) return;
-  try {
+  if (account.id !== 'admin-preview') try {
     sessionStorage.setItem('aotmsStudentName', account.name);
     if (account.id) sessionStorage.setItem('aotmsStudentId', account.id);
   } catch { /* Optional cache. */ }
-  try {
+  if (account.id !== 'admin-preview') try {
     if (/^data:image\/(png|jpeg|webp);base64,/i.test(account.photo || '') && account.photo.length <= 1400000) {
       sessionStorage.setItem('aotmsStudentPhoto', account.photo);
     } else sessionStorage.removeItem('aotmsStudentPhoto');
@@ -123,11 +125,11 @@ function showStudentAccount(account) {
       if (!client) throw new Error('Sign-in unavailable');
       const context = window.studentPortalContext ? await window.studentPortalContext : null;
       if (context?.redirecting) return;
-      const { data } = await client.auth.getSession();
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
       if (!data.session) return leave();
       let user;
       {
-        const includeProfile = /\/(my-courses|my-purchases|certificates|settings|study-planner|dashboard)\.html$/.test(location.pathname);
         if (window.classroomVerifiedSession) {
           const verified = await window.classroomVerifiedSession;
           if (!verified.user) {
@@ -136,13 +138,8 @@ function showStudentAccount(account) {
           }
           user = verified.user;
         } else {
-        const response = await fetch('/api/v1/auth/session' + (includeProfile ? '?profile=true' : ''), {
-          headers: { Authorization: `Bearer ${data.session.access_token}` },
-          signal: AbortSignal.timeout(8000)
-        });
-        if (response.status === 401) return leave();
-        if (!response.ok) throw new Error('Session check unavailable');
-        user = await response.json();
+          // The portal context already verified this session on this page.
+          user = context?.user || await verifyStudentSession(client, data.session);
         }
         if (context?.preview) {
           user = {...context.demoProfile, email:'preview@student.invalid', account:context.demoProfile};
@@ -154,8 +151,10 @@ function showStudentAccount(account) {
       try {
         const sameStudent = sessionStorage.getItem('aotmsStudentId') === user.id;
         const displayName = user.account?.name || (sameStudent && sessionStorage.getItem('aotmsStudentName')) || name || 'Student';
-        sessionStorage.setItem('aotmsStudentName', displayName);
-        sessionStorage.setItem('aotmsStudentId', user.id);
+        if (!context?.preview) {
+          sessionStorage.setItem('aotmsStudentName', displayName);
+          sessionStorage.setItem('aotmsStudentId', user.id);
+        }
         // [NEW] Discard the retired browser-only planner entries.
         for (let index = sessionStorage.length - 1; index >= 0; index--) {
           const key = sessionStorage.key(index);
@@ -165,7 +164,8 @@ function showStudentAccount(account) {
       const welcome = document.querySelector('#studentName');
       if (welcome) {
         let displayName = name || 'Student';
-        try { displayName = sessionStorage.getItem('aotmsStudentName') || displayName; } catch { /* Optional cache. */ }
+        if (context?.preview) displayName = context.demoProfile.name;
+        else try { displayName = sessionStorage.getItem('aotmsStudentName') || displayName; } catch { /* Optional cache. */ }
         if (welcome.textContent !== displayName) welcome.textContent = displayName;
       }
       client.auth.onAuthStateChange((event) => {
@@ -177,8 +177,19 @@ function showStudentAccount(account) {
       updateProfile();
     } catch (error) {
       if (error.status === 401) return leave();
-      loginUrl.searchParams.set('session', 'unavailable');
-      leave();
+      // A network outage is not evidence that the user signed out.
+      document.documentElement.setAttribute('data-session-error', '');
+      if (loadingScreen) {
+        loadingScreen.hidden = false;
+        const message = loadingScreen.querySelector('[role="status"]');
+        if (message) message.textContent = 'Your session could not be checked. Please try again.';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn-primary';
+        retry.textContent = 'Try again';
+        retry.addEventListener('click', () => location.reload());
+        loadingScreen.append(retry);
+      }
     }
   }
 

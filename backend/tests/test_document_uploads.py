@@ -11,6 +11,7 @@ import lesson_videos
 
 
 def test_private_pdf_upload(tmp_path, monkeypatch):
+    monkeypatch.setenv("MEDIA_STORAGE", "local")
     monkeypatch.setenv("LESSON_VIDEO_DIR", str(tmp_path))
     app = FastAPI()
     lesson_videos.register_lesson_videos(app, lambda: {}, lambda: {}, lambda _: {}, lambda _: True, lambda _: None)
