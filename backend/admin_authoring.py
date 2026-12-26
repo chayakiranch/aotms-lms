@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator, model
 from audit_log import record_audit_event
 from courses import COURSE_COLUMNS, CourseId, course_record, safe_url
 from database import set_admin_actor
+from media_storage import put_public_image, r2_enabled
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Slug = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80,
@@ -49,6 +50,13 @@ def normalize_cover(content: bytes) -> str:
     except (ValueError, OSError, Image.DecompressionBombError):
         pass
     raise HTTPException(422, "Choose a valid PNG, JPEG, or WebP up to 20 megapixels.")
+
+
+def store_cover(content: bytes, course=None, title=None) -> str:
+    normalized = normalize_cover(content)
+    if r2_enabled():
+        return put_public_image(base64.b64decode(normalized[len(COVER_PREFIX):]), course, title)
+    return normalized
 
 
 def inline_cover_valid(value: str) -> bool:
@@ -276,7 +284,8 @@ def register_admin_authoring(app, require_admin, course_cursor, invalidate_publi
             if len(content) + len(chunk) > MAX_COVER_UPLOAD:
                 raise HTTPException(413, "Choose an image under 8 MB.")
             content.extend(chunk)
-        return {"featuredImage": await run_in_threadpool(normalize_cover, bytes(content))}
+        return {"featuredImage": await run_in_threadpool(store_cover, bytes(content),
+            request.query_params.get("course"), "course-cover")}
 
     @router.post("/course-image")
     async def upload_section_image(request: Request, response: Response):
@@ -286,7 +295,8 @@ def register_admin_authoring(app, require_admin, course_cursor, invalidate_publi
             if len(content) + len(chunk) > MAX_COVER_UPLOAD:
                 raise HTTPException(413, "Choose an image under 8 MB.")
             content.extend(chunk)
-        return {"url": await run_in_threadpool(normalize_cover, bytes(content))}
+        return {"url": await run_in_threadpool(store_cover, bytes(content),
+            request.query_params.get("course"), request.query_params.get("name") or "section-image")}
 
     @router.get("/courses")
     def list_courses(response: Response, q: str = Query("", max_length=100),

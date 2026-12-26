@@ -14,6 +14,11 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import FileResponse
+from starlette.responses import RedirectResponse
+
+from media_storage import RemoteAsset, private_exists, put_private_file, r2_enabled, signed_read
+from media_names import course_folder, lookup_media_key, media_key, save_media_key
+from cloudflare_stream import create_stream_upload, stream_enabled, stream_player_url
 
 VIDEO_PREFIX = "/api/v1/private-video"
 VIDEO_COOKIE = "aotms_video_session"
@@ -38,10 +43,22 @@ def video_file(value):
         asset_id = str(UUID(value))
     except (ValueError, TypeError, AttributeError):
         return None
+    if r2_enabled():
+        mapped = lookup_media_key(asset_id)
+        if mapped:
+            for content_type, suffix in VIDEO_TYPES.items():
+                if mapped.startswith("videos/") and mapped.endswith(suffix) and private_exists(mapped):
+                    return RemoteAsset(mapped), content_type
+            return None
     for content_type, suffix in VIDEO_TYPES.items():
         path = video_directory() / (asset_id + suffix)
         if path.is_file() and not path.is_symlink():
             return path, content_type
+    if r2_enabled():
+        for content_type, suffix in VIDEO_TYPES.items():
+            key = f"videos/{asset_id}{suffix}"
+            if private_exists(key):
+                return RemoteAsset(key), content_type
     return None
 
 
@@ -50,8 +67,22 @@ def document_file(value):
         asset_id = str(UUID(value))
     except (ValueError, TypeError, AttributeError):
         return None
+    if r2_enabled():
+        mapped = lookup_media_key(asset_id)
+        if mapped:
+            return RemoteAsset(mapped) if mapped.startswith("documents/") and mapped.endswith(".pdf") and private_exists(mapped) else None
     path = video_directory() / (asset_id + ".pdf")
-    return path if path.is_file() and not path.is_symlink() else None
+    if path.is_file() and not path.is_symlink():
+        return path
+    if r2_enabled():
+        key = f"documents/{asset_id}.pdf"
+        if private_exists(key):
+            return RemoteAsset(key)
+    return None
+
+
+def upload_directory():
+    return Path(tempfile.gettempdir()) if r2_enabled() else video_directory()
 
 
 def valid_container(prefix, content_type):
@@ -142,6 +173,41 @@ def prime_video_session(request, response, user):
 def register_lesson_videos(app, current_user, require_admin, verify_user, check_admin, learning_version, private_video_lookup=None):
     router = APIRouter(prefix=VIDEO_PREFIX, tags=["Private lesson videos"])
 
+    @router.get("/stream/config", dependencies=[Depends(require_admin)])
+    def stream_upload_config():
+        return {"enabled": stream_enabled()}
+
+    @router.post("/stream/uploads", status_code=201, dependencies=[Depends(require_admin)])
+    def stream_upload():
+        return create_stream_upload()
+
+    @router.post("/stream/preview/{uid}", dependencies=[Depends(require_admin)])
+    def stream_preview(uid: str, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return {"url": stream_player_url(uid)}
+
+    @router.post("/courses/{course_id}/lessons/{lesson_id}/stream")
+    def stream_lesson(course_id: str, lesson_id: str, response: Response, user=Depends(current_user)):
+        version, enrolled, _ = learning_version(course_id, user["id"])
+        if not enrolled:
+            raise HTTPException(403, "An active enrollment is required to watch this video.")
+        for module in version["curriculum"]:
+            for lesson in module["lessons"]:
+                if lesson["id"] == lesson_id and lesson.get("streamVideoId"):
+                    response.headers["Cache-Control"] = "no-store"
+                    return {"url": stream_player_url(lesson["streamVideoId"])}
+        raise HTTPException(404, "Lesson video not found.")
+
+    @router.get("/samples/{course_id}/{lesson_id}/stream")
+    def stream_sample(course_id: str, lesson_id: str):
+        version, _, _ = learning_version(course_id, None)
+        for module in version["curriculum"]:
+            for lesson in module["lessons"]:
+                if lesson["id"] == lesson_id and lesson.get("sample") and lesson.get("type") == "video" and lesson.get("streamVideoId"):
+                    return RedirectResponse(stream_player_url(lesson["streamVideoId"]), status_code=307,
+                        headers={"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"})
+        raise HTTPException(404, "Preview lesson not found.")
+
     def student_asset(course_id, lesson_id, user):
         if private_video_lookup:
             return find_asset(private_video_lookup(course_id, lesson_id, user["id"]))
@@ -166,8 +232,11 @@ def register_lesson_videos(app, current_user, require_admin, verify_user, check_
         response.headers["Cache-Control"] = "no-store"
         return {"url": path}
 
-    def play(asset):
+    def play(asset, method="GET"):
         file, content_type = asset
+        if isinstance(file, RemoteAsset):
+            return RedirectResponse(signed_read(file, method), status_code=307,
+                                    headers={"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"})
         return FileResponse(file, media_type=content_type, headers={
             "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
             "Cross-Origin-Resource-Policy": "same-origin",
@@ -177,6 +246,9 @@ def register_lesson_videos(app, current_user, require_admin, verify_user, check_
         path = document_file(str(asset_id))
         if not path:
             raise HTTPException(404, "Document not found.")
+        if isinstance(path, RemoteAsset):
+            return RedirectResponse(signed_read(path), status_code=307,
+                                    headers={"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"})
         return FileResponse(path, media_type="application/pdf", headers={
             "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
             "Cross-Origin-Resource-Policy": "same-origin",
@@ -247,8 +319,13 @@ def register_lesson_videos(app, current_user, require_admin, verify_user, check_
             raise HTTPException(400, "Invalid video upload length.")
         if int(length) > VIDEO_LIMIT:
             raise HTTPException(413, "The video exceeds the 100 MB limit.")
+        course = request.query_params.get("course")
+        if course:
+            course_folder(course)
         asset_id = str(uuid4())
-        storage = video_directory()
+        key = (media_key("videos", course, request.query_params.get("name"), asset_id, VIDEO_TYPES[content_type])
+               if course else f"videos/{asset_id}{VIDEO_TYPES[content_type]}")
+        storage = upload_directory()
         target = storage / (asset_id + VIDEO_TYPES[content_type])
         temporary = storage / (asset_id + ".upload")
         prefix = bytearray()
@@ -268,11 +345,18 @@ def register_lesson_videos(app, current_user, require_admin, verify_user, check_
             if not valid_container(prefix, content_type):
                 raise HTTPException(422, "The file does not match the selected video format.")
             await run_in_threadpool(temporary.replace, target)
+            if r2_enabled():
+                await run_in_threadpool(put_private_file, target, key, content_type)
+                if course:
+                    await run_in_threadpool(save_media_key, asset_id, key)
         except OSError:
             raise HTTPException(503, "Private lesson video storage is unavailable.") from None
         finally:
             with suppress(OSError):
                 await run_in_threadpool(temporary.unlink, missing_ok=True)
+            if r2_enabled():
+                with suppress(OSError):
+                    await run_in_threadpool(target.unlink, missing_ok=True)
         return {"id": asset_id}
 
     @router.post("/documents/uploads", status_code=201, dependencies=[Depends(require_admin)])
@@ -295,18 +379,31 @@ def register_lesson_videos(app, current_user, require_admin, verify_user, check_
                 raise HTTPException(413, "Documents must be 25 MB or smaller.")
             content.extend(chunk)
         pdf = await run_in_threadpool(prepare_document, bytes(content), kind)
+        course = request.query_params.get("course")
+        if course:
+            course_folder(course)
         asset_id = str(uuid4())
-        storage = video_directory()
+        key = (media_key("documents", course, request.query_params.get("name"), asset_id, ".pdf")
+               if course else f"documents/{asset_id}.pdf")
+        storage = upload_directory()
         temporary = storage / (asset_id + ".upload")
+        target = storage / (asset_id + ".pdf")
         try:
             await run_in_threadpool(storage.mkdir, parents=True, exist_ok=True)
             await run_in_threadpool(temporary.write_bytes, pdf)
-            await run_in_threadpool(temporary.replace, storage / (asset_id + ".pdf"))
+            await run_in_threadpool(temporary.replace, target)
+            if r2_enabled():
+                await run_in_threadpool(put_private_file, target, key, "application/pdf")
+                if course:
+                    await run_in_threadpool(save_media_key, asset_id, key)
         except OSError:
             raise HTTPException(503, "Private document storage is unavailable.") from None
         finally:
             with suppress(OSError):
                 await run_in_threadpool(temporary.unlink, missing_ok=True)
+            if r2_enabled():
+                with suppress(OSError):
+                    await run_in_threadpool(target.unlink, missing_ok=True)
         return {"id": asset_id}
 
     @router.post("/preview/{asset_id}")
@@ -320,7 +417,7 @@ def register_lesson_videos(app, current_user, require_admin, verify_user, check_
         user = verified_video_user(request.cookies.get(VIDEO_COOKIE), verify_user)
         if not check_admin(user):
             raise HTTPException(403, "Admin access required.")
-        return play(find_asset(str(asset_id)))
+        return play(find_asset(str(asset_id)), request.method)
 
     @router.post("/courses/{course_id}/lessons/{lesson_id}")
     def student_ticket(course_id: str, lesson_id: str, request: Request, response: Response,
@@ -332,6 +429,6 @@ def register_lesson_videos(app, current_user, require_admin, verify_user, check_
     @router.api_route("/courses/{course_id}/lessons/{lesson_id}", methods=["GET", "HEAD"])
     def student_play(course_id: str, lesson_id: str, request: Request):
         user = verified_video_user(request.cookies.get(VIDEO_COOKIE), verify_user)
-        return play(student_asset(course_id, lesson_id, user))
+        return play(student_asset(course_id, lesson_id, user), request.method)
 
     app.include_router(router)
